@@ -12,4 +12,4 @@ After S9 audit the seventeen shared Host groups against L0 through L5.
 Retire the Host selection only after every distinct fault has a tested
 owner. Require equivalent explicit tier selection and Large coverage.
 
-T519 S22 follows S21 with an independent audit of L0–L3 assertion ownership, session reuse and functional cost. Measure cold and warm selections with the same eight isolated dependency-driven slots. For this audit report timing misses separately from mandatory functional and cleanup checks.
+T519 S22 follows S21 with an independent audit of L0–L3 assertion ownership, session reuse and functional cost. Measure cold and warm selections with the same four isolated dependency-driven slots. For this audit report timing misses separately from mandatory functional and cleanup checks.

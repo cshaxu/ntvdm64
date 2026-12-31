@@ -334,9 +334,9 @@ try {
         const tier = owners.get(name);
         jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : width, resource, lifetimeResource, run(token) {
             if (!group) return executeGate(name, () => perform(token), width);
-            const lease = (run, id = name, slots = 1, lock = resource, priority = 0) => {
+            const lease = (run, id = name, slots = 1, lock = resource) => {
                 const context = desktop.getStore();
-                return token({id, slots, priority, resource: lock, run: (_, releaseSlot) => desktop.run(context, run, releaseSlot)});
+                return token({id, slots, resource: lock, run: (_, releaseSlot) => desktop.run(context, run, releaseSlot)});
             };
             return executeGate(name, () => perform(lease), 0, lease);
         }});

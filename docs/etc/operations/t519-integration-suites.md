@@ -28,12 +28,12 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S19 | Closed P5. [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
 | S20 | Closed [P22](../evidence/t519-s20.md). L0–L2 jointly qualified at 10 s active each. |
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
-| S22 | Reopened after P16 for eight-slot scheduling, shared proofs, OS contract and guest review. Previously closed after P16 by owner direction with [open debt](../evidence/t519-s22.md#owner-directed-closure). [Ownership and validation](../evidence/t519-s22.md). Reconcile L0–L4 responsibility, session sharing and assertion ownership. P2 unit boundaries, P3 checkpoint, P4 DOS, P5 WOW recovery, P6 controls/media/messages, P7 setup, P8 grid, P9 editor protocol, P10 image and modes, P11 joint review. P12 native execution. P13 fixed editor controllers and shared infrastructure. P14 reconcile historical diagnostics and live contracts. P15 review L0–L5. P16 simplify editor dispatch. Report cold and hot timings, advisory for this packet only. |
+| S22 | Reopened after P16 for scheduling (four slots restored in P21), shared proofs, OS contract and guest review. Previously closed after P16 by owner direction with [open debt](../evidence/t519-s22.md#owner-directed-closure). [Ownership and validation](../evidence/t519-s22.md). Reconcile L0–L4 responsibility, session sharing and assertion ownership. P2 unit boundaries, P3 checkpoint, P4 DOS, P5 WOW recovery, P6 controls/media/messages, P7 setup, P8 grid, P9 editor protocol, P10 image and modes, P11 joint review. P12 native execution. P13 fixed editor controllers and shared infrastructure. P14 reconcile historical diagnostics and live contracts. P15 review L0–L5. P16 simplify editor dispatch. Report cold and hot timings, advisory for this packet only. |
 | S23 | Proposed L5 review. [Readiness and inherited risks](#s23-readiness). Await admission. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
-eight shared slots and private desktops. Never sum standalone commands.
+four shared slots and private desktops. Never sum standalone commands.
 Before closing each stage, audit the cost of each remaining launch,
 wait and preparation step. Record why further changes would lose a
 required observation or fail to reduce work. Return to the earliest
@@ -498,7 +498,7 @@ failed-test-sErp4u evidence until diagnosed. Proposed S23 starts with
 Windows 98 request 53, first fullscreen document, comparing focus, menu
 dismissal and seedB visibility. Keep separate 95, 98, Me and relocation
 verdicts, startup and MCI audio, dual VM isolation and shutdown.
-Maintain eight slots, dependency ordering and isolated desktops.
+Maintain four slots, dependency ordering and isolated desktops.
 L5 targets are 180 cold and 100 warm seconds. Large remains 480 seconds
 on one shared graph. No relaxation or new admission follows from this review.
 
@@ -508,7 +508,7 @@ Use the P17–P19 records in [S22 evidence](../evidence/t519-s22.md) for the
 eight-slot results. The four-slot review above remains historical.
 
 1. Dependencies. L1 now imports the proof owner through shared support.
-   Tier selection and prerequisite readiness remain independent. Eight
+   Tier selection and prerequisite readiness remain independent. Four now
    bounds the common pool, including nested leases.
 2. Responsibility. RPC classification is local to L0. Real transport
    cancellation and deadlines remain mandatory in platform qualification.

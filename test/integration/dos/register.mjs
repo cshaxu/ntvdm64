@@ -17,10 +17,8 @@ export function prepare(wants, graph) {
 }
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
-    // These are ready-queue weights, never dependencies between cases.
-    const priority = {pair: -5, session: -4, transaction: -3, deadline: -2, lifecycle: -1};
     setupGate('basic-tools', async lease => {
-        await join([checkTools(lease, priority, join), lease(verifyTools, 'tool-cli')]);
+        await join([checkTools(lease, join), lease(verifyTools, 'tool-cli')]);
     }, {group: true});
     setupGate('dos-shell', async lease => {
         const out = report('dos-shell');
@@ -34,22 +32,20 @@ export function register({ setupGate, node, join, report, integration, sourceArg
         };
         // Overlap is the assertion. Independent leases can serialize under a cold L0.
         // Reserve both peers atomically, then lend the first retired slot back.
-        // Multi-stage shell sessions compete before independent tool commands.
-        const {session} = priority;
         await join([lease(release => {
             let returned = false;
             return join(['console', 'window'].map(name => surface(name).finally(() => {
                 if (!returned) { returned = true; release(); }
             })));
-        }, 'dos-pair', 2, null, priority.pair),
+        }, 'dos-pair', 2, null),
             lease(() => node(integration + 'dos/user-shell.mjs', [
                 ...sourceArgs, '--surface', 'native', '--output-root', path.join(out, 'native'),
                 '--monitor', insideBuild(options.MonitorRpc)
-            ]), 'dos-native', 1, undefined, session),
+            ]), 'dos-native'),
             lease(() => node(integration + 'dos/terminals.mjs', [
                 ...sourceArgs, '--output-root', path.join(out, 'bridge'),
                 '--full-deadlines', options.FullDeadlines ?? '0'
-            ]), 'dos-bridge', 1, null, session),
+            ]), 'dos-bridge', 1, null),
             ...['vt', 'presentation', 'return'].map(name =>
                 lease(() => projectTerminal(observer, out, name), 'dos-' + name, 1, null))]);
         checkPair(starts);

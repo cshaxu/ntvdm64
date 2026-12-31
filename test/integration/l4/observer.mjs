@@ -64,7 +64,7 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
         withSurface(camera,pid,desktop,async shot=>{
             const input=windowRecords(submit);
             async function selectWindow(matches) {
-                for (const down of [1,0]) await submit('--console-key',[23,73,down,3]);
+                await submit('--console-key',[23,73,1,3],[23,73,0,3]);
                 await until('windowed DOS screen', async () => {
                     const {status,text}=await readFrame();
                     return status===0 && matches(text);

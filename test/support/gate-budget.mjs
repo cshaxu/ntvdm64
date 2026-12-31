@@ -12,8 +12,8 @@ export function gateProgress(marker, notify) {
     } };
 }
 
-export function gateSlots(value = process.env.NTVDM_GATE_LIMIT ?? 8) {
-    assert(/^[1-8]$/.test(String(value)), 'Gate limit must be 1..8');
+export function gateSlots(value = process.env.NTVDM_GATE_LIMIT ?? 4) {
+    assert(/^[1-4]$/.test(String(value)), 'Gate limit must be 1..4');
     return Number(value);
 }
 
@@ -34,7 +34,7 @@ function pool(limit, planned, observe) {
     function dispatch() {
         pending = undefined;
         if (planned) waiting.sort((a, b) => a.level - b.level ||
-            (a.priority ?? 0) - (b.priority ?? 0) || a.order - b.order);
+            a.rank - b.rank || a.round - b.round || a.order - b.order);
         while (free && waiting.length) {
             // Backfill once, then let releases accumulate for the oldest
             // ready wide request. Resource waiters cannot reserve capacity.
@@ -55,12 +55,16 @@ function pool(limit, planned, observe) {
         }
     }
     return async job => {
-        const { slots, resource, lifetimeResource, level, order, priority } = job;
+        const { slots, resource, lifetimeResource, level, order, index } = job;
+        // Unit priorities express component layers. Among integration groups
+        // admit wide children first, then interleave equal-width submissions.
+        const rank = level === 0 ? job.priority ?? 0 : index == null ? -1 : -slots;
+        const round = level === 0 ? 0 : index ?? 0;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
         assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');
         await new Promise(start => {
-            waiting.push({ slots, resource, lifetimeResource, level, order, priority, start });
+            waiting.push({ slots, resource, lifetimeResource, level, order, rank, round, start });
             request();
         });
         let owns = Boolean(resource);
@@ -97,7 +101,7 @@ export function limitGates(execute, limit = gateSlots(), width = () => 1) {
 }
 
 // Validate the entire graph before starting work. Only data edges affect
-// readiness. Tier, priority and declaration order break ties between ready jobs.
+// readiness. Tier, width and submission order break ties between ready jobs.
 function topology(jobs) {
     const nodes = new Map();
     const ordered = [];

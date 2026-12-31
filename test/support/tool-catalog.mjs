@@ -48,15 +48,14 @@ if (import.meta.main) {
     process.send({checks, pid:process.pid});
 }
 
-export async function checkTools(lease, priority, join) {
+export async function checkTools(lease, join) {
     const { infrastructure } = await import('./tool-proof.mjs');
     let certify;
-    await lease(async () => { certify = infrastructure(); }, 'tool-inputs', 1, null, priority.pair);
+    await lease(async () => { certify = infrastructure(); }, 'tool-inputs');
     const tasks = ['support','tools'].flatMap(group =>
         toolCatalog(process.cwd(), group).physical.map(file => {
             const name = path.basename(file);
-            const kind = /^\/\/ @tool-integration (\w+)/.exec(fs.readFileSync(file, 'utf8'))?.[1];
-            return lease(() => certify(file, () => execute(file)), name, 1, null, priority[kind] ?? 0);
+            return lease(() => certify(file, () => execute(file)), name);
         }));
     await join(tasks);
 }

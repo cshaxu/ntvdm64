@@ -13,15 +13,12 @@ export function prepare(wants, graph) {
 const progress = releaseSlot => gateProgress('slot-released', releaseSlot);
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, WindowObserver, insideBuild, options, wants }) {
-    // Give wider requests preference. A pair with a common exit barrier
-    // can return both slots before a pair with staggered retirements.
-    const shortProbe = 1;
     setupGate('win16-desktop', lease => join([
         lease(releaseSlot => node(integration + 'win16/desktop.mjs', [
             ...sourceArgs, '--window-observer', WindowObserver, '--monitor', insideBuild(options.MonitorRpc),
             '--output-root', report('win16-desktop')
-        ], progress(releaseSlot)), 'win16-recovery', 3, undefined, -3),
-        lease(() => node(integration + 'win16/interop.mjs', sourceArgs), 'win16-interop', 1, undefined, shortProbe)
+        ], progress(releaseSlot)), 'win16-recovery', 3),
+        lease(() => node(integration + 'win16/interop.mjs', sourceArgs), 'win16-interop')
     ]), {group: true});
     const widths = { controls: 1, messages: 1, media: 1, documents: 1, lfn: 2, idle: 2 };
     for (const [kind, width] of Object.entries(widths)) {
@@ -31,7 +28,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
             ...sourceArgs, '--output-root', report(name), '--case', kind
         ], { ...hooks, ownDesktop: ['documents', 'controls', 'messages'].includes(kind) });
         if (width > 1) {
-            setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width, undefined, -width), { group: true });
+            setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width), { group: true });
         } else setupGate(name, () => verify());
     }
 }

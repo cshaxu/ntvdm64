@@ -16,7 +16,7 @@ static int probe(HDESK desktop,int argc,char **argv,FILE *report){
     DWORD thread,pid;HMODULE dll;HOOKPROC proc;HHOOK hook;
     HANDLE target,ack;WCHAR event[96];int result=1;
     const BOOL stream=report==stdout;
-    BOOL console_key=argc==10 && !strcmp(argv[4],"--console-key");
+    BOOL console_key=(argc==10 || argc==14) && !strcmp(argv[4],"--console-key");
     BOOL records=argc>=10 && (argc-6)%4==0;
     BOOL keyboard=records && !strcmp(argv[4],"--key");
     BOOL mouse=records && !strcmp(argv[4],"--mouse");
@@ -38,18 +38,29 @@ static int probe(HDESK desktop,int argc,char **argv,FILE *report){
     target=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|(frame?PROCESS_VM_READ:0),FALSE,pid);
     if(!target)return 69;
     if(console_key){
-        INPUT_RECORD input={0};DWORD written;HANDLE con;
+        INPUT_RECORD input[2]={0};
+        DWORD written, count=(DWORD)(argc-6)/4;
+        HANDLE con;
         FreeConsole();
         if(!AttachConsole(pid)){CloseHandle(target);return 72;}
         con=CreateFileA("CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-        input.EventType=KEY_EVENT;input.Event.KeyEvent.wRepeatCount=1;
-        input.Event.KeyEvent.wVirtualScanCode=(WORD)strtoul(argv[5],NULL,0);
-        input.Event.KeyEvent.wVirtualKeyCode=(WORD)strtoul(argv[6],NULL,0);
-        input.Event.KeyEvent.bKeyDown=!!strtoul(argv[7],NULL,0);
-        unsigned mods=strtoul(argv[8],NULL,0);
-        input.Event.KeyEvent.dwControlKeyState=((mods&1)?LEFT_CTRL_PRESSED:0)|((mods&2)?LEFT_ALT_PRESSED:0)|((mods&4)?SHIFT_PRESSED:0);
-        result=con!=INVALID_HANDLE_VALUE && WriteConsoleInputW(con,&input,1,&written) && written==1?0:73;
-        fprintf(report,"console-key-delivered=%d scan=%u key=%u down=%u modifiers=%u%c",!result,input.Event.KeyEvent.wVirtualScanCode,input.Event.KeyEvent.wVirtualKeyCode,(unsigned)input.Event.KeyEvent.bKeyDown,mods,stream?'\t':'\n');
+        for(DWORD i=0;i<count;i++){
+            char **fields=argv+5+4*i;
+            KEY_EVENT_RECORD *key=&input[i].Event.KeyEvent;
+            unsigned mods=strtoul(fields[3],NULL,0);
+            input[i].EventType=KEY_EVENT;
+            key->wRepeatCount=1;
+            key->wVirtualScanCode=(WORD)strtoul(fields[0],NULL,0);
+            key->wVirtualKeyCode=(WORD)strtoul(fields[1],NULL,0);
+            key->bKeyDown=!!strtoul(fields[2],NULL,0);
+            key->dwControlKeyState=((mods&1)?LEFT_CTRL_PRESSED:0)|((mods&2)?LEFT_ALT_PRESSED:0)|((mods&4)?SHIFT_PRESSED:0);
+        }
+        result=con!=INVALID_HANDLE_VALUE && WriteConsoleInputW(con,input,count,&written) && written==count?0:73;
+        for(DWORD i=0;i<count;i++){
+            const KEY_EVENT_RECORD *key=&input[i].Event.KeyEvent;
+            fprintf(report,"console-key-delivered=%d scan=%u key=%u down=%u modifiers=%lu%c",!result,
+                key->wVirtualScanCode,key->wVirtualKeyCode,(unsigned)key->bKeyDown,strtoul(argv[8+4*i],NULL,0),stream?'\t':'\n');
+        }
         if(con!=INVALID_HANDLE_VALUE)CloseHandle(con);FreeConsole();
         CloseHandle(target);return result;
     }
@@ -120,7 +131,7 @@ static int batch(HDESK desktop,char **argv){
             if(count>=(int)_countof(args)-1)return 64;
             args[count++]=word;
         }
-        if(count<9 || (count-5)%4 || (strcmp(args[4],"--key") && strcmp(args[4],"--mouse") && (count!=9 || strcmp(args[4],"--console-key"))))return 64;
+        if(count<9 || (count-5)%4 || (strcmp(args[4],"--key") && strcmp(args[4],"--mouse") && strcmp(args[4],"--console-key")))return 64;
         int result=probe(desktop,count+1,args,stdout);
         if(result==71){
             puts("awaiting-window");fflush(stdout);

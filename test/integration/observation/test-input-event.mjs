@@ -42,6 +42,7 @@ export async function withObserverController(observer, args, run, requireSuccess
                 completion
             ]);
             if (result.error) throw result.error;
+            if ('exit' in result) throw Error(observer + ' exited ' + result.exit + ' before ' + expected);
             if (expected instanceof RegExp) {
                 assert.match(result.line, expected);
                 return result.line;

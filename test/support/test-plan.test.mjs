@@ -68,8 +68,8 @@ test('physical runtime slots must be direct hexadecimal children of the configur
 });
 
 test('all lanes share a bounded gate queue through cleanup and failure', async () => {
-    for (const invalid of [0, 1.5, 9, NaN]) assert.throws(() => limitGates(null, invalid));
-    for (const limit of [1, 4, 8]) {
+    for (const invalid of [0, 1.5, 5, 6, 7, 8, 9, NaN]) assert.throws(() => limitGates(null, invalid));
+    for (const limit of [1, 2, 3, 4]) {
         let active = 0, peak = 0;
         const run = limitGates(async id => {
             peak = Math.max(peak, ++active);
@@ -107,15 +107,15 @@ test('topological readiness preserves registration order within a tier', async (
 });
 
 test('ready children share the same slot pool and inherit tier order', async () => {
-    for (const invalid of [0, 1.5, 9, NaN]) await assert.rejects(runGatePlan([], invalid));
+    for (const invalid of [0, 1.5, 5, 6, 7, 8, 9, NaN]) await assert.rejects(runGatePlan([], invalid));
     let active=0, peak=0;
     await runGatePlan(Array.from({length:17}, (_,i)=>({id:String(i),tier:'L0',async run(){
         peak=Math.max(peak,++active);
         await new Promise(resolve=>setImmediate(resolve));
         active--;
-    }})),8);
-    assert.equal(peak,8);
-    assert.equal(gateSlots('8'),8);
+    }})),4);
+    assert.equal(peak,4);
+    assert.equal(gateSlots('4'),4);
     const order = [];
     const jobs = ['L5', 'L4', 'L3', 'L2', 'L1', 'L0'].map(tier => ({
         id: tier, tier, group: true, async run(submit) {
@@ -138,9 +138,14 @@ test('ready children share the same slot pool and inherit tier order', async () 
     assert.deepEqual(started, ['A', 'B', 'A-dependent', 'F']);
     const paired = [];
     await runGatePlan(['first','second'].map(id => ({id, tier:'L3', group:true,
-        run: submit => Promise.all([0,1].map(priority => submit({priority, run: () => paired.push(id+priority)})))
+        run: submit => Promise.all([0,1].map(i => submit({run: () => paired.push(id+i)})))
     })), 2);
     assert.deepEqual(paired, ['first0','second0','first1','second1']);
+    const widths = [];
+    await runGatePlan([{id:'mixed', tier:'L2', group:true, run: submit =>
+        Promise.all([1,3,2].map(slots => submit({slots, run: () => widths.push(slots)})))
+    }], 3);
+    assert.deepEqual(widths, [3,2,1]);
 });
 
 test('later tiers borrow only spare slots while earlier leases wait for width or cleanup', async () => {
@@ -154,11 +159,11 @@ test('later tiers borrow only spare slots while earlier leases wait for width or
     } });
     await runGatePlan([
         task('spare', 'L2', 1),
-        task('owner', 'L1', 7, 'audio'),
+        task('owner', 'L1', 3, 'audio'),
         task('wide', 'L1', 2),
         task('next', 'L1', 1, 'audio'),
         task('later', 'L2', 1)
-    ], 8);
+    ], 4);
     assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'wide', 'next', 'later']);
 });
 
@@ -599,8 +604,8 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
 test('a waiting wide request cannot be starved by repeated backfill', async () => {
     const order = [];
     const task = (id, slots) => ({ id, tier: 'L2', slots, run() { order.push(id); } });
-    await runGatePlan([task('owner', 6), task('wide', 3), task('first', 1),
-        task('second', 1), task('third', 1)], 8);
+    await runGatePlan([task('owner', 2), task('wide', 3), task('first', 1),
+        task('second', 1), task('third', 1)], 4);
     assert.deepEqual(order, ['owner', 'first', 'wide', 'second', 'third']);
 });
 

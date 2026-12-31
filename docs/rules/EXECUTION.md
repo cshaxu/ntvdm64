@@ -186,11 +186,15 @@ coverage and clock, recording preparation and cleanup separately.
 
 Run only the requested tiers during tier work. Selection changes only the
 jobs admitted to one queue. Standalone L0 and combined suites use the same
-unit job, dependency scheduler and eight shared slots by default, including child work and cleanup.
-The default and ceiling are eight for test builds and execution. Reject limits outside 1–8. Child work must use its assigned share. Validate the selected graph before dispatch.
+unit job, dependency scheduler and four shared slots by default, including child work and cleanup.
+The default and ceiling are four for test builds and execution. Reject limits outside 1–4. Child work must use its assigned share. Validate the selected graph before dispatch.
 Declare producer dependencies within the owning tier. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
-Dispatch ready work by tier, within-tier priority and registration order. Skip blocked work and
+Dispatch ready work by tier. L0 preserves its component layer priorities.
+For integration, prefer wide group requests and interleave equal-width
+children by submission round, then registration order. Direct requests
+retain registration order within their rank. Allow one backfill while a
+wide request waits for capacity. Skip resource-blocked work and
 fill idle slots without a completion barrier between tiers. Coordinators
 waiting for children hold no slots. Record ready, start and release times.
 Hold the integration suite lock across run IDs
@@ -741,7 +745,7 @@ scan or a per-operation audit log. Report observer cost separately when
 profiling. Directory events can coalesce and do not identify the writer.
 They do not audit arbitrary paths outside the observed tree.
 Preserve CTest resource constraints and
-both registration plans. L0 shares the same eight slots including any supplementary
+both registration plans. L0 shares the same four slots including any supplementary
 fixture lanes. Grant slots before use and hold them through cleanup.
 The other CPU can run in its own build tree
 once the primary worker selection is available. Compare complete case identities
