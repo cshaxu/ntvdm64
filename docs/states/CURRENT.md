@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S22 P19, Ordinary |
+| Identifier Mode | Numeric T519 S22 P20, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Reopen S22 for the eight quality checks on L0–L4. Use eight slots going forward. |
 | Admission And Approval | Owner authorized more P deliveries, validation and push per P. |

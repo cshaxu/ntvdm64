@@ -132,7 +132,7 @@ export async function media(context) {
 
 // One cooperative WOW VM. The timer task pumps USER messages while the
 // foreground applications exercise the same worker, one at a time.
-export async function timedControls(context, controls) {
+export async function withTimer(context, foreground) {
     const {stage, run} = context;
     const report = path.join(stage, 'tests', 'clock', 'MMTPROB.BIN');
     let ended = false;
@@ -144,7 +144,7 @@ export async function timedControls(context, controls) {
             await timer;
             assert.fail('Timer exited before control session');
         }
-        const worker = await controls(context);
+        const worker = await foreground();
         // A later application may reuse a retired 16-bit task handle.
         const records = await timer;
         const receipt = fs.readFileSync(report);

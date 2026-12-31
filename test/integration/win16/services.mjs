@@ -14,15 +14,18 @@ function finalRecord(file, signature, count) {
     return Array.from({length: count}, (_, i) => bytes.readUInt16LE(bytes.length - size + 4 + 2 * i));
 }
 
-export async function services(run, bin) {
-    const probe = name => win16Image(name + '.EXE');
+const probe = name => win16Image(name + '.EXE');
+
+export async function toolHelp(run, bin) {
     const help = await run('toolhelp', {
         'THPROBE.EXE': probe('THPROBE'), 'TOOLHELP.DLL': path.join(bin, 'TOOLHELP.DLL')
     }, 'THPROBE.EXE');
     const result = help.file('RESULT.BIN');
     assert.equal(fs.statSync(result).size, 18);
     assert.deepEqual(finalRecord(result, 'THP1', 7).slice(2), [1, 0, 1, 0, 0]);
+}
 
+export async function winsock(run) {
     const sync = await run('blocking', {'WSKPROBE.EXE': probe('WSKPROBE')}, 'WSKPROBE.EXE');
     const [stage, errors, startup, calls, cancelled, code, selected, restored, closed, freed, cleaned, task] =
         finalRecord(sync.file('WSKPROBE.BIN'), 'WSK1', 12);

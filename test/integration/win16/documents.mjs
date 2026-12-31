@@ -1,7 +1,5 @@
-import { checkRetirement, words } from './receipts.mjs';
+import { checkRetirement, packet, words } from './receipts.mjs';
 import { win16Image } from './images.mjs';
-import { sharedIdle } from './idle.mjs';
-// A real Calculator owns the desktop until the last document has closed.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +10,7 @@ import { runOwned } from '../../support/fixture-process.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
-function checkDocuments(file, stage, dialogTrace, pid) {
+function checkDirectories(file, stage) {
     const dirs = fs.readFileSync(file('DIRP.BIN'));
     assert.equal(dirs.length, 768);
     assert(fs.existsSync(file('DIRP.DON')));
@@ -21,24 +19,25 @@ function checkDocuments(file, stage, dialogTrace, pid) {
         assert.match(name, /^[a-z]:[\\/]/i);
         assert.equal(path.normalize(name).replace(/\\+$/, '').toLowerCase(), path.join(stage, leaf).toLowerCase());
     }
+}
+
+function checkGraphics(file) {
     assert.equal(fs.statSync(file('GDIOK.DAT')).size, 0);
-    function packet(name, tag, width) {
-        const b = fs.readFileSync(file(name + '.BIN'));
-        assert.equal(b.length, width, name + ' bytes=' + b.length + '/' + width +
-            ' last record=' + b.subarray(-42).toString('hex'));
-        assert.equal(b.toString('ascii', 0, 4), tag);
-        return b;
-    }
-    const dc = packet('DCPROBE', 'DCP1', 8);
+    const dc = packet(file('DCPROBE.BIN'), 'DCP1', 8);
     assert.equal(dc.readUInt32LE(4), 63); // all six paths, no errors
-    const cancel = packet('PDCANCEL', 'PDC1', 14);
+}
+
+function checkPrinting(file) {
+    const cancel = packet(file('PDCANCEL.BIN'), 'PDC1', 14);
     assert(!cancel.readUInt16LE(4) && !cancel.readUInt32LE(6));
     assert(cancel.readUInt16LE(10) && cancel.readUInt16LE(12));
-    const printer = packet('PDGPROBE', 'PDG1', 18);
+    const printer = packet(file('PDGPROBE.BIN'), 'PDG1', 18);
     assert(printer.readUInt16LE(4) && !printer.readUInt32LE(6));
     assert(printer.readUInt16LE(10) && printer.readUInt16LE(12) && !printer.readUInt32LE(14));
+}
 
-    const dlg = packet('DLGPROBE', 'DLG1', 8 * 42);
+function checkDialog(file, dialogTrace, pid) {
+    const dlg = packet(file('DLGPROBE.BIN'), 'DLG1', 8 * 42);
     const task = dlg.readUInt16LE(26);
     assert(task);
     for (let i = 0; i < 8; i++) {
@@ -62,7 +61,7 @@ function programGroups(stage, profile) {
     const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
     copyTestMedia('WIN31', stage, groups);
     for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
-    fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
+    profile(settings.join('\r\n') + '\r\n');
 }
 
 function verifyMenu(mode, result) {
@@ -88,7 +87,8 @@ function verifyMenu(mode, result) {
     }
 }
 
-export async function documents({stage, bin, observer, out, tool, profile}) {
+// A real Calculator owns the desktop until the last document has closed.
+export async function documents({stage, bin, observer, out, tool, profile, sharedIdle}) {
     const work = path.join(stage, 'tests', 'office');
     fs.mkdirSync(work, {recursive: true});
     const file = name => path.join(work, name);
@@ -149,6 +149,9 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
         await application('NOTEPAD');
         await menu('calc-arithmetic');
         await launcherExited();
-        checkDocuments(file, path.dirname(bin), dialogTrace, worker);
+        checkDirectories(file, path.dirname(bin));
+        checkGraphics(file);
+        checkPrinting(file);
+        checkDialog(file, dialogTrace, worker);
     });
 }

@@ -145,6 +145,44 @@ function reserve(noUsers, root = shortRoot()) {
     throw Error('All physical runtime slots in use');
 }
 
+// WOW resolves these two writable names at the installation root. A registry
+// commit replaces the file but preserves its entire base before the overlay.
+export async function withWowProfile(run) {
+    let owned, failure;
+    function create(dir, name, data) {
+        assert(!owned && (name === 'NTVDM.REG' || name === 'PROGMAN.INI'));
+        const file = checkedPath(path.join(dir, name));
+        const base = name === 'NTVDM.REG' ? ';WOW ' + process.pid + ' ' + process.hrtime.bigint() + '\r\n' : null;
+        const fd = fs.openSync(file, 'wx');
+        try {
+            owned = {file, base, id: fs.fstatSync(fd, {bigint:true})};
+            fs.writeFileSync(fd, base ?? data);
+        } finally { fs.closeSync(fd); }
+    }
+    try { return await run(create); }
+    catch (error) { failure = error; throw error; }
+    finally {
+        if (owned) {
+            try { releaseProfile(owned, !failure); }
+            catch (error) {
+                if (!failure) throw error;
+                throw new AggregateError([failure, error], failure.message + ' / ' + error.message);
+            }
+        }
+    }
+}
+
+function releaseProfile({file, base, id}, success) {
+    const now = fs.lstatSync(checkedPath(file), {bigint:true});
+    const same = now.dev === id.dev && now.ino === id.ino && now.birthtimeNs === id.birthtimeNs;
+    assert(now.isFile() && now.nlink === 1n, 'Unexpected WOW profile ' + file);
+    const committed = base && now.size <= 65536n &&
+        fs.readFileSync(file, 'latin1').startsWith(base + ';NTVDM64-OVERLAY-V1\r\n');
+    assert(same || committed, 'Replaced WOW profile ' + file);
+    fs.unlinkSync(file);
+    if (base && success) assert(committed, 'Missing WOW registry commit ' + file);
+}
+
 export async function withCaseDirectory(source, options, run) {
     const {files} = packagePlan(source, options, true);
     const {dir, lease, old} = reserve(() => false);

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
-import { checkedPath } from '../../support/output-path.mjs';
+import { withWowProfile } from '../observation/stage-package.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { win16Image } from './images.mjs';
@@ -86,12 +86,27 @@ function session(stage, bin) {
 const cases = {
     messages: async context => (await import('./messages.mjs')).messages(context),
     controls: async context => {
-        const { timedControls } = await import('./media.mjs');
-        return timedControls(context, (await import('./controls.mjs')).controls);
+        const [c, s, { withTimer }] = await Promise.all([
+            import('./controls.mjs'), import('./services.mjs'), import('./media.mjs')
+        ]);
+        const { run, bin } = context;
+        return withTimer(context, async () => {
+            const worker = await c.user(run, bin);
+            await c.kernelPalette(run);
+            await c.clipboard(run);
+            await s.toolHelp(run, bin);
+            await s.winsock(run);
+            await c.hooks(run);
+            await c.shellChild(run);
+            await c.keyboard(run);
+            return worker;
+        });
     },
     lfn: async context => (await import('./files.mjs')).filenames(context),
     media: async context => (await import('./media.mjs')).media(context),
-    documents: async ({stage, bin}) => (await import('./documents.mjs')).documents({stage, bin, observer, out, tool: peer, profile}),
+    documents: async ({stage, bin, profile}) => (await import('./documents.mjs')).documents({
+        stage, bin, observer, out, tool: peer, profile, sharedIdle: (await import('./idle.mjs')).sharedIdle
+    }),
     idle: async ({run, bin}) => (await import('./idle.mjs')).separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
 };
 assert(Object.hasOwn(cases, Case));
@@ -100,18 +115,16 @@ if (Case === 'controls') {
     nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
     nativePeers.push(peer('CARHOST.DLL'));
 }
-// The XP registry and profile APIs each resolve one file relative to the
-// installation. A single case owns each new file until its workers retire.
-let profile;
-await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
-    if (Case === 'controls') profile = checkedPath(path.join(bin, 'NTVDM.REG'));
-    if (Case === 'documents') profile = checkedPath(path.join(path.dirname(bin), 'PROGMAN.INI'));
-    if (profile) assert(!fs.existsSync(profile), 'Occupied WOW profile ' + profile);
-    if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(cache, 'msvc-x86-release/wow32/wow32.dll')));
-    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, run: session(stage, bin)}); }
+// Keep ownership until the runtime stage has retired its workers.
+await withWowProfile(create => withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
+    if (Case === 'controls') {
+        assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(cache, 'msvc-x86-release/wow32/wow32.dll')));
+        create(bin, 'NTVDM.REG');
+    }
+    const profile = data => create(path.dirname(bin), 'PROGMAN.INI', data);
+    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, profile, run: session(stage, bin)}); }
     catch (error) {
         console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
         throw error;
     }
-}, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers });
-if (profile) fs.unlinkSync(profile);
+}, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers }));

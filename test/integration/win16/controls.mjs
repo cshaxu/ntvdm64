@@ -2,10 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
-import { services } from './services.mjs';
 import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
 import { repo } from '../../support/fixture-process.mjs';
 import { packet, words, checkRetirement, awaitRetirement } from './receipts.mjs';
+
+async function shell(run, name, tag, length, source = name) {
+    const exe = name + '.EXE';
+    const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE') }, exe);
+    return packet(file(name + '.BIN'), tag, length);
+}
 
 async function checkControl(report, trace) {
     // The shared WOW launcher can return before the last checkpoint is visible.
@@ -28,7 +33,7 @@ async function checkControl(report, trace) {
     return checkRetirement(records, id);
 }
 
-async function clipboard(run) {
+export async function clipboard(run) {
     for (const format of [49153, 49154]) for (const ole of [false, true]) {
         const exe = win16Image('CLIPREJ-' + format + (ole ? '-ole' : '') + '.EXE');
         const { file } = await run('o' + format + +ole, { 'CLIPREJ1.EXE': exe }, 'CLIPREJ1.EXE');
@@ -38,12 +43,12 @@ async function clipboard(run) {
     }
 }
 
-async function hooks(shell) {
-    const c = words(await shell('CARETPRB', 'CAR1', 24), 4, 10);
+export async function hooks(run) {
+    const c = words(await shell(run, 'CARETPRB', 'CAR1', 24), 4, 10);
     assert.deepEqual(c.slice(0, 8), [1, 1, 1, 1, 1, 1, 7, 9]);
     assert(c[8] && c[9]);
     for (const leave of [false, true]) {
-        const b = await shell('CBTPROB', 'CBT1', 600, leave ? 'CBTPROB-stay' : 'CBTPROB');
+        const b = await shell(run, 'CBTPROB', 'CBT1', 600, leave ? 'CBTPROB-stay' : 'CBTPROB');
         for (const [index, phase] of [0, 1, 2, 4].entries()) {
             const offset = index * 22;
             assert.equal(b.toString('ascii', offset, offset + 4), 'CBT1');
@@ -51,13 +56,13 @@ async function hooks(shell) {
         }
         assert.deepEqual(words(b, 74, 7), [4, 4, 1, 1, 3, Number(!leave), Number(!leave)]);
     }
-    const w = words(await shell('WORDPROB', 'WWP1', 22), 4, 9);
+    const w = words(await shell(run, 'WORDPROB', 'WWP1', 22), 4, 9);
     assert.deepEqual(w.slice(0, 4), [0x5a39, 0, 0x5a39, 0x5a39]);
     assert(w[4] && w[5]);
     assert.deepEqual(w.slice(6), [2, 0x5a39, 0x6b4a]);
 }
 
-async function shellChild(run) {
+export async function shellChild(run) {
     const { file } = await run('SHLPROBE', {
         'SHLPROBE.EXE': win16Image('SHLPROBE.EXE'), 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE')
     }, 'SHLPROBE.EXE');
@@ -76,8 +81,8 @@ async function shellChild(run) {
     assert(parent && task && task !== parent);
 }
 
-async function keyboard(shell) {
-    const k = await shell('KEYPROBE', 'KBP1', 144);
+export async function keyboard(run) {
+    const k = await shell(run, 'KEYPROBE', 'KBP1', 144);
     const result = words(k, 4, 12);
     const bytes = (offset, count) => Array.from(k.subarray(offset, offset + count));
     for (const o of [28, 36]) assert.deepEqual(bytes(o, 8), [65, 98, 57, 0, 165, 165, 165, 165]);
@@ -91,28 +96,19 @@ async function keyboard(shell) {
     assert([...bytes(126, 4), ...bytes(142, 2)].every(v => v === 165));
 }
 
-// The caret/OLE providers and the clock share one WOW worker.
-export async function controls({run, bin}) {
+export async function user(run, bin) {
     verifyUserProfile(repo, path.join(bin, 'USER.EXE'));
-    const shell = async (name, tag, length, source = name) => {
-        const exe = name + '.EXE';
-        const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE') }, exe);
-        return packet(file(name + '.BIN'), tag, length);
-    };
-    const b = await shell('EMBTEST', 'EMB1', 24);
+    const b = await shell(run, 'EMBTEST', 'EMB1', 24);
     assert.equal(b.toString('ascii', 12, 16), 'EMB1');
     assert.deepEqual(words(b, 16, 2), [2, 0]);
     assert.equal(b.readUInt16LE(22), 6);
     const control = await run('CTLPROBE', { 'CTLPROBE.EXE': win16Image('CTLPROBE.EXE') }, 'CTLPROBE.EXE');
-    const worker = await checkControl(control.file('CTLPROBE.BIN'), control.trace);
+    return checkControl(control.file('CTLPROBE.BIN'), control.trace);
+}
+
+export async function kernelPalette(run) {
     for (const [name, tag] of [['KERNTEST', 'KRN1'], ['PALTEST', 'PAL1']]) {
-        const [errors, count, requested, returned] = words(await shell(name, tag, 12), 4, 4);
+        const [errors, count, requested, returned] = words(await shell(run, name, tag, 12), 4, 4);
         assert(!errors && count && requested === count + 3 && returned === count);
     }
-    await clipboard(run);
-    await services(run, bin);
-    await hooks(shell);
-    await shellChild(run);
-    await keyboard(shell);
-    return worker;
 }

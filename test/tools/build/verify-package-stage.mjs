@@ -7,7 +7,7 @@ import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import { claim, identity, withScratchDirectory } from '../../support/output-path.mjs';
 import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, releaseRuntimeStage, inspectPhysicalRuntimeStage } from '../../integration/observation/runtime-package.mjs';
-import { lendPackage, stagePackage } from '../../integration/observation/stage-package.mjs';
+import { lendPackage, stagePackage, withWowProfile } from '../../integration/observation/stage-package.mjs';
 
 const assets = path.join(repo, 'assets/release');
 test('staging layout, occupied slots and abandoned owner recovery', () =>
@@ -47,6 +47,7 @@ async function verify(out) {
         } finally { b?.restore(); }
     }
     check(second, 1);
+    await wowOwnership(system);
     const invalid = path.join(out, 'invalid.exe');
     fs.writeFileSync(invalid, 'not an image');
     fs.copyFileSync(path.join(assets, 'run16.exe'), path.join(out, 'run16.exe'));
@@ -234,4 +235,38 @@ async function verify(out) {
     console.log('PASS native peer and adjacent attachments, preserved sources and rejection controls');
 
     console.log('PASS occupied stage refusal and cleanup after release');
+}
+
+async function wowOwnership(system) {
+    const ini = 'PROGMAN.INI', reg = 'NTVDM.REG';
+    const profile = path.join(system, ini), overlay = path.join(system, reg);
+    const error = new Error('cancelled');
+    await assert.rejects(withWowProfile(create => create(system, reg)), /Missing WOW registry commit/);
+    assert(!fs.existsSync(overlay));
+    await assert.rejects(withWowProfile(create => create(system, ini, {})), TypeError);
+    assert(!fs.existsSync(profile));
+    await assert.rejects(withWowProfile(async create => {
+        create(system, ini, 'owned');
+        await assert.rejects(withWowProfile(other => other(system, ini, 'other')), {code:'EEXIST'});
+        await withWowProfile(other => {
+            other(system, reg);
+            const temp = overlay + '.new';
+            fs.writeFileSync(temp, fs.readFileSync(overlay, 'ascii') + ';NTVDM64-OVERLAY-V1\r\n');
+            fs.renameSync(temp, overlay);
+        });
+        assert.equal(fs.readFileSync(profile, 'ascii'), 'owned');
+        throw error;
+    }), e => e === error);
+    assert(!fs.existsSync(profile) && !fs.existsSync(overlay));
+    for (const name of [ini, reg]) {
+        const file = path.join(system, name);
+        await assert.rejects(withWowProfile(create => {
+            create(system, name, 'new');
+            fs.writeFileSync(file + '.new', 'foreign');
+            fs.renameSync(file + '.new', file);
+            throw error;
+        }), e => e instanceof AggregateError && e.errors[0] === error && e.errors.length === 2);
+        assert.equal(fs.readFileSync(file, 'ascii'), 'foreign');
+        fs.unlinkSync(file);
+    }
 }
