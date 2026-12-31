@@ -24,7 +24,7 @@ const extra = new Map([
     ['support/output-path.test.mjs', ['test/support/output-rejections.cmake',
         'test/integration/observation/find-guest-copy-users.js', 'assets/DOS.zip','assets/test/host/CARHOST.DLL',
         'assets/test/host/frontend-gui-boundary-test.exe', sys('cscript.exe'), sys('wbem/wbemprox.dll')]],
-    ['support/sas-projection.test.mjs', [ninja, 'tools/build/SourceProjection.cmake',
+    ['support/sas-projection.test.mjs', [ninja, 'tools/build/ChildGraph.cmake', 'tools/build/SourceProjection.cmake',
         'tools/build/SasProjection.cmake', 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c']],
     ['tools/build/verify-headless-run.mjs', ['tools/build/headless-run.mjs']],
     ['tools/build/verify-package-stage.mjs', [sys('attrib.exe')]],

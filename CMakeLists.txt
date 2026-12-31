@@ -136,14 +136,10 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/inc/gfx_upd.h"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/inc/egaports.h"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/host/inc/nt_graph.h")
+include(tools/build/ChildGraph.cmake)
 if(NTVDM_ARCHITECTURE STREQUAL "x86")
   set(_worker_tree "${CMAKE_BINARY_DIR}/worker")
-  execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/worker"
-    -B "${_worker_tree}" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
-    "-DSPC486=${SPC486}"
-    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}" "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-    "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
-    COMMAND_ERROR_IS_FATAL ANY)
+  ntvdm_child(worker worker "run-ninja-parallel.cmd;msvc-x86.cmd;wow32-lib-base.cmake;unit-cpu-images.txt" "-DSPC486=${SPC486}")
   add_custom_target(worker COMMAND cmd /d /c "${_worker_tree}/run-ninja-parallel.cmd"
     ntvdm.exe VCDEX.DLL VDMREDIR.dll NTVDMD.DLL VJOY.DLL nthook32.dll
     ntvwm.exe ntcon.exe ntmon.exe run16.exe ntsrv.exe
@@ -180,23 +176,13 @@ else()
     COMMAND_ERROR_IS_FATAL ANY)
   foreach(_component Worker Frontend Monitor Launcher Service)
     string(TOLOWER "${_component}" _name)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/native-family"
-      -B "${CMAKE_BINARY_DIR}/${_name}" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
-      "-DNTVDM_COMPONENT=${_name}" "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
-      "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-      "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
-      COMMAND_ERROR_IS_FATAL ANY)
+    ntvdm_child("${_name}" native-family run-ninja.cmd "-DNTVDM_COMPONENT=${_name}")
     add_custom_target(native-${_name} COMMAND cmd /d /c
       "${CMAKE_BINARY_DIR}/${_name}/run-ninja.cmd" USES_TERMINAL)
   endforeach()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/tools/build/hook/CMakeLists.txt"
     "${CMAKE_SOURCE_DIR}/tools/build/hook/run-ninja.cmd.in")
-  execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/hook"
-    -B "${CMAKE_BINARY_DIR}/hook" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
-    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}" "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-    "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
-    "-DNTVDM_LAUNCHER_FILE=${CMAKE_BINARY_DIR}/launcher/run16.exe"
-    COMMAND_ERROR_IS_FATAL ANY)
+  ntvdm_child(hook hook run-ninja.cmd "-DNTVDM_LAUNCHER_FILE=${CMAKE_BINARY_DIR}/launcher/run16.exe")
   add_custom_target(hook64 COMMAND cmd /d /c "${CMAKE_BINARY_DIR}/hook/run-ninja.cmd" USES_TERMINAL)
 endif()

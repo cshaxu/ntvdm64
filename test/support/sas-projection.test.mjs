@@ -19,9 +19,22 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     const change = text => fs.writeFileSync(source, text, 'latin1');
     change(original);
     const files = ['dos-tests/memory.inc', 'ccpu-tests/original_bios_width.h', 'command-tests/guest-memory-coordination.c'];
+    const child = path.join(root, 'tools/build/probe');
+    fs.mkdirSync(child, {recursive:true});
+    fs.writeFileSync(path.join(child,'CMakeLists.txt'), [
+        'cmake_minimum_required(VERSION 3.25)', 'project(probe NONE)',
+        'file(APPEND "${CMAKE_BINARY_DIR}/runs" "${VALUE}")',
+        'file(TOUCH "${CMAKE_BINARY_DIR}/entry")'
+    ].join('\n'));
     fs.writeFileSync(path.join(root, 'CMakeLists.txt'), [
         'cmake_minimum_required(VERSION 3.25)',
         'project(slices NONE)',
+        'include("' + repo.replaceAll('\\', '/') + '/tools/build/ChildGraph.cmake")',
+        'foreach(value IN ITEMS a a b b)',
+        '  ntvdm_child(probe probe entry "-DVALUE=${value}")',
+        'endforeach()',
+        'file(REMOVE "${CMAKE_BINARY_DIR}/probe/entry")',
+        'ntvdm_child(probe probe entry -DVALUE=b)',
         'set(NTVDM_REPO "${CMAKE_SOURCE_DIR}")',
         'include("' + repo.replaceAll('\\', '/') + '/tools/build/SourceProjection.cmake")',
         'ntvdm_sas_unit_inputs()',
@@ -31,6 +44,7 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     const options = { cwd: root, encoding: 'utf8', ...capturedTool };
     const tool = selectedNinja ? ['-DCMAKE_MAKE_PROGRAM:FILEPATH=' + selectedNinja] : [];
     execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja', ...tool], options);
+    assert.equal(fs.readFileSync(output('probe/runs'), 'utf8'), 'abb');
     const cache = fs.readFileSync(output('CMakeCache.txt'), 'utf8');
     const [, ninja] = /^CMAKE_MAKE_PROGRAM:FILEPATH=(.+)$/m.exec(cache);
     const build = (...targets) => execFileSync(ninja, ['-C', 'out', '-j1', ...targets], options);
