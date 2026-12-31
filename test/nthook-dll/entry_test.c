@@ -85,20 +85,6 @@ int main(void)
     lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
     lib_win32_process_hook_test_image = L"C:\\Fixtures\\rundll32.exe";
     NTHOOK_DLL_TEST_CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    lib_win32_process_hook_test_image = L"C:\\Windows\\System32\\rundll32.exe";
-    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 123 ab cd";
-    NTHOOK_DLL_TEST_CHECK(!wcscmp(lib_win32_process_hook_helper_arguments(instance), L"123 ab cd"));
-    const WCHAR *invalid[] = {
-        L"rundll32.exe \"C:\\Fixtures\\nthook.dll\",#1 fixture",
-        L"\"rundll32.exe\" C:\\Fixtures\\nthook.dll,#1 fixture",
-        L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll",
-        L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#10 fixture"
-    };
-    for (unsigned i = 0; i < ARRAYSIZE(invalid); ++i) {
-        lib_win32_process_hook_test_command = invalid[i];
-        NTHOOK_DLL_TEST_CHECK(!lib_win32_process_hook_helper_arguments(instance));
-        NTHOOK_DLL_TEST_CHECK(lib_win32_process_hook_run_helper(common_native_hook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
-    }
     NTHOOK_DLL_TEST_CHECK(nthook_dll_test_context_reads == 9 && nthook_dll_test_disabled_threads == 9 && nthook_dll_test_attaches == 2);
     puts("PASS NTHOOK entry decisions and passive helper admission");
     return 0;

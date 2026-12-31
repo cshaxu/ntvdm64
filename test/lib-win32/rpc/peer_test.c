@@ -15,7 +15,10 @@ static RPC_STATUS lib_win32_rpc_test_mock_inquiry(RPC_BINDING_HANDLE binding, vo
     call->ClientPID=(HANDLE)lib_win32_rpc_test_rpc_pid; call->IsClientLocal=lib_win32_rpc_test_locality; return lib_win32_rpc_test_rpc_status;
 }
 static DWORD lib_win32_rpc_test_mock_process_id(HANDLE process) { (void)process; return lib_win32_rpc_test_process_pid; }
-static DWORD lib_win32_rpc_test_mock_wait(HANDLE process,DWORD timeout) { (void)process; (void)timeout; return lib_win32_rpc_test_wait_result; }
+static DWORD lib_win32_rpc_test_mock_wait(HANDLE process,DWORD timeout)
+{
+    return process==(HANDLE)1 && timeout==0 ? lib_win32_rpc_test_wait_result : WAIT_FAILED;
+}
 #define RpcServerInqCallAttributesW lib_win32_rpc_test_mock_inquiry
 #define GetProcessId lib_win32_rpc_test_mock_process_id
 #define WaitForSingleObject lib_win32_rpc_test_mock_wait
@@ -33,6 +36,10 @@ int main(void)
     LIB_WIN32_RPC_TEST_CHECK(lib_win32_rpc_local_peer_process(NULL,(HANDLE)1,&pid)==RPC_S_ACCESS_DENIED && pid==0);
     lib_win32_rpc_test_locality=rcclLocal;lib_win32_rpc_test_rpc_pid=43;pid=99;
     LIB_WIN32_RPC_TEST_CHECK(lib_win32_rpc_local_peer_process(NULL,(HANDLE)1,&pid)==RPC_S_ACCESS_DENIED && pid==0);
+#ifdef _WIN64
+    lib_win32_rpc_test_rpc_pid=((ULONG_PTR)1<<32)|42;pid=99;
+    LIB_WIN32_RPC_TEST_CHECK(lib_win32_rpc_local_peer_process(NULL,(HANDLE)1,&pid)==RPC_S_ACCESS_DENIED && pid==0);
+#endif
     lib_win32_rpc_test_rpc_pid=42;lib_win32_rpc_test_process_pid=0;pid=99;
     LIB_WIN32_RPC_TEST_CHECK(lib_win32_rpc_local_peer_process(NULL,(HANDLE)1,&pid)==RPC_S_ACCESS_DENIED && pid==0);
     lib_win32_rpc_test_process_pid=42;lib_win32_rpc_test_wait_result=WAIT_OBJECT_0;pid=99;

@@ -23,6 +23,8 @@ int main(void)
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_write(self, NULL, 4) == ERROR_INVALID_PARAMETER);
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_write(self, "test", 0) == ERROR_INVALID_PARAMETER);
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_take(NULL, &r, &found) == ERROR_INVALID_PARAMETER);
+    LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_take(lib_win32_process_hook_test_receive_payload, NULL, &found) == ERROR_INVALID_PARAMETER);
+    LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_take(lib_win32_process_hook_test_receive_payload, &r, NULL) == ERROR_INVALID_PARAMETER);
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_take(lib_win32_process_hook_test_receive_payload, &r, &found) == ERROR_SUCCESS && !found);
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_write(self, "test", 4) == ERROR_SUCCESS);
     LIB_WIN32_PROCESS_HOOK_TEST_CHECK(lib_win32_process_hook_payload_write(self, "test", 4) == ERROR_ALREADY_EXISTS);

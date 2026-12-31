@@ -6,16 +6,24 @@
 #include "lib-win32/pipe/pipe_transfer_interface.h"
 static DWORD lib_win32_pipe_test_last_error,lib_win32_pipe_test_remaining,lib_win32_pipe_test_step,lib_win32_pipe_test_wait_result,lib_win32_pipe_test_stop_result;
 static BOOL lib_win32_pipe_test_pending,lib_win32_pipe_test_eof;
-static DWORD lib_win32_pipe_test_fail_result;
+static DWORD lib_win32_pipe_test_fail_result,lib_win32_pipe_test_reset_error,lib_win32_pipe_test_io_error;
+static BYTE lib_win32_pipe_test_buffer[17];
 static unsigned lib_win32_pipe_test_checks,lib_win32_pipe_test_failures,lib_win32_pipe_test_cancels,lib_win32_pipe_test_drains,lib_win32_pipe_test_calls;
 #define LIB_WIN32_PIPE_TEST_CHECK(x) do { ++lib_win32_pipe_test_checks; if(!(x)) { ++lib_win32_pipe_test_failures; printf("FAIL line %d: %s\n",__LINE__,#x); } } while(0)
 static DWORD WINAPI lib_win32_pipe_test_fake_error(void) { return lib_win32_pipe_test_last_error; }
 static DWORD WINAPI lib_win32_pipe_test_fake_single(HANDLE handle,DWORD timeout)
 { LIB_WIN32_PIPE_TEST_CHECK(handle==(HANDLE)3 && !timeout);return lib_win32_pipe_test_stop_result; }
-static BOOL WINAPI lib_win32_pipe_test_fake_reset(HANDLE event) { (void)event;return TRUE; }
+static BOOL WINAPI lib_win32_pipe_test_fake_reset(HANDLE event)
+{
+    LIB_WIN32_PIPE_TEST_CHECK(event==(HANDLE)1);
+    lib_win32_pipe_test_last_error=lib_win32_pipe_test_reset_error;
+    return !lib_win32_pipe_test_reset_error;
+}
 static BOOL WINAPI lib_win32_pipe_test_fake_read(HANDLE pipe,LPVOID buffer,DWORD bytes,LPDWORD count,LPOVERLAPPED io)
 {
-    (void)pipe;(void)buffer;++lib_win32_pipe_test_calls;
+    ++lib_win32_pipe_test_calls;
+    LIB_WIN32_PIPE_TEST_CHECK(pipe==(HANDLE)4 && bytes<=17 && buffer==lib_win32_pipe_test_buffer+(17-bytes));
+    if(lib_win32_pipe_test_io_error){lib_win32_pipe_test_last_error=lib_win32_pipe_test_io_error;return FALSE;}
     LIB_WIN32_PIPE_TEST_CHECK(io->hEvent==(HANDLE)1);
     LIB_WIN32_PIPE_TEST_CHECK(bytes==lib_win32_pipe_test_remaining);
     *count=lib_win32_pipe_test_eof ? 0 : (lib_win32_pipe_test_step>17 ? lib_win32_pipe_test_step : min(bytes,lib_win32_pipe_test_step));
@@ -52,6 +60,7 @@ static BOOL WINAPI lib_win32_pipe_test_fake_result(HANDLE pipe,LPOVERLAPPED io,L
 #include "lib-win32/pipe/pipe_transfer.c"
 static void lib_win32_pipe_test_reset_case(void)
 {
+    lib_win32_pipe_test_reset_error=lib_win32_pipe_test_io_error=0;
     lib_win32_pipe_test_last_error=0;lib_win32_pipe_test_remaining=17;lib_win32_pipe_test_step=3;lib_win32_pipe_test_wait_result=WAIT_OBJECT_0;
     lib_win32_pipe_test_stop_result=WAIT_TIMEOUT;lib_win32_pipe_test_pending=FALSE;lib_win32_pipe_test_eof=FALSE;lib_win32_pipe_test_fail_result=FALSE;
     lib_win32_pipe_test_cancels=lib_win32_pipe_test_drains=lib_win32_pipe_test_calls=0;
@@ -63,50 +72,58 @@ static DWORD lib_win32_pipe_test_interrupt(void *context,BOOL write)
 }
 int main(void)
 {
-    BYTE bytes[17];DWORD error;
+    // One peer, one ordered stream. Only an outstanding request needs a drain.
+    static const struct {
+        BOOL write, pending;
+        DWORD wake, completion, expected;
+        unsigned calls, drain;
+    } cases[] = {
+        {FALSE,FALSE,0,0,0,6,0},
+        {TRUE,TRUE,WAIT_OBJECT_0,0,0,6,0}, /* Completion wins over peer death. */
+        {FALSE,TRUE,WAIT_OBJECT_0+1,0,ERROR_BROKEN_PIPE,1,1},
+        {TRUE,TRUE,WAIT_OBJECT_0+2,0,ERROR_OPERATION_ABORTED,1,1},
+        {FALSE,TRUE,WAIT_FAILED,0,ERROR_INVALID_HANDLE,1,1},
+        {FALSE,TRUE,0,ERROR_BROKEN_PIPE,ERROR_BROKEN_PIPE,1,0},
+        {FALSE,TRUE,0,ERROR_IO_INCOMPLETE,ERROR_IO_INCOMPLETE,1,1}
+    };
+    BYTE *bytes=lib_win32_pipe_test_buffer;
+    HANDLE pipe=(HANDLE)4,peer=(HANDLE)2,event=(HANDLE)1;
+    for(size_t i=0;i<ARRAYSIZE(cases);++i){
+        lib_win32_pipe_test_reset_case();
+        lib_win32_pipe_test_pending=cases[i].pending;
+        lib_win32_pipe_test_wait_result=cases[i].wake;
+        lib_win32_pipe_test_fail_result=cases[i].completion;
+        HANDLE stop=cases[i].wake==WAIT_OBJECT_0+2 ? (HANDLE)3 : NULL;
+        DWORD error=lib_win32_pipe_transfer(pipe,peer,stop,event,cases[i].write,bytes,17,NULL,NULL);
+        LIB_WIN32_PIPE_TEST_CHECK(error==cases[i].expected && lib_win32_pipe_test_calls==cases[i].calls);
+        LIB_WIN32_PIPE_TEST_CHECK(error || !lib_win32_pipe_test_remaining);
+        LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_cancels==cases[i].drain && lib_win32_pipe_test_drains==cases[i].drain);
+    }
     lib_win32_pipe_test_reset_case();
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL));
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==6 && lib_win32_pipe_test_remaining==0);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;
-    /* Both I/O and peer death are signaled: Windows wait returns index zero.
-     * Every partial completed chunk must win, not be discarded as peer loss. */
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,TRUE,bytes,17,NULL,NULL));
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==6 && lib_win32_pipe_test_remaining==0 && !lib_win32_pipe_test_cancels && !lib_win32_pipe_test_drains);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;lib_win32_pipe_test_wait_result=WAIT_OBJECT_0+1;
-    error=lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL);
-    LIB_WIN32_PIPE_TEST_CHECK(error==ERROR_BROKEN_PIPE && lib_win32_pipe_test_cancels==1 && lib_win32_pipe_test_drains==1);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;lib_win32_pipe_test_wait_result=WAIT_OBJECT_0+2;
-    error=lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,TRUE,bytes,17,NULL,NULL);
-    LIB_WIN32_PIPE_TEST_CHECK(error==ERROR_OPERATION_ABORTED && lib_win32_pipe_test_cancels==1 && lib_win32_pipe_test_drains==1);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_stop_result=WAIT_OBJECT_0;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_OPERATION_ABORTED);
+    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,NULL,0,NULL,NULL));
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,NULL,17,NULL,NULL)==ERROR_INVALID_PARAMETER);
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,NULL,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_INVALID_PARAMETER);
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,INVALID_HANDLE_VALUE,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_INVALID_PARAMETER);
+    lib_win32_pipe_test_stop_result=WAIT_OBJECT_0;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,(HANDLE)3,event,FALSE,bytes,17,NULL,NULL)==ERROR_OPERATION_ABORTED);
+    lib_win32_pipe_test_reset_error=ERROR_INVALID_HANDLE;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_INVALID_HANDLE);
     LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_test_calls && !lib_win32_pipe_test_cancels && !lib_win32_pipe_test_drains);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_eof=TRUE;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;lib_win32_pipe_test_fail_result=ERROR_BROKEN_PIPE;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_test_cancels && !lib_win32_pipe_test_drains);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;lib_win32_pipe_test_fail_result=ERROR_IO_INCOMPLETE;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_IO_INCOMPLETE);
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==1 && lib_win32_pipe_test_cancels==1 && lib_win32_pipe_test_drains==1);
     lib_win32_pipe_test_reset_case();
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,NULL,0,NULL,NULL));
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_test_calls);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;lib_win32_pipe_test_wait_result=WAIT_FAILED;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,bytes,17,NULL,NULL)==ERROR_INVALID_HANDLE);
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==1 && lib_win32_pipe_test_cancels==1 && lib_win32_pipe_test_drains==1);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_step=18;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
+    lib_win32_pipe_test_io_error=ERROR_ACCESS_DENIED;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_ACCESS_DENIED);
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==1 && !lib_win32_pipe_test_cancels && !lib_win32_pipe_test_drains);
+    lib_win32_pipe_test_reset_case();
+    lib_win32_pipe_test_eof=TRUE;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
+    lib_win32_pipe_test_reset_case();
+    lib_win32_pipe_test_step=18;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
     LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==1);
     lib_win32_pipe_test_reset_case();
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,NULL,17,NULL,NULL)==ERROR_INVALID_PARAMETER);
-    LIB_WIN32_PIPE_TEST_CHECK(!lib_win32_pipe_test_calls);
-    lib_win32_pipe_test_reset_case();lib_win32_pipe_test_pending=TRUE;
-    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,TRUE,bytes,17,lib_win32_pipe_test_interrupt,&lib_win32_pipe_test_remaining)==ERROR_PROCESS_ABORTED);
+    lib_win32_pipe_test_pending=TRUE;
+    LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_transfer(pipe,peer,NULL,event,TRUE,bytes,17,lib_win32_pipe_test_interrupt,&lib_win32_pipe_test_remaining)==ERROR_PROCESS_ABORTED);
     LIB_WIN32_PIPE_TEST_CHECK(lib_win32_pipe_test_calls==1 && lib_win32_pipe_test_cancels==1 && lib_win32_pipe_test_drains==1);
-    printf("common/control transfer checks=%u failures=%u\n",lib_win32_pipe_test_checks,lib_win32_pipe_test_failures);
+    printf("pipe transfer checks=%u failures=%u\n",lib_win32_pipe_test_checks,lib_win32_pipe_test_failures);
     return lib_win32_pipe_test_failures ? 1 : 0;
 }

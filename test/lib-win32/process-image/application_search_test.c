@@ -21,6 +21,9 @@ DWORD WINAPI lib_win32_process_image_test_attributes(PCWSTR path)
     DWORD n=GetFullPathNameW(path,ARRAYSIZE(full),full,NULL);
     if(n && n<ARRAYSIZE(full))for(size_t i=0;i<lib_win32_process_image_test_count;++i)
         if(!_wcsicmp(lib_win32_process_image_test_files[i],full))return FILE_ATTRIBUTE_NORMAL;
+    PCWSTR leaf=wcsrchr(path,L'\\');
+    if(!_wcsicmp(leaf ? leaf+1 : path,L"blocked.com")){SetLastError(ERROR_ACCESS_DENIED);return INVALID_FILE_ATTRIBUTES;}
+    if(!_wcsicmp(leaf ? leaf+1 : path,L"folder.com"))return FILE_ATTRIBUTE_DIRECTORY;
     SetLastError(ERROR_FILE_NOT_FOUND);
     return INVALID_FILE_ATTRIBUTES;
 }
@@ -88,6 +91,11 @@ int wmain(void)
         static PCWSTR const reverse[]={L".exe",L".com",NULL};
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!lib_win32_process_image_find_program(L"suffix",reverse,output,ARRAYSIZE(output)));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(wcsstr(output,L"suffix.exe")!=NULL);
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_touch(cwd,L"folder.exe"));
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_selected(L"folder",cwd,L"folder.exe"));
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_find_program(L"blocked",output,ARRAYSIZE(output))==ERROR_ACCESS_DENIED && !*output);
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_has_extension(L"dir.x\\a.exe"));
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!lib_win32_process_image_has_extension(L"dir.x/a"));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_touch(cwd,L"extensionless"));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_selected(L"extensionless",cwd,L"extensionless"));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_find_program(L"suffix.exe",tiny,ARRAYSIZE(tiny))==ERROR_INSUFFICIENT_BUFFER && !*tiny);
@@ -101,6 +109,11 @@ int wmain(void)
         line=L"\"suffix.exe\" /q";
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!lib_win32_process_image_resolve_command(&line,extensions,output,ARRAYSIZE(output),normal,ARRAYSIZE(normal)));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!wcscmp(line,L"\"suffix.exe\" /q") && wcsstr(output,L"suffix.exe"));
+        line=L"  \"suffix/q\" \"keep spaces\"";
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!lib_win32_process_image_resolve_command(&line,extensions,output,ARRAYSIZE(output),normal,ARRAYSIZE(normal)));
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(line==normal && !wcscmp(line,L"suffix /q \"keep spaces\"") && wcsstr(output,L"suffix.com"));
+        line=L"  ";
+        LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_resolve_command(&line,extensions,output,ARRAYSIZE(output),normal,ARRAYSIZE(normal))==ERROR_INVALID_PARAMETER);
         line=L"unknown-verb abc";
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!lib_win32_process_image_resolve_command(&line,extensions,output,ARRAYSIZE(output),normal,ARRAYSIZE(normal)));
         LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!*output && !wcscmp(line,L"unknown-verb abc"));

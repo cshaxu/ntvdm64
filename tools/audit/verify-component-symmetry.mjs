@@ -82,12 +82,18 @@ const edges = {
   'test/lib-win32/process-hook/link.c': ['test/support/process-hook/late_patch.h'],
 };
 const mocks = {
+  'file/output_test.c': 'CreateFileW WriteFile FlushFileBuffers CloseHandle DeleteFileW',
+  'pipe/pipe_pair_test.c': 'CreateFileW',
+  'thread/thread_test.c': 'HeapAlloc HeapFree CreateThread',
+  'rpc/async_call_test.c': 'GetTickCount64 RpcAsyncInitializeHandle CreateEventW WaitForMultipleObjects WaitForSingleObject RpcAsyncCancelCall RpcAsyncCompleteCall CloseHandle RaiseFailFastException',
+  'process-launch/child_test.c': 'ResumeThread TerminateProcess WaitForSingleObject OutputDebugStringW CloseHandle SetLastError GetLastError',
+  'process-image/access_test.c': 'GetModuleHandleExW LoadLibraryExW FindResourceW SizeofResource LockResource LoadResource FreeLibrary IsWow64Process2',
   'pipe/observed_interface.h': 'ReadFile WriteFile GetOverlappedResult',
   'pipe/pipe_transfer_test.c': 'GetLastError WaitForSingleObject ResetEvent ReadFile WriteFile WaitForMultipleObjects CancelIoEx GetOverlappedResult',
   'process-hook/helper_fixture.c': 'GetModuleFileNameW GetSystemDirectoryW GetSystemWow64DirectoryW GetCommandLineW',
   'process-launch/attributes_test.c': 'InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList HeapAlloc HeapFree GetLastError',
   'process-observation/console_members_test.c': 'HeapAlloc HeapFree GetConsoleProcessList',
-  'process-observation/observation_failure_test.c': 'GetProcessTimes GetProcessId',
+  'process-observation/observation_failure_test.c': 'GetProcessTimes GetProcAddress GetModuleHandleW RegisterWaitForSingleObject UnregisterWaitEx SetEvent DuplicateHandle GetCurrentProcess',
   'rpc/local_binding_test.c': 'RpcStringBindingComposeW RpcBindingFromStringBindingW RpcBindingSetAuthInfoW RpcBindingFree RpcStringFreeW',
   'rpc/peer_test.c': 'RpcServerInqCallAttributesW GetProcessId WaitForSingleObject',
 };

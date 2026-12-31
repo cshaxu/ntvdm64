@@ -73,8 +73,8 @@ foreach(profile IN ITEMS environment-pages environment-replay handle-pages)
   set_property(TEST mvdm-host.dos.${profile} DIRECTORY test/mvdm-host/dos PROPERTY NTVDM_UNIT_MODULE ON)
 endforeach()
 
-foreach(role IN ITEMS file.identity process-image.access pipe.pipe_pair pipe.pipe_transfer process-launch.attributes
-    process-observation.observation process-observation.console_members process-observation.observation_failure rpc.local_binding rpc.peer thread.thread)
+foreach(role IN ITEMS file.identity file.output process-image.access pipe.pipe_pair pipe.pipe_transfer process-launch.attributes
+    process-observation.observation process-observation.console_members process-observation.observation_failure rpc.async_call rpc.local_binding rpc.peer thread.thread)
   string(REGEX REPLACE "[._]" "-" stem "${role}")
   unit_module(lib-win32-unit-test-binaries lib-win32-test-${stem} void)
   set_property(TEST lib-win32.${role} DIRECTORY test/lib-win32 PROPERTY NTVDM_UNIT_MODULE ON)

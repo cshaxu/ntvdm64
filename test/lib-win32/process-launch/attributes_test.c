@@ -1,19 +1,25 @@
 #include <windows.h>
 #include <stdio.h>
-static int lib_win32_process_launch_test_mode,lib_win32_process_launch_test_probe,lib_win32_process_launch_test_init,lib_win32_process_launch_test_update,lib_win32_process_launch_test_release,lib_win32_process_launch_test_freed;
+typedef enum {
+    LIB_WIN32_PROCESS_LAUNCH_TEST_OK, LIB_WIN32_PROCESS_LAUNCH_TEST_ALLOC,
+    LIB_WIN32_PROCESS_LAUNCH_TEST_INIT, LIB_WIN32_PROCESS_LAUNCH_TEST_UPDATE,
+    LIB_WIN32_PROCESS_LAUNCH_TEST_SIZE
+} lib_win32_process_launch_test_failure;
+static lib_win32_process_launch_test_failure lib_win32_process_launch_test_mode;
+static int lib_win32_process_launch_test_probe,lib_win32_process_launch_test_init,lib_win32_process_launch_test_update,lib_win32_process_launch_test_release,lib_win32_process_launch_test_freed;
 static int lib_win32_process_launch_test_storage;
 static DWORD lib_win32_process_launch_test_error_code=1234;
 static BOOL lib_win32_process_launch_test_fake_init(LPPROC_THREAD_ATTRIBUTE_LIST list,DWORD count,DWORD flags,PSIZE_T bytes)
 {
     (void)count;(void)flags;
-    if(!list){++lib_win32_process_launch_test_probe;*bytes=64;return FALSE;}
-    ++lib_win32_process_launch_test_init;return lib_win32_process_launch_test_mode!=2;
+    if(!list){++lib_win32_process_launch_test_probe;*bytes=lib_win32_process_launch_test_mode==LIB_WIN32_PROCESS_LAUNCH_TEST_SIZE?0:64;return FALSE;}
+    ++lib_win32_process_launch_test_init;return lib_win32_process_launch_test_mode!=LIB_WIN32_PROCESS_LAUNCH_TEST_INIT;
 }
 static LPVOID lib_win32_process_launch_test_fake_alloc(HANDLE heap,DWORD flags,SIZE_T bytes)
-{ (void)heap;(void)flags;(void)bytes;return lib_win32_process_launch_test_mode==1 ? NULL : &lib_win32_process_launch_test_storage; }
+{ (void)heap;(void)flags;(void)bytes;return lib_win32_process_launch_test_mode==LIB_WIN32_PROCESS_LAUNCH_TEST_ALLOC ? NULL : &lib_win32_process_launch_test_storage; }
 static BOOL lib_win32_process_launch_test_fake_update(LPPROC_THREAD_ATTRIBUTE_LIST list,DWORD flags,DWORD_PTR attribute,
     PVOID value,SIZE_T size,PVOID previous,PSIZE_T returned)
-{ (void)list;(void)flags;(void)previous;(void)returned;++lib_win32_process_launch_test_update;return lib_win32_process_launch_test_mode!=3 && attribute==123 && value==&lib_win32_process_launch_test_storage && size==sizeof(lib_win32_process_launch_test_storage); }
+{ (void)list;(void)flags;(void)previous;(void)returned;++lib_win32_process_launch_test_update;return lib_win32_process_launch_test_mode!=LIB_WIN32_PROCESS_LAUNCH_TEST_UPDATE && attribute==123 && value==&lib_win32_process_launch_test_storage && size==sizeof(lib_win32_process_launch_test_storage); }
 static void lib_win32_process_launch_test_fake_delete(LPPROC_THREAD_ATTRIBUTE_LIST list) { (void)list;++lib_win32_process_launch_test_release; }
 static BOOL lib_win32_process_launch_test_fake_free(HANDLE heap,DWORD flags,LPVOID memory)
 { (void)heap;(void)flags;(void)memory;++lib_win32_process_launch_test_freed;return TRUE; }
@@ -30,26 +36,37 @@ int main(void)
 {
     lib_win32_process_launch_attributes state={0};int checks=0;
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_attributes_init(NULL,123,&lib_win32_process_launch_test_storage,sizeof(lib_win32_process_launch_test_storage))==ERROR_INVALID_PARAMETER);
-    for(lib_win32_process_launch_test_mode=0;lib_win32_process_launch_test_mode<=3;++lib_win32_process_launch_test_mode){
-        DWORD result;lib_win32_process_launch_test_probe=lib_win32_process_launch_test_init=lib_win32_process_launch_test_update=lib_win32_process_launch_test_release=lib_win32_process_launch_test_freed=0;
-        result=lib_win32_process_launch_attributes_init(&state,123,&lib_win32_process_launch_test_storage,sizeof(lib_win32_process_launch_test_storage));
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(result==(lib_win32_process_launch_test_mode==0?ERROR_SUCCESS:lib_win32_process_launch_test_mode==1?ERROR_NOT_ENOUGH_MEMORY:lib_win32_process_launch_test_error_code));
+    static const struct {
+        lib_win32_process_launch_test_failure failure;
+        DWORD error;
+        int init,update,release,freed;
+    } rows[]={
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_OK,ERROR_SUCCESS,1,1,1,1},
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_ALLOC,ERROR_NOT_ENOUGH_MEMORY,0,0,0,0},
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_INIT,1234,1,0,0,1},
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_UPDATE,1234,1,1,1,1},
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_SIZE,1234,0,0,0,0},
+        {LIB_WIN32_PROCESS_LAUNCH_TEST_OK,ERROR_SUCCESS,1,0,1,1}
+    };
+    for(int i=0;i<(int)ARRAYSIZE(rows);++i){
+        lib_win32_process_launch_test_mode=rows[i].failure;
+        lib_win32_process_launch_test_probe=lib_win32_process_launch_test_init=lib_win32_process_launch_test_update=0;
+        lib_win32_process_launch_test_release=lib_win32_process_launch_test_freed=0;
+        BOOL empty=rows[i].error==ERROR_SUCCESS && !rows[i].update;
+        DWORD result=lib_win32_process_launch_attributes_init(&state,empty?0:123,
+            empty?NULL:&lib_win32_process_launch_test_storage,empty?0:sizeof(lib_win32_process_launch_test_storage));
+        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(result==rows[i].error);
+        if(rows[i].freed)LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_attributes_init(&state,0,NULL,0)==ERROR_INVALID_STATE);
         LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_probe==1);
-        if(lib_win32_process_launch_test_mode!=1) LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_attributes_init(&state,123,&lib_win32_process_launch_test_storage,sizeof(lib_win32_process_launch_test_storage))==ERROR_INVALID_STATE);
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_init==(lib_win32_process_launch_test_mode==1?0:1));
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_update==(lib_win32_process_launch_test_mode<2?lib_win32_process_launch_test_mode==0:lib_win32_process_launch_test_mode==3));
-        lib_win32_process_launch_attributes_destroy(&state);
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_release==(lib_win32_process_launch_test_mode==0 || lib_win32_process_launch_test_mode==3));
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_freed==(lib_win32_process_launch_test_mode!=1));
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(state.list==NULL && !state.initialized);
-        lib_win32_process_launch_attributes_destroy(&state);
-        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_release==(lib_win32_process_launch_test_mode==0 || lib_win32_process_launch_test_mode==3) && lib_win32_process_launch_test_freed==(lib_win32_process_launch_test_mode!=1));
+        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_init==rows[i].init);
+        LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_update==rows[i].update);
+        for(int pass=0;pass<2;++pass){
+            lib_win32_process_launch_attributes_destroy(&state);
+            LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_release==rows[i].release);
+            LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_freed==rows[i].freed);
+            LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(!state.list && !state.initialized);
+        }
     }
-    lib_win32_process_launch_test_mode=0;lib_win32_process_launch_test_probe=lib_win32_process_launch_test_init=lib_win32_process_launch_test_update=lib_win32_process_launch_test_release=lib_win32_process_launch_test_freed=0;
-    LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_attributes_init(&state,0,NULL,0)==ERROR_SUCCESS);
-    LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_probe==1 && lib_win32_process_launch_test_init==1 && lib_win32_process_launch_test_update==0);
-    lib_win32_process_launch_attributes_destroy(&state);
-    LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(lib_win32_process_launch_test_release==1 && lib_win32_process_launch_test_freed==1 && !state.list && !state.initialized);
     lib_win32_process_launch_attributes_destroy(NULL);
     printf("PASS process attribute lifecycle checks=%d\n",checks);return 0;
 }

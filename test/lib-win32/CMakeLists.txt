@@ -10,7 +10,6 @@ add_subdirectory(process-hook process-hook/portable)
 
 add_library(lib-win32-test-providers STATIC
   "${ROOT}/src/lib-win32/handle/duplicate.c"
-  "${ROOT}/src/lib-win32/pipe/pipe_pair.c"
   "${ROOT}/src/lib-win32/pipe/pipe_transfer.c"
   "${ROOT}/src/lib-win32/process-image/image.c"
   "${ROOT}/src/lib-win32/process-observation/observation.c"
@@ -19,14 +18,13 @@ add_library(lib-win32-test-providers STATIC
 target_link_libraries(lib-win32-test-providers PUBLIC ntdll)
 target_include_directories(lib-win32-test-providers PUBLIC "${ROOT}/src")
 target_compile_definitions(lib-win32-test-providers PUBLIC _WIN32_WINNT=0x0A00)
-set(component_fixtures file/identity_test handle/duplicate_test pipe/pipe_pair_test pipe/pipe_transfer_test
+set(component_fixtures file/identity_test file/output_test handle/duplicate_test pipe/pipe_pair_test pipe/pipe_transfer_test
     process-image/image_test process-image/access_test process-launch/attributes_test
     process-launch/child_test
     process-observation/console_members_test process-observation/observation_failure_test
-    process-observation/observation_test rpc/local_binding_test rpc/peer_test)
+    process-observation/observation_test rpc/async_call_test rpc/local_binding_test rpc/peer_test)
 if(MSVC)
   # The production thread wrapper uses Microsoft structured exception handling.
-  target_sources(lib-win32-test-providers PRIVATE "${ROOT}/src/lib-win32/thread/thread.c")
   list(APPEND component_fixtures thread/thread_test)
 endif()
 set(shared_tests)
@@ -58,7 +56,8 @@ foreach(fixture link payload payload_test payload_direct)
   set_tests_properties(${case} PROPERTIES TIMEOUT 60)
   list(APPEND shared_tests ${name})
 endforeach()
-target_sources(lib-win32-test-process-hook-link PRIVATE ../support/process-hook/late_patch.c ../support/process-hook/late_guard.c)
+target_sources(lib-win32-test-process-hook-link PRIVATE process-hook/helper_fixture.c
+  ../support/process-hook/late_patch.c ../support/process-hook/late_guard.c)
 add_executable(lib-win32-test-process-hook-late-guard-race process-hook/late_guard_race.c
   ../support/process-hook/late_guard.c)
 target_include_directories(lib-win32-test-process-hook-late-guard-race PRIVATE "${ROOT}/src")
