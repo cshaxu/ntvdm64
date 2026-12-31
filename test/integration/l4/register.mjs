@@ -34,7 +34,7 @@ export function register(context) {
     const modes=groups.get('win3-vdmboot-modes'), paths=groups.get('patch-relocation');
     const task=(id,run,dependencies=[])=>prepareTask('L4',id,run,dependencies);
     // Declare all producers before expanding their readers. No cross-version barrier.
-    const images=[], initial=new Map();
+    const images=[], initial=new Map(context.products);
     let runtime;
     for(const {version:v,mode,migration} of systems) {
         const edit=wants('win'+v+'-vdmboot-windowed-editors');

@@ -53,7 +53,7 @@ export function moduleClosure(entries, excluded, view) {
 
 // A batch admits its input names before any lease can add writable peers.
 // Recheck every admitted object, without opening files owned by other leases.
-export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).sort()) {
+export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).sort(), view) {
     const hash = createHash('sha256');
     if (!fs.lstatSync(root).isDirectory()) throw Error('Invalid tree root ' + root);
     for (const name of names) {
@@ -61,7 +61,7 @@ export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).
         const stat = fs.lstatSync(file);
         if (!stat.isFile() && !stat.isDirectory()) throw Error('Unexpected tree entry ' + file);
         hash.update(JSON.stringify(name));
-        hash.update(stat.isFile() ? 'F' + digest(fs.readFileSync(file)) : 'D');
+        hash.update(stat.isFile() ? 'F' + (view?.get(file)?.digest ?? digest(fs.readFileSync(file))) : 'D');
     }
     return hash.digest('hex');
 }

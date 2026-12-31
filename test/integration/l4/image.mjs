@@ -48,7 +48,7 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     const tools=['xcopy.exe','fc.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe']
         .map(file=>path.join(process.env.SystemRoot,'System32',file));
     tools.push(process.env.ComSpec);
-    const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime));
+    const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime,view));
     // The guest imports modes only with --installed, never during SETUP.
     return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view,tools});
 }

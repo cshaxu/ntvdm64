@@ -8,7 +8,7 @@ const digest = 'e3758a557a20fcfce2d7555f624ba76c4e233eaac059212235c875ce23d5d0d8
 
 let verified;
 
-export function headlessRun(file, args, timeout) {
+export function verifiedSupervisor() {
     const executable = path.resolve(process.env.NTVDM_HEADLESS_RUN || cached);
     if (!fs.existsSync(executable)) {
         throw Error('Install the verified tool with cmake -P tools/build/InstallHeadlessRun.cmake first');
@@ -19,8 +19,12 @@ export function headlessRun(file, args, timeout) {
             throw Error('headless-run v2.0.0 SHA-256 mismatch');
         verified = identity;
     }
+    return { executable, digest };
+}
+
+export function headlessRun(file, args, timeout) {
     return {
-        executable,
+        executable: verifiedSupervisor().executable,
         args: ['--tray=false', '--timeout', timeout + 'ms', '--', file, ...args]
     };
 }

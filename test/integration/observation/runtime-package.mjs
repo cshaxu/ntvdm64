@@ -71,7 +71,7 @@ export function assertNoConflictingPackageBroker(observer, broker, id = process.
     const bin = path.dirname(broker);
     const root = path.basename(bin).toLowerCase() === 'system32' ? path.dirname(bin) : bin;
     if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root, slotRoot);
-    else verifiedPackageManifest(root);
+    else if (root !== process.env.NTVDM_TEST_BATCH_ROOT) verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
     const result = observeStage(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])]);
     assert.equal(result.status, 0, 'Occupied instance or stage: ' + id + ' ' + result.stdout);

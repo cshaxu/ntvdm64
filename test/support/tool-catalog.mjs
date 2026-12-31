@@ -52,12 +52,12 @@ if (import.meta.main) {
     process.send({checks, pid:process.pid});
 }
 
-export async function checkTools(lease, join) {
+export async function checkTools(lease, join, products) {
     const { infrastructure } = await import('./tool-proof.mjs');
     const batches = new Map();
     let certify;
     await lease(async () => {
-        certify = infrastructure();
+        certify = infrastructure(products);
         for (const group of ['support','tools']) for (const {file, shared} of toolCatalog(process.cwd(), group).physical) {
             const key = shared ? 'shared' : file;
             if (!batches.has(key)) batches.set(key, []);

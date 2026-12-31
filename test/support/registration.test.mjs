@@ -230,6 +230,11 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
     fs.writeFileSync(exe,'product');
     const names = fs.readdirSync(product);
     const admitted = treeDigest(product, names);
+    const snapshot = new Map();
+    fingerprint([exe], [], snapshot);
+    const beforeProduct = reads.callCount();
+    assert.equal(treeDigest(product, names, snapshot), admitted);
+    assert.equal(reads.callCount(), beforeProduct);
     for (const leaf of ['NTVDM.REG','PROGMAN.INI','OLEHOST.DLL']) {
         const peer = path.join(product,leaf);
         fs.writeFileSync(peer,'private');
@@ -242,4 +247,5 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
     assert.notEqual(treeDigest(product,names), admitted);
     fs.unlinkSync(exe);
     assert.throws(() => treeDigest(product,names), {code:'ENOENT'});
+    assert.throws(() => treeDigest(product,names,snapshot), {code:'ENOENT'});
 });

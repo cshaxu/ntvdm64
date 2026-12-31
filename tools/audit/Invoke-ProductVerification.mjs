@@ -222,7 +222,7 @@ for (const [key, name] of nativeOptions) {
     precedingNative = options[key];
 }
 
-function verifyPackage(root, checkExports = false) {
+function verifyPackage(root, checkExports = false, admitted) {
     const binary = packageBinaryRoot(root);
     const published = verifiedPackageManifest(root, (name, bytes, declaredMachine) => {
         if (name === 'ntvdm.exe') verifyHostManifest(bytes, name);
@@ -246,6 +246,10 @@ function verifyPackage(root, checkExports = false) {
         const row = rows.get(name.toLowerCase());
         assert(row, 'Package manifest lacks build input: ' + name);
         assert.equal(hashFile(input), row.sha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
+        // Only admission can lend these two independent, already compared
+        // identities. Exit verification must always read the physical files.
+        if (admitted) for (const file of [input, path.join(binary,name)])
+            admitted.set(fs.realpathSync.native(file), {digest:row.sha256.toLowerCase()});
     }
     for (const name of names) matchCache(name, native.get(name));
     if (fs.existsSync(path.join(cache, 'nthook32.dll'))) {
@@ -288,7 +292,8 @@ prepared('inputs');
 let preparationMs = ms(start);
 try {
     prepareTestMedia(media, log, sourceRuntime, ownedMedia);
-    const productManifest = verifyPackage(sourceRuntime, true);
+    const products = standalone ? new Map() : undefined;
+    const productManifest = verifyPackage(sourceRuntime, true, products);
     preparationMs = ms(start);
     if (standalone) {
         const lease = claim(sourceRuntime, 'product');
@@ -386,7 +391,7 @@ try {
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
     const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
-        observer, insideBuild, options, sourceRuntime, WindowObserver,
+        observer, insideBuild, options, sourceRuntime, products, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),

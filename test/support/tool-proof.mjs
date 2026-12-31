@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { verifiedSupervisor } from '../../tools/build/headless-run.mjs';
 import { guestMedia, testMedia } from './test-media.mjs';
 import { cmake, ctest } from './cmake.mjs';
 import { moduleClosure, toolIdentity, fingerprint, invalidateProof, ninja, inputProofKey, loadProof, saveProof } from './proof.mjs';
@@ -25,8 +26,7 @@ const extra = new Map([
         'assets/test/host/frontend-gui-boundary-test.exe', sys('cscript.exe'), sys('wbem/wbemprox.dll')]],
     ['support/sas-projection.test.mjs', [ninja, 'tools/build/SourceProjection.cmake',
         'tools/build/SasProjection.cmake', 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c']],
-    ['tools/build/verify-headless-run.mjs', ['tools/build/headless-run.mjs', process.env.NTVDM_HEADLESS_RUN ||
-        'assets/toolchains/headless-run/v2.0.0/headless-run.exe']],
+    ['tools/build/verify-headless-run.mjs', ['tools/build/headless-run.mjs']],
     ['tools/build/verify-package-stage.mjs', [sys('attrib.exe')]],
     ['tools/build/verify-publication.mjs', [
         'test/tools/build/verify-delivery-package.cmake', 'tools/build/native/package-manifest.cmake',
@@ -55,7 +55,7 @@ function dependencies() {
         volumes:[process.cwd(),env.NTVDM_TEMP].map(volume), tools, shared:fingerprint(paths, [], view)};
 }
 
-export function infrastructure() {
+export function infrastructure(products) {
     const runtime = testMedia('WINNT');
     assert(fs.existsSync(path.join(runtime, 'system32/COMMAND.COM')));
     for (const {path:file} of guestMedia.test_files)
@@ -80,8 +80,9 @@ export function infrastructure() {
             if (name === 'support/delivery-cleanup.test.mjs')
                 inputs.push(path.join(runtime,'product-system32-manifest.json'));
             const details = {...shared, installed:tools};
+            if (name === 'tools/build/verify-headless-run.mjs') details.supervisor = verifiedSupervisor();
             if (name === 'tools/build/verify-package-stage.mjs' || name === 'tools/build/verify-publication.mjs')
-                details.release = release ??= fingerprint(['assets/release']);
+                details.release = release ??= fingerprint(['assets/release'], [], new Map(products));
             key = inputProofKey('infrastructure/' + name, details, inputs, view);
         } catch (error) {
             invalidateProof('infrastructure/' + name);

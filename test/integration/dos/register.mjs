@@ -16,9 +16,9 @@ export function prepare(wants, graph) {
     graph('x64', 'worker', 'ntvwm-presentation-test.exe');
 }
 
-export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
+export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options, products }) {
     setupGate('basic-tools', async lease => {
-        await join([checkTools(lease, join), lease(verifyTools, 'tool-cli')]);
+        await join([checkTools(lease, join, products), lease(verifyTools, 'tool-cli')]);
     }, {group: true});
     setupGate('dos-shell', async lease => {
         const out = report('dos-shell');
