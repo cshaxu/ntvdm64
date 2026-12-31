@@ -62,20 +62,33 @@ export function fileMenuState({file,x,y},document) {
 
 // The seed contains four distinct visible glyphs, with a doubled e.
 // After insertion the same five cells must reappear three columns later.
-function matchesCells(a,b,left,top,w) {
-    function glyph(frame,column) {
-        let bits='';
-        for(let y=top;y<top+6;y++)
-            for(let x=0;x<w;x++)bits+=frame.ink(left+column*w+x,y);
-        return bits;
+// Pack each six-pixel column once per candidate row. A cell is then
+// a substring, with no loss of vertical detail even at width 12.
+function columns(frame,x,y,dos) {
+    const rows=[];
+    const end=Math.min(frame.width,x+(dos?10:15)*12);
+    for(let top=y+(dos?12:6);top<Math.min(y+(dos?48:26),frame.height-6);top++){
+        let row='';
+        for(let i=x;i<end;i++){
+            let bits=0;
+            for(let j=top;j<top+6;j++)bits=bits*2+Number(frame.ink(i,j)==='#');
+            row+=String.fromCharCode(bits);
+        }
+        rows[top]=row;
     }
-    const visible=bits=>bits.includes('#')&&bits.includes('.');
+    return rows;
+}
+
+function matchesCells(a,b,left,w,after) {
+    const glyph=(row,i)=>row.slice(left+i*w,left+(i+1)*w);
+    const blank='\0'.repeat(w);
+    const visible=bits=>bits!==blank&&bits!==String.fromCharCode(63).repeat(w);
     const first=glyph(b,0);
     if(!visible(first))return false;
-    if(a!==b && (first!==glyph(b,1)||first!==glyph(b,2)))return false;
+    if(after && (first!==glyph(b,1)||first!==glyph(b,2)))return false;
     const seed=Array.from({length:5},(_,i)=>glyph(a,i));
     if(seed[1]!==seed[2]||new Set(seed).size!==4||!seed.every(visible))return false;
-    if(a===b)return [5,6,7].every(i=>!glyph(a,i).includes('#'));
+    if(!after)return [5,6,7].every(i=>glyph(a,i)===blank);
     return !seed.includes(first)&&seed.every((g,i)=>g===glyph(b,i+3));
 }
 
@@ -85,13 +98,14 @@ export function verifyWindowedText(before,after,kind) {
     assert(x>0&&y>0&&(!after||(x===after.x&&y===after.y))&&a.width===b.width&&a.height===b.height,
         'Expected stable windowed client geometry: '+kind);
     const dos=kind==='dos';
+    const original=columns(a,x,y,dos), current=after?columns(b,x,y,dos):original;
     // A compact 80-column DOS client can be 320 pixels wide.
     for(let w=dos?4:5;w<=12;w++){
         // EDIT.EXE has a line number gutter. EDIT.COM has a one-cell border.
         const right=Math.min(x+(dos?2:7)*w,b.width-8*w);
         for(let left=x+(dos?0:2)*w;left<=right;left++){
-            for(let top=y+(dos?12:6);top<Math.min(y+(dos?48:26),b.height-6);top++){
-                if(!matchesCells(a,b,left,top,w))continue;
+            for(let top=y+(dos?12:6);top<original.length;top++){
+                if(!matchesCells(original[top],current[top],left-x,w,after))continue;
                 if(dos&&!dosRule(a,b,left,y,top,w)){
                     if(after)assert.fail('Broken DOS editor top border');
                     continue;
