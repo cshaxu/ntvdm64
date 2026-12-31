@@ -653,7 +653,7 @@ export function verifyComponentSymmetry(files = componentSources(), parsed = new
     }
     if (facts.legacy) candidates.set(file, source);
     if (mirrorTest.test(file) || /(?:CMakeLists\.txt|\.cmake)$/.test(file)) mirrorInputs.set(file, source);
-    if (file.startsWith('tools/build/') && /(?:\.cmake|CMakeLists\.txt)$/.test(file)) {
+    if ((file.startsWith('tools/build/') || file.startsWith('test/')) && /(?:\.cmake|CMakeLists\.txt)$/.test(file)) {
       for (const [, output] of source.matchAll(/file\(CONFIGURE OUTPUT "[^"]*\/([\w.-]+)"/g)) generated.add(output);
       for (const [, output] of source.matchAll(/ntvdm_source_projection\("?([\w./-]+)/g)) generated.add(path.basename(output));
     }

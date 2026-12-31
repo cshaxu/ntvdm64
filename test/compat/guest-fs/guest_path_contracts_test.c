@@ -228,7 +228,7 @@ static BOOL compat_guest_fs_test_ansi_fs_contract(compat_guest_fs_drives *owner)
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_drives_clone_context(owner,&context)==0);
     compat_guest_fs_bind(context);
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_create_directory_a("C:\\ANSITEST",NULL));
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_set_current_directory_w(L"C:\\ANSITEST"));
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_set_current_directory_a("C:\\ANSITEST"));
     for(mode=0;mode<2;++mode){
         if(mode)SetFileApisToOEM();else SetFileApisToANSI();
         /* Construct the Unicode witness from the selected code page, rather
@@ -375,6 +375,8 @@ static BOOL compat_guest_fs_test_selection_contract(compat_guest_fs_drives *owne
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_short_path_name_w(L"C:\\",wide,256),0);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_set_current_directory_w(NULL),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_drive_type_w(L"C:\\"),DRIVE_UNKNOWN);
+        COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_drive_type_a("C:\\"),DRIVE_UNKNOWN);
+        COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_compressed_file_size_w(L"C:\\file",NULL),INVALID_FILE_SIZE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_disk_free_space_w(NULL,NULL,NULL,NULL,NULL),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_volume_information_w(NULL,NULL,0,NULL,NULL,NULL,NULL,0),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_temp_file_name_w(L"C:\\",L"tmp",1,wide),0);

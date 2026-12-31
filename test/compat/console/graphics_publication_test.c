@@ -73,6 +73,10 @@ int main(void)
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_GRAPHICS_BUFFER,&info);
     COMPAT_CONSOLE_TEST_CHECK(surface!=INVALID_HANDLE_VALUE && info.hMutex && info.lpBitMap);
     mutex=info.hMutex;
+    LONG visibility=42;
+    COMPAT_CONSOLE_TEST_CHECK(!compat_console_graphics_show_cursor(graphics,shutdown,TRUE,&visibility) && visibility==42);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_show_cursor(graphics,surface,TRUE,&visibility) && visibility==1);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_show_cursor(graphics,surface,FALSE,&visibility) && visibility==0);
     {
         SMALL_RECT outside={0,0,8,1};
         COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_invalidate(surface,&outside)==-1 &&

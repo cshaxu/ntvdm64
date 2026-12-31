@@ -93,6 +93,13 @@ static int compat_console_test_devices(compat_host_context *context, HANDLE even
     ep.inherited.cells[160]=(compat_console_io_cell){'H',12};
     ep.inherited.cells[161]=(compat_console_io_cell){'I',13};
     context->console_endpoint=&ep;
+    SetLastError(ERROR_SUCCESS);
+    COMPAT_CONSOLE_TEST_CHECK(!ConsoleMenuControl(ep.output_identity,1,2) && GetLastError()==ERROR_CALL_NOT_IMPLEMENTED);
+    SetLastError(ERROR_SUCCESS);
+    COMPAT_CONSOLE_TEST_CHECK(!SetConsoleKeyShortcuts(TRUE,0,NULL,0) && GetLastError()==ERROR_CALL_NOT_IMPLEMENTED);
+    compat_console_video_description frame={.bytes=1};
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_send_video_copy(&ep,&frame,sizeof(frame))==ERROR_INVALID_DATA);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_send_video_copy(&ep,&frame,sizeof(frame)-1)==ERROR_INVALID_DATA);
     COMPAT_CONSOLE_TEST_CHECK(MvdmCreateFileW(L"con",GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL)==INVALID_HANDLE_VALUE &&
         GetLastError()==ERROR_INVALID_PARAMETER);
     HANDLE input=MvdmCreateFileA("Con",GENERIC_READ|GENERIC_WRITE,0,&attrs,OPEN_EXISTING,0,NULL);
