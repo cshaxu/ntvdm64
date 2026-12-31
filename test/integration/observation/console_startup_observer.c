@@ -3119,6 +3119,18 @@ static int retirement_batch(const char *id, const char *root)
     if (require_free_instance(id, root)) return 1;
     puts("ready");
     while (!fflush(stdout) && (action = getchar()) != EOF) {
+        if (action == 'T') {
+            JOBOBJECT_BASIC_ACCOUNTING_INFORMATION cost;
+            HANDLE job;
+            if (!test_job(&job) || !job) return 1;
+            BOOL ok = QueryInformationJobObject(job, JobObjectBasicAccountingInformation,
+                                                &cost, sizeof(cost), NULL);
+            CloseHandle(job);
+            if (!ok) return 1;
+            printf("%llu %lu\n", (unsigned long long)((cost.TotalUserTime.QuadPart +
+                   cost.TotalKernelTime.QuadPart) / 10000), cost.TotalProcesses);
+            continue;
+        }
         if (action == 'F') {
             if (observe_package_processes(root, FIRST_FRONTEND)) return 1;
             continue;

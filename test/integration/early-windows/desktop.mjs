@@ -117,16 +117,17 @@ async function exercise(frontendPid,bin,deny,profile) {
     }
 }
 
-await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,frontendPid)=>{
+await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,frontendPid,trace)=>{
     // ph16hlpr.cmd resolves the PEHOST.PIF shell beside the selected launcher.
     fs.copyFileSync(path.join(bin,'COMMAND.COM'),path.join(stage,'COMMAND.COM'),fs.constants.COPYFILE_EXCL);
     const win=path.join(stage,'W'+Version);
     const deny=Mode==='deny';
     const copy=path.join(WorkRoot,'W'+Version);
+    await trace();
     if (deny) fs.renameSync(copy,win);
     else {
         const start=Date.now();
-        await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot);
+        await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot,trace);
         const finish=Date.now();
         await retire(true);
         if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'retire ms',Date.now()-finish);
@@ -136,5 +137,7 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
         console.log('installed');
         if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
     }
+    await trace(Version+'-'+Mode+'-prepare');
     await exercise(frontendPid,bin,deny,prepareProfile(win));
+    await trace(Version+(deny?'-deny':'-allow'));
 },{retireOwnedUsers:true,serialRetirement:true});

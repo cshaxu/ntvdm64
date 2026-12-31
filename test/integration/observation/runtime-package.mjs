@@ -187,6 +187,16 @@ export async function withReadOnlyRuntime(packageRoot, observer, run) {
 export function withRetirementBatch(stage, observer, run, instance = process.pid) {
     if (!stage.shared) verifyRuntimeStage(stage);
     const query = stage.shared || packageBinaryRoot(stage.root) !== stage.root ? 'D' : 'd';
+    let previous;
+    const trace = send => async label => {
+        if (!process.env.NTVDM_TRACE_ENTRY) return;
+        // Case Job counters include exited processes as well as active observers.
+        const [cpu, processes] = (await send('T', /^\d+ \d+$/)).split(' ').map(Number);
+        const now = performance.now();
+        if (previous) console.log('case-cost', label, 'starts', processes - previous.processes,
+            'cpu ms', cpu - previous.cpu, 'wall ms', Math.round(now - previous.now));
+        previous = { now, cpu, processes };
+    };
     return withObserverController(observer, ['--retirement-batch', String(instance), stage.root], send =>
         run((checkInstance = false) => {
             if (!stage.shared) verifyRuntimeStage(stage);
@@ -200,7 +210,7 @@ export function withRetirementBatch(stage, observer, run, instance = process.pid
                 if (pid !== '0' || performance.now() >= end) return pid;
                 await delay(50);
             }
-        }), undefined, 10000);
+        }, trace(send)), undefined, 10000);
 }
 
 function claimTestJob(observer) {
@@ -219,9 +229,9 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
         assert.equal(fs.realpathSync(packageRoot), root, 'Wrong batch package');
         const binary = path.join(root, 'system32');
         return withCaseDirectory(root, options, dir =>
-            withRetirementBatch({root, shared:true}, observer, async (retire, empty, frontend) => {
+            withRetirementBatch({root, shared:true}, observer, async (retire, empty, frontend, trace) => {
                 try {
-                    return await run(dir, binary, options.serialRetirement ? retire : undefined, empty, frontend);
+                    return await run(dir, binary, options.serialRetirement ? retire : undefined, empty, frontend, trace);
                 } finally {
                     await (options.retireOwnedUsers ? retire() : empty());
                 }
@@ -235,9 +245,9 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
         // One observer checks admission and retirement even for a single
         // launch. Each command still takes a fresh process snapshot.
         if (options?.retireOwnedUsers || options?.serialRetirement) {
-            return await withRetirementBatch(stage, observer, async (retire, requireEmpty, frontendPid) => {
+            return await withRetirementBatch(stage, observer, async (retire, requireEmpty, frontendPid, trace) => {
                 owned = true;
-                const result = await run(stage.root, binary, options.serialRetirement ? retire : undefined, requireEmpty, frontendPid);
+                const result = await run(stage.root, binary, options.serialRetirement ? retire : undefined, requireEmpty, frontendPid, trace);
                 if (options.retireOwnedUsers) {
                     await retire();
                     retiredInBatch = true;

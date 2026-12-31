@@ -59,7 +59,7 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
     }
 }
 
-export async function installEarlyWindows(version,stage,bin,observer,logs,win,workRoot) {
+export async function installEarlyWindows(version,stage,bin,observer,logs,win,workRoot,trace) {
     const media=path.join(stage,'EWIN'+version);
     let last=performance.now();
     function mark(stage) {
@@ -69,6 +69,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
     }
     const restore=prepareEarlyMedia(version,media,workRoot);
     mark('media');
+    await trace(version+'-media');
     const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
@@ -91,6 +92,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
         if(version==='203') assert.match(actions,
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
         mark('dialogue');
+        await trace(version+'-setup-dialogue');
         if (process.env.NTVDM_TRACE_ENTRY) {
             let previous=0;
             for (const [,step,ms] of actions.matchAll(/^step=(\d+) ms=(\d+)/gm)) {
@@ -107,6 +109,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
                 'post ms',Math.round(Date.now()-versioned.mtimeMs));
         }
         mark('finish and setver');
+        await trace(version+'-finish-setver');
         restore();
         fs.rmSync(media,{recursive:true});
         mark('restore');
