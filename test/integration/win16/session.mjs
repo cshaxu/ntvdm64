@@ -108,8 +108,8 @@ const cases = {
     },
     lfn: async context => (await import('./files.mjs')).filenames(context),
     media: async context => (await import('./media.mjs')).media(context),
-    documents: async ({stage, bin, profile}) => (await import('./documents.mjs')).documents({
-        stage, bin, observer, out, tool: peer, profile, sharedIdle: (await import('./idle.mjs')).sharedIdle
+    documents: async ({stage, bin, profile, queryPid}) => (await import('./documents.mjs')).documents({
+        stage, bin, observer, out, tool: peer, profile, queryPid, sharedIdle: (await import('./idle.mjs')).sharedIdle
     }),
     idle: async ({run, bin}) => (await import('./idle.mjs')).separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
 };

@@ -30,7 +30,7 @@ function files(root) {
     };
 }
 
-async function run(id, stage, bin, _, empty, frontend) {
+async function run(id, stage, bin, _, empty, processPid) {
     const cwd = path.join(stage, id.length === 3 ? id : 'DOS');
     fs.mkdirSync(cwd);
     const home = files(cwd);
@@ -93,7 +93,7 @@ async function run(id, stage, bin, _, empty, frontend) {
         await withConsole(io => waitFor(alive, async function basic() {
             // QBASIC closes USER.OUT before it prints the on-screen witness.
             if (!disk.has('USER.OUT')) return false;
-            if (!Number(pid)) pid = await frontend();
+            if (!Number(pid)) pid = await processPid();
             if (!Number(pid)) return false;
             snapshots++;
             // SYSTEM can still consume a key after PRINT. Wait for COMMAND's PAUSE.
@@ -105,7 +105,7 @@ async function run(id, stage, bin, _, empty, frontend) {
         console.log('QBASIC snapshots', snapshots);
     }
     const session = { stage, bin, observer, home, disk, launch, waitFor, enter,
-        reader: input.WindowReader, evidence: input.RunRoot };
+        worker: () => processPid('worker'), reader: input.WindowReader, evidence: input.RunRoot };
     try {
         if (id === 'policy') await policy(session);
         else if (id === 'recovery') await recovery(session);

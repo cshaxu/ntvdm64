@@ -88,7 +88,7 @@ function verifyMenu(mode, result) {
 }
 
 // A real Calculator owns the desktop until the last document has closed.
-export async function documents({stage, bin, observer, out, tool, profile, sharedIdle}) {
+export async function documents({stage, bin, observer, out, tool, profile, queryPid, sharedIdle}) {
     const work = path.join(stage, 'tests', 'office');
     fs.mkdirSync(work, {recursive: true});
     const file = name => path.join(work, name);
@@ -126,7 +126,7 @@ export async function documents({stage, bin, observer, out, tool, profile, share
         checkDialog(file, fs.readFileSync(trace).subarray(offset).toString(), worker);
     }
     await withMineObserver(observer, stage, bin,
-        { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
+        { env, queryPid, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
         async function menu(mode, keep = false) {
             const begin = performance.now();
             const args = [String(worker), mode, '1', desktop, ...(keep ? ['--keep-open'] : [])];

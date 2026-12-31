@@ -4,6 +4,18 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
 
+// The installed-logon probe runs without a shared case controller.
+async function standaloneWorker(observer, binary) {
+    const args = process.env.NTVDM_TEST_JOB ? ['--find-workers', binary] : ['--package-users', path.dirname(binary)];
+    const query = await runOwned(observer, args, {timeout: 10000});
+    assert.equal(query.exit, 0, 'Package user observation failed ' + query.stderr);
+    const image = path.join(binary, 'ntvdm.exe').toLowerCase();
+    const rows = query.stdout.split(/\r?\n/).map(line => line.split('\t'))
+        .filter(([, current]) => current?.toLowerCase() === image);
+    assert(rows.length <= 1, 'Expected one staged WinMine worker');
+    return rows.length ? Number(rows[0][0]) : 0;
+}
+
 export async function withMineObserver(observer, stage, binary, options, run) {
     const { env, target, startupOnly, inheritedDesktop, timeout, ownedJob, onSpawn, instance } = options;
     const controller = new AbortController();
@@ -27,29 +39,15 @@ export async function withMineObserver(observer, stage, binary, options, run) {
     let verified;
     const launcherExited = () => verified ??= verifyExit();
     try {
-        const image = path.join(binary, 'ntvdm.exe').toLowerCase();
-        const job = process.env.NTVDM_TEST_JOB;
-        const discovery = job ? ['--find-workers', binary] : ['--package-users', path.dirname(binary)];
+        const root = await Promise.race([started.promise, completion.then(() => 0)]);
+        assert(root, 'Observer exited before launch');
         const deadline = Date.now() + 12000;
         let worker;
-        if (options.discover) {
-            const root = await Promise.race([started.promise, completion.then(() => 0)]);
-            assert(root, 'Observer exited before launch');
-            worker = await options.discover(root, controller.signal);
-        } else do {
-            // Let the job-scoped observer wait for NTVDM instead of launching
-            // another process on each poll. Keep the outer startup deadline.
-            const query = await runOwned(observer, discovery, {timeout: 10000});
-            assert.equal(query.exit, 0, 'Package user observation failed ' + query.stderr);
-            const rows = query.stdout.split(/\r?\n/).map(line => line.split('\t'))
-                .filter(([, current]) => current?.toLowerCase() === image);
-            assert(rows.length <= 1, 'Expected one staged WinMine worker');
-            if (pid && rows.length) {
-                worker = Number(rows[0][0]);
-                break;
-            }
-            if (finished && !startupOnly) break;
-            if (!job) await delay(50); // Standalone installed logon has no job.
+        if (options.discover) worker = await options.discover(root, controller.signal);
+        else do {
+            worker = options.queryPid ? Number(await options.queryPid('worker')) : await standaloneWorker(observer, binary);
+            if (worker || (finished && !startupOnly)) break;
+            if (!options.queryPid && !process.env.NTVDM_TEST_JOB) await delay(50);
         } while (Date.now() < deadline);
         if (!worker && finished) await launcherExited();
         assert(worker, 'No exact-package WinMine worker');

@@ -122,8 +122,7 @@ async function verify(out) {
     const x64 = new Set(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe', 'ntmon.exe', 'nthook64.dll']);
     // Check every real release image before testing replacement and rollback.
     // Transactions need distinct bytes, hard links and real destination names.
-    function stage(dir, name, expected) {
-        const bytes = Buffer.from(expected, 'hex');
+    function stage(dir, name, bytes) {
         for (const root of [dir, repository]) fs.writeFileSync(path.join(root, name), bytes, {flag:'wx'});
         return hashBytes(bytes);
     }
@@ -134,21 +133,21 @@ async function verify(out) {
         const original = originals.get(Name.toLowerCase());
         if (original) assert(pe.equals(original), 'Machine probe changed ' + Name);
         assert.equal(hashBytes(pe), row.Sha256.toUpperCase(), Name);
-        row.Sha256 = stage(system, Name, row.Sha256);
+        row.Sha256 = stage(system, Name, Buffer.from(row.Sha256, 'hex'));
         assert.equal(Machine, x64.has(Name) ? 0x8664 : 0x14c, Name);
         assert.equal(pe.readUInt16LE(pe.readUInt32LE(60) + 4), Machine, Name);
     }
     const installed = path.join(out, 'installed');
 
-    function writeManifest(items) {
-        const data = JSON.stringify(items);
+    const complete = JSON.stringify(rows);
+    function writeManifest(data) {
         fs.writeFileSync(checkedPath(path.join(pkg, manifestName)), data);
         fs.writeFileSync(path.join(out, 'built.txt'), hashBytes(data));
     }
-    writeManifest(rows);
+    writeManifest(complete);
     assert.equal(hashFile(path.join(assets, manifestName)), hashBytes(raw));
     for (const name of [manifestName,'release-manifest.json']) {
-        fs.copyFileSync(path.join(pkg, manifestName), path.join(repository, name));
+        fs.writeFileSync(path.join(repository, name), complete, {flag:'wx'});
     }
     const license = 'nthook32-LICENSE.txt';
     fs.copyFileSync(path.join(assets,license), path.join(repository,license));
@@ -164,12 +163,10 @@ async function verify(out) {
         const {file} = item;
         assert.match(file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
         members.push(file);
-        item.sha256 = stage(addons, file, item.sha256);
+        item.sha256 = stage(addons, file, Buffer.from(item.sha256, 'hex'));
     }
-    const stagedManifest = path.join(addons, 'addon-manifest.json');
-    writeJson(stagedManifest, inventory);
-    fs.copyFileSync(stagedManifest, path.join(repository, 'addon-manifest.json'));
-    fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(stagedManifest));
+    const stamp = stage(addons, 'addon-manifest.json', JSON.stringify(inventory, null, 2) + '\n');
+    fs.writeFileSync(path.join(out, 'addons.txt'), stamp);
     const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
     async function delivery(failure, action = 'verify') {
@@ -193,9 +190,9 @@ async function verify(out) {
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
     await delivery(/Hash mismatch/);
     fs.copyFileSync(path.join(repository, 'WOW32.DLL'), wow);
-    writeManifest(rows.filter(row => row.Name !== 'VJOY.DLL'));
+    writeManifest(JSON.stringify(rows.filter(row => row.Name !== 'VJOY.DLL')));
     await delivery(/Invalid product manifest/);
-    writeManifest(rows);
+    writeManifest(complete);
     fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
     await delivery(/Hash mismatch/);
     // Force the second runtime write to fail after the repository committed.

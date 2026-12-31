@@ -5,7 +5,6 @@ import { repo, runOwned } from '../../support/fixture-process.mjs';
 import { testMedia } from '../../support/test-media.mjs';
 import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { waitTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
-import { runtimeWorkerPid } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
 function volume(ctx, name, last = 'Z') {
@@ -19,7 +18,7 @@ function executable(d) {
     d.copy(path.join(repo, 'assets/test/host/x64/mixed-batch-cui.exe'), 'APP.EXE');
 }
 
-async function pinned(ctx, action, pid = runtimeWorkerPid(ctx.observer, path.dirname(ctx.bin))) {
+async function pinned(ctx, pid, action) {
     const worker = await pinTestProcess(ctx.observer, pid, path.join(ctx.bin, 'ntvdm.exe'));
     try { await action(worker); }
     finally { await worker.close(); }
@@ -50,7 +49,7 @@ function barrier(home) {
 }
 
 export async function ownership(ctx, peer) {
-    const { bin, home, launch, observer } = ctx;
+    const { home, launch, worker } = ctx;
     const d = volume(ctx, 'WORK');
     const other = home.file('OTHER');
     fs.mkdirSync(other);
@@ -84,12 +83,12 @@ export async function ownership(ctx, peer) {
         assert.equal(fs.readFileSync(d.file('USER.OUT'), 'ascii'), 'XP-QBASIC-READ-WRITE-OK\r\n');
     }
     home.lines('TOKEN', 'one');
-    await hold(ctx, d, 'owner', () => pinned(ctx, async proc => {
+    await hold(ctx, d, 'owner', async () => pinned(ctx, await worker(), async proc => {
         await launch('busy', ['VDMBOOT.COM', d.root], 18, { live: true });
         assert(proc.alive());
-        assert.equal(Number(runtimeWorkerPid(observer, path.dirname(bin))), proc.pid);
+        assert.equal(Number(await worker()), proc.pid);
         await peer(other);
-        assert.equal(Number(runtimeWorkerPid(observer, path.dirname(bin))), proc.pid);
+        assert.equal(Number(await worker()), proc.pid);
     }));
     check('one');
     const saved = d.file('KEPT/SAVE.BIN');
@@ -166,11 +165,11 @@ export async function recovery(ctx) {
                         const active = workerPids();
                         assert(active.length === 3 && active.includes(dos.pid) && active.includes(wow.pid));
                         const victim = active.find(pid => pid !== dos.pid && pid !== wow.pid);
-                        await pinned(ctx, async proc => {
+                        await pinned(ctx, victim, async proc => {
                             const stopped = await stopTestPackageProcess(observer, path.dirname(bin), 'worker', proc);
                             assert.equal(stopped.exit, 0, stopped.stderr);
                             assert.equal(await proc.exit(), 1223);
-                        }, victim);
+                        });
                     } finally { await signal('G'); }
                 }
             });
