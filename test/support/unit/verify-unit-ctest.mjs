@@ -85,8 +85,8 @@ function discover({output, phases}, architecture) {
 function batches(selected, registrations) {
     const jobs = [], pending = new Map();
     for (const test of selected) {
-        const {module, props, slots} = test;
-        if (!module || slots !== 1 || props.RUN_SERIAL) {
+        const {module, props} = test;
+        if (!module) {
             jobs.push([test]);
             continue;
         }
@@ -112,18 +112,17 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     if (!registrations.size) return;
     const begin = performance.now();
     const {jobs, buildOnly, cases, phases, slotUsage, signal} = state;
-    let serialRuns = 0, multiSlotRuns = 0, occupiedMs = 0;
+    let occupiedMs = 0;
     const selected = tests.filter(test => registrations.has(test.name)).map(test => {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
-        const slots = props.RUN_SERIAL ? jobs : Math.min(jobs, props.PROCESSORS ?? 1);
-        if (props.RUN_SERIAL) ++serialRuns;
-        else if (slots > 1) ++multiSlotRuns;
-        return {...test, props, slots, timeout: (props.TIMEOUT ?? 600) * 1000};
+        // PROCESSORS is a CTest scheduling hint. Never weaken an exclusive test.
+        assert(!props.RUN_SERIAL, 'Exclusive CTest needs an isolated fixture: ' + test.name);
+        return {...test, props, timeout: (props.TIMEOUT ?? 600) * 1000};
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
     const queue = batches(selected, registrations);
     async function run(batch) {
-        const {command, props, slots} = batch[0];
+        const {command, props} = batch[0];
         for (const test of batch) {
             if (buildOnly) prepareCTestDirectories(tree, test);
             else assert(!test.props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + test.name);
@@ -131,12 +130,13 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
             ...moduleBatchArgs(batch)];
         const cwd = props.WORKING_DIRECTORY ?? current;
-        const env = {...process.env, LIB_TEST_CONFIGURED_ROOT:'', CMAKE_BUILD_PARALLEL_LEVEL:String(jobs), CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
+        const env = {...process.env, LIB_TEST_CONFIGURED_ROOT:'', CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');
             assert(split > 0, 'Invalid CTest environment: ' + entry);
             env[entry.slice(0, split)] = entry.slice(split + 1);
         }
+        env.CMAKE_BUILD_PARALLEL_LEVEL = '1';
         const capture = {};
         const start = performance.now();
         const rows = batch.map(({name}) => ({architecture, component: registrations.get(name), name, passed:false, elapsedMs:0}));
@@ -163,11 +163,10 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
         }
         const elapsedMs = Math.round(performance.now() - start);
         if (rows.length === 1) rows[0].elapsedMs = elapsedMs;
-        occupiedMs += elapsedMs * slots;
+        occupiedMs += elapsedMs;
         return rows;
     }
     const results = await Promise.allSettled(queue.map(batch => submit({
-        slots: batch[0].slots,
         priority: unitLayer(registrations.get(batch[0].name)),
         run: () => run(batch)
     })));
@@ -177,7 +176,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
     const failed = errors.length || receipts.some(row => !row.passed);
     phases.push({architecture, phase: 'test' + suffix, elapsedMs, exit: failed ? 1 : 0});
-    slotUsage.push({architecture, jobs, launches: queue.length, serialRuns, multiSlotRuns, occupiedMs, elapsedMs});
+    slotUsage.push({architecture, jobs, launches: queue.length, occupiedMs, elapsedMs});
     if (errors.length) throw new AggregateError(errors, 'CTest execution failed: ' + architecture);
     reconcileCTest(receipts, architecture, registrations);
     assert(!failed, 'CTest unit cases failed: ' + architecture);
@@ -243,8 +242,7 @@ async function runTests(state, submit) {
     }
     state.discoveryMs = Math.round(state.executionStart - discoveryStart);
     if (buildOnly) return;
-    // Both registration trees are ready. RUN_SERIAL takes the full lease,
-    // PROCESSORS takes its declared width. Never partition slots by bitness.
+    // Both architectures submit single-slot batches to the same queue.
     await eachArchitecture(jobs, arch => {
         const plan = plans.find(p => p.architecture === arch);
         return execute(state, plan, plan.registrations, submit);

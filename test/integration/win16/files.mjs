@@ -37,8 +37,6 @@ export async function filenames({stage, bin, application}) {
         await ready(folders.at(-1));
         assert(!completed, 'Concurrent search barrier lost a client');
         for (const work of folders) fs.writeFileSync(path.join(work, 'GO'), '', { flag: 'wx' });
-        await Promise.race(pending);
-        console.log('slot-released');
         await Promise.all(pending);
         for (const dir of folders) {
             const result = fs.readFileSync(path.join(dir, 'RESULT.BIN'));

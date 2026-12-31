@@ -2278,7 +2278,7 @@ static HANDLE new_case_job(void)
 
 /* A case owns the descendants launched after admission. The only persistent
  * handle belongs to the Node runner, including on an unhandled failure. */
-static int claim_test_job(const char *parent)
+static int claim_test_job(const char *parent, BOOL controller)
 {
     char *end;
     DWORD pid = strtoul(parent, &end, 10);
@@ -2296,8 +2296,14 @@ static int claim_test_job(const char *parent)
         !_wcsicmp(path + length - 9, L"\\node.exe") &&
         DuplicateHandle(GetCurrentProcess(), job, owner, &remote, JOB_OBJECT_QUERY, FALSE, 0)) {
         if (AssignProcessToJobObject(job, owner)) {
-            printf("%llu\n", (unsigned long long)(ULONG_PTR)remote);
-            status = 0;
+            if (controller) {
+                char token[64];
+                if (AssignProcessToJobObject(job, GetCurrentProcess()) &&
+                    _snprintf_s(token, sizeof(token), _TRUNCATE, "%lu:%llu", pid,
+                                (unsigned long long)(ULONG_PTR)remote) > 0 &&
+                    SetEnvironmentVariableA("NTVDM_TEST_JOB", token)) status = 0;
+            } else status = 0;
+            if (!status) printf("%llu%s", (unsigned long long)(ULONG_PTR)remote, controller ? " " : "\n");
         } else {
             DuplicateHandle(owner, remote, NULL, NULL, 0, FALSE, DUPLICATE_CLOSE_SOURCE);
         }
@@ -3371,7 +3377,7 @@ int main(int argc, char **argv)
     char launch_desktop[MAX_PATH];
 
     if (argc == 3 && !strcmp(argv[1], "--claim-test-job"))
-        return claim_test_job(argv[2]);
+        return claim_test_job(argv[2], FALSE);
     if (argc == 4 && !strcmp(argv[1], "--test-children")) {
         DWORD root = strtoul(argv[2], NULL, 10);
         ULONGLONG deadline = GetTickCount64() + 10000;
@@ -3387,8 +3393,10 @@ int main(int argc, char **argv)
         } while (GetTickCount64() < deadline);
         return 1;
     }
-    if (argc == 4 && !strcmp(argv[1], "--retirement-batch"))
+    if ((argc == 4 || argc == 5) && !strcmp(argv[1], "--retirement-batch")) {
+        if (argc == 5 && claim_test_job(argv[4], TRUE)) return 1;
         return retirement_batch(argv[2], argv[3]);
+    }
     if (argc == 5 && !strcmp(argv[1], "--retire-package-users") && !strcmp(argv[3], "--verify-empty")) {
         if (observe_package_processes(argv[2], RETIRE_USERS)) return 1;
         return require_free_instance(argv[4], argv[2]);

@@ -98,7 +98,7 @@ async function loseService(observer, bin, signal, wow, native, live) {
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
-export async function recoverDesktop({cwd, bin, observer, tool, out, env, instance, primaryWorker, monitor, target, survivor, releaseSlot}) {
+export async function recoverDesktop({cwd, bin, observer, tool, out, env, instance, primaryWorker, monitor, target, survivor}) {
     const started = performance.now();
     assert(instance > 0 && instance !== process.pid);
     const image = name => path.join(bin, name + '.exe');
@@ -215,7 +215,6 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
                 await isolated;
                 const elapsed = await loseService(observer, bin, controller.signal, wow, native, live);
                 console.log('service loss', 'ms', elapsed);
-                releaseSlot(); // Both clients exited. Only one restarts.
                 const restarted = await restart(send, survivorPid);
                 console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
                     restarted, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));

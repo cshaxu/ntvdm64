@@ -61,7 +61,6 @@ async function interact({probe, tool, cwd, id, pid, desktop, bin, out, WindowObs
 
 async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Monitor: monitor, OutputRoot}) {
     const instance = process.pid;
-    const releaseSlot = () => console.log('slot-released');
     const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
     const out = file => path.join(root, file);
     const tool = name => path.join(repo, name === 'wow-multi-dialog.exe' ? 'assets/test/host' : 'build/.ninja/fixtures-x86', name);
@@ -76,7 +75,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
         function discover(pid, signal) {
             const primaryWorker = observeTree(observer, cwd, bin, pid, signal).then(tree => tree.worker.pid);
             recovery = recoverDesktop({cwd, bin, observer, tool, out, env, instance: pid,
-                primaryWorker, monitor, target, survivor: instance, releaseSlot}).then(releaseSlot);
+                primaryWorker, monitor, target, survivor: instance});
             // Observe failure even when discovery itself fails before interact.
             recovery.catch(() => {});
             return primaryWorker;

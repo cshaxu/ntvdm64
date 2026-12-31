@@ -247,8 +247,8 @@ DOS and native sessions. Build tool inputs before running the selected tiers.
 Within L1 each active tool process takes one slot in the isolated suite job.
 Only short process-neutral contracts marked `// @tool-integration shared` may share a sequential child.
 Give deadline and transaction tests their own lease so they can overlap other ready work.
-Count each file separately and isolate process-sensitive checks. The marker classifies the input only. The two DOS shells reserve two slots together to prove
-overlap and release the first slot as soon as either shell finishes.
+Count each file separately and isolate process-sensitive checks. The marker classifies the input only. One DOS test holds one slot until both cooperating shells retire and checks
+actual overlap of their prompts.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
@@ -450,12 +450,8 @@ Use `tools\test.cmd L2 ID` to run or repeat just the Win16 tier. L0 uses
 a fresh Small ID. L1–L5 use an existing published ID before delivery
 verification. They prepare their own fixtures and skip other tiers.
 The optional from-layer prefix still selects the component scope.
-L0 reserves two slots for CTest. Support, addon, primary build and CPU
-replay each take one slot. After the primary build, native checks keep its
-slot. Host objects and the independent port/shutdown queue each wait for
-another grant. The combined allocation cannot exceed four. Grants are
-checkpoint-relative start times and last until primary cleanup. The two DOS state lanes share the integration budget and run
-serially with one slot. Full DOS retirement checks cover both peer failures
+Each test including a CTest batch holds one slot through cleanup.
+Coordinators waiting for independently scheduled children hold none. Full DOS retirement checks cover both peer failures
 and natural service exit. A competing suite must fail before launch.
 All lanes in one integration run share four gate slots by default.
 NTVDM_GATE_LIMIT accepts an integer from 1 through 4. A slot is held

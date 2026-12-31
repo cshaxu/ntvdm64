@@ -98,7 +98,6 @@ int main(int argc,char **argv)
             ids[first],ids[1-first],size.QuadPart);
     }
     if(!release_worker("PEER.GO"))goto done;
-    puts("slot-released");
     if(WaitForSingleObject(workers[1-first],5000)!=WAIT_OBJECT_0 ||
         !GetExitCodeProcess(workers[1-first],&worker_status) || worker_status)goto done;
     printf("worker-exited pid=%lu exit=0 final=1\n",ids[1-first]);

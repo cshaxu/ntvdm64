@@ -319,7 +319,6 @@ try {
             Tier: job.tier, Gate: job.parent ?? job.id, Task: job.id, Slots: job.slots,
             Resource: job.resource, LifetimeResource: job.lifetimeResource, ReadyMs: job.ready, StartMs: job.start, ReleasedMs: end
         });
-        if (phase === 'resize') job.ready = job.start = end;
     }
     function prepareTask(tier, id, run, dependsOn = [], dispose, pendingBytes) {
         jobs.push({tier, id, run, dependsOn, dispose, pendingBytes});
@@ -327,7 +326,8 @@ try {
     }
     function setupGate(name, perform, options = {}) {
         if (!schedule.start(name)) return;
-        const { dependsOn = [], group, width = 1 } = options;
+        const { dependsOn = [], group } = options;
+        assert(options.width === undefined, 'Test width is fixed');
         // DOS, WOW and Win9x capture only their worker's process tree.
         const required = requirementsByGate[name];
         const exclusive = required.includes('midi-output') ||
@@ -335,11 +335,11 @@ try {
         const lifetimeResource = exclusive && options.resource ? 'playback' : undefined;
         const resource = options.resource ?? (exclusive ? 'playback' : undefined);
         const tier = owners.get(name);
-        jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : width, resource, lifetimeResource, run(token) {
-            if (!group) return executeGate(name, () => perform(token), width);
-            const lease = (run, id = name, slots = 1, lock = resource) => {
+        jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : 1, resource, lifetimeResource, run(token) {
+            if (!group) return executeGate(name, () => perform(token), 1);
+            const lease = (run, id = name, lock = resource) => {
                 const context = desktop.getStore();
-                return token({id, slots, resource: lock, run: (_, releaseSlot) => desktop.run(context, run, releaseSlot)});
+                return token({id, resource: lock, run: () => desktop.run(context, run)});
             };
             return executeGate(name, () => perform(lease), 0, lease);
         }});

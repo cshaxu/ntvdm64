@@ -30,14 +30,8 @@ export function register({ setupGate, node, join, report, integration, sourceArg
                 ...sourceArgs, '--surface', name
             ]);
         };
-        // Overlap is the assertion. Independent leases can serialize under a cold L0.
-        // Reserve both peers atomically, then lend the first retired slot back.
-        await join([lease(release => {
-            let returned = false;
-            return join(['console', 'window'].map(name => surface(name).finally(() => {
-                if (!returned) { returned = true; release(); }
-            })));
-        }, 'dos-pair', 2, null),
+        // Both shells are participants in one simultaneous-prompt assertion.
+        await join([lease(() => join(['console', 'window'].map(surface)), 'dos-pair', null),
             lease(() => node(integration + 'dos/user-shell.mjs', [
                 ...sourceArgs, '--surface', 'native',
                 '--monitor', insideBuild(options.MonitorRpc)
@@ -45,9 +39,9 @@ export function register({ setupGate, node, join, report, integration, sourceArg
             lease(() => node(integration + 'dos/terminals.mjs', [
                 ...sourceArgs, '--output-root', path.join(out, 'bridge'),
                 '--full-deadlines', options.FullDeadlines ?? '0'
-            ]), 'dos-bridge', 1, null),
+            ]), 'dos-bridge', null),
             ...['vt', 'presentation', 'return'].map(name =>
-                lease(() => projectTerminal(observer, out, name), 'dos-' + name, 1, null))]);
+                lease(() => projectTerminal(observer, out, name), 'dos-' + name, null))]);
         checkPair(starts);
     }, { group: true });
 }

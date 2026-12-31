@@ -33,7 +33,7 @@ async function withTestEvents(observer, suffixes, run) {
     }), () => released || suffixes.length);
 }
 
-export async function withObserverController(observer, args, run, requireSuccess = () => true, readyTimeout = 5000) {
+export async function withObserverController(observer, args, run, requireSuccess = () => true, readyTimeout = 5000, ready = 'ready') {
     return withObserverProcess(observer, args, async (child, completion) => {
         const output = createInterface({ input: child.stdout });
         const waitLine = async (expected, timeout) => {
@@ -50,12 +50,12 @@ export async function withObserverController(observer, args, run, requireSuccess
             assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
         };
         try {
-            await waitLine('ready', readyTimeout);
+            const receipt = await waitLine(ready, readyTimeout);
             return await run((command, expected, timeout = 5000) => {
                 const result = waitLine(expected, timeout);
                 child.stdin.write(command);
                 return result;
-            });
+            }, receipt);
         } finally { output.close(); }
     }, requireSuccess);
 }

@@ -197,8 +197,12 @@ export function withRetirementBatch(stage, observer, run, instance = process.pid
             'cpu ms', cpu - previous.cpu, 'wall ms', Math.round(now - previous.now));
         previous = { now, cpu, processes };
     };
-    return withObserverController(observer, ['--retirement-batch', String(instance), stage.root], send =>
-        run((checkInstance = false) => {
+    const claim = stage.shared && !process.env.NTVDM_TEST_JOB?.startsWith(process.pid + ':');
+    const args = ['--retirement-batch', String(instance), stage.root];
+    if (claim) args.push(String(process.pid));
+    return withObserverController(observer, args, (send, receipt) => {
+        if (claim) process.env.NTVDM_TEST_JOB = process.pid + ':' + receipt.split(' ')[0];
+        return run((checkInstance = false) => {
             if (!stage.shared) verifyRuntimeStage(stage);
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
         }, () => send('E', 'empty', 25000), async (role = 'frontend') => {
@@ -210,7 +214,8 @@ export function withRetirementBatch(stage, observer, run, instance = process.pid
                 if (pid !== '0' || performance.now() >= end) return pid;
                 await delay(50);
             }
-        }, trace(send)), undefined, 10000);
+        }, trace(send));
+    }, undefined, 10000, claim ? /^[1-9]\d* ready$/ : 'ready');
 }
 
 function claimTestJob(observer) {
@@ -223,7 +228,6 @@ function claimTestJob(observer) {
 }
 
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options = {}) {
-    claimTestJob(observer);
     const root = process.env.NTVDM_TEST_BATCH_ROOT;
     if (root) {
         assert.equal(fs.realpathSync(packageRoot), root, 'Wrong batch package');
@@ -237,6 +241,7 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
                 }
             }, options.instance));
     }
+    claimTestJob(observer);
     const stage = stagePhysicalRuntime(packageRoot, options);
     const binary = packageBinaryRoot(stage.root);
     const liveUsers = () => runtimePackageUsers(observer, stage.root);

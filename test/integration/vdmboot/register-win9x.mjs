@@ -15,7 +15,7 @@ export function register(context) {
                 '--win98', systemFile('98', ''), '--win-me', systemFile('me', '')), 'links'),
             lease(() => node('test/addon/win9x-drv/verify-baseline.mjs', []), 'baseline'),
             // Keep bulk CAB extraction out of time-sensitive startup recordings.
-            lease(() => addonProfile('media-win9x'), 'media', 1, capture.resource)
+            lease(() => addonProfile('media-win9x'), 'media', capture.resource)
         ]), { group: true })
     ]);
 }

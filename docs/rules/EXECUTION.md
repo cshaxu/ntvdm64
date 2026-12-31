@@ -191,11 +191,12 @@ The default and ceiling are four for test builds and execution. Reject limits ou
 Declare producer dependencies within the owning tier. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
 Dispatch ready work by tier. L0 preserves its component layer priorities.
-For integration, prefer wide group requests and interleave equal-width
-children by submission round, then registration order. Direct readers of
-one leased input use their submission round on that producer. Other direct
-requests keep registration order within their rank and round. Allow one backfill while a
-wide request waits for capacity. Skip resource-blocked work and
+Each executable test holds exactly one slot through cleanup. Reject
+multi-slot requests. Cooperating participants required for a single
+interaction share that test's lifetime. Independent cases enter the queue
+separately. Interleave ready integration children by submission round and
+registration order. Direct readers of one leased input use their submission
+round on that producer. Skip resource-blocked work and
 fill idle slots without a completion barrier between tiers. Coordinators
 waiting for children hold no slots. Record ready, start and release times.
 Hold the integration suite lock across run IDs

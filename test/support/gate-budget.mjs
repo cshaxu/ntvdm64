@@ -36,35 +36,24 @@ function pool(limit, planned, observe) {
         if (planned) waiting.sort((a, b) => a.level - b.level ||
             a.rank - b.rank || a.round - b.round || a.order - b.order);
         while (free && waiting.length) {
-            // Backfill once, then let releases accumulate for the oldest
-            // ready wide request. Resource waiters cannot reserve capacity.
-            let index = -1;
-            for (const [i, job] of waiting.entries()) {
-                if (blocked(job)) continue;
-                if (job.slots <= free) { index = i; break; }
-                if (planned && job.bypassed) break;
-            }
+            const index = waiting.findIndex(job => !blocked(job));
             if (index < 0) break;
-            if (planned) for (let i = 0; i < index; ++i)
-                if (!blocked(waiting[i])) waiting[i].bypassed = true;
-            const [{ slots, resource, lifetimeResource, start }] = waiting.splice(index, 1);
-            free -= slots;
+            const [{ resource, lifetimeResource, start }] = waiting.splice(index, 1);
+            free--;
             if (resource) held.add(resource);
             if (lifetimeResource) held.add(lifetimeResource);
             start();
         }
     }
     return async job => {
-        const { slots, resource, lifetimeResource, level, order, index } = job;
-        // Unit priorities express component layers. Among integration groups
-        // admit wide children first, then interleave equal-width submissions.
-        const rank = level === 0 ? job.priority ?? 0 : index == null ? -1 : -slots;
+        const { resource, lifetimeResource, level, order, index } = job;
+        const rank = level === 0 ? job.priority ?? 0 : 0;
         const round = level === 0 ? 0 : index ?? job.round ?? 0;
-        assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
+        assert.equal(job.slots, 1, 'One slot per test');
         assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');
         await new Promise(start => {
-            waiting.push({ slots, resource, lifetimeResource, level, order, rank, round, start });
+            waiting.push({ resource, lifetimeResource, level, order, rank, round, start });
             request();
         });
         let owns = Boolean(resource);
@@ -74,19 +63,11 @@ function pool(limit, planned, observe) {
             held.delete(resource);
             if (waiting.length) request();
         }
-        let remaining = slots;
-        function releaseSlot() {
-            assert(remaining > 1, 'Keep the last slot until task cleanup');
-            observe?.(job, 'resize');
-            job.slots = --remaining;
-            free++;
-            if (waiting.length) request();
-        }
         try {
             observe?.(job, 'start');
-            return await job.run(releaseResource, releaseSlot);
+            return await job.run(releaseResource);
         } finally {
-            free += remaining;
+            free++;
             if (lifetimeResource) held.delete(lifetimeResource);
             if (owns) releaseResource();
             else if (waiting.length) request();
@@ -95,13 +76,13 @@ function pool(limit, planned, observe) {
     };
 }
 
-export function limitGates(execute, limit = gateSlots(), width = () => 1) {
+export function limitGates(execute, limit = gateSlots()) {
     const reserve = pool(limit, false);
-    return (...args) => reserve({ slots: width(args[0]), run: () => execute(...args) });
+    return (...args) => reserve({ slots: 1, run: () => execute(...args) });
 }
 
 // Validate the entire graph before starting work. Only data edges affect
-// readiness. Tier, width and submission order break ties between ready jobs.
+// readiness. Tier and submission order break ties between ready jobs.
 function topology(jobs) {
     const nodes = new Map();
     const ordered = [];
@@ -109,6 +90,7 @@ function topology(jobs) {
         const level = tiers.indexOf(job.tier);
         assert(level >= 0, 'Unknown tier: ' + job.tier);
         assert(job.id && !nodes.has(job.id), 'Missing or duplicate job id: ' + job.id);
+        if (job.slots !== undefined) assert(job.slots === 1 || (job.group && job.slots === 0), 'One slot per test');
         nodes.set(job.id, { dependsOn: [], ...job, slots: job.slots ?? 1, level, order: nodes.size });
     }
     function visit(id) {

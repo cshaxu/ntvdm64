@@ -111,16 +111,11 @@ test('ready children share the same slot pool and inherit tier order', async () 
         run: submit => Promise.all([0,1].map(i => submit({run: () => paired.push(id+i)})))
     })), 2);
     assert.deepEqual(paired, ['first0','second0','first1','second1']);
-    const widths = [];
-    await runGatePlan([{id:'mixed', tier:'L2', group:true, run: submit =>
-        Promise.all([1,3,2].map(slots => submit({slots, run: () => widths.push(slots)})))
-    }], 3);
-    assert.deepEqual(widths, [3,2,1]);
 });
 
-test('later tiers borrow only spare slots while earlier leases wait for width or cleanup', async () => {
+test('later tiers borrow spare slots while earlier leases wait for cleanup', async () => {
     const order = [];
-    const task = (id, tier, slots, resource) => ({ id, tier, slots, resource, async run() {
+    const task = (id, tier, resource) => ({ id, tier, resource, async run() {
         order.push(id);
         if (id === 'owner') {
             await Promise.resolve();
@@ -128,13 +123,12 @@ test('later tiers borrow only spare slots while earlier leases wait for width or
         }
     } });
     await runGatePlan([
-        task('spare', 'L2', 1),
-        task('owner', 'L1', 3, 'audio'),
-        task('wide', 'L1', 2),
-        task('next', 'L1', 1, 'audio'),
-        task('later', 'L2', 1)
-    ], 4);
-    assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'wide', 'next', 'later']);
+        task('spare', 'L2'),
+        task('owner', 'L1', 'audio'),
+        task('next', 'L1', 'audio'),
+        task('later', 'L2')
+    ], 2);
+    assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'next', 'later']);
 });
 
 test('failed work blocks only dependants and releases resources after cleanup', async () => {
@@ -149,10 +143,10 @@ test('failed work blocks only dependants and releases resources after cleanup', 
     } });
     await assert.rejects(runGatePlan([
         task('owner', { resource: 'audio' }), task('next', { resource: 'audio' }),
-        task('wide', { slots: 2 }), task('other'), task('child', { dependsOn: ['owner', 'other'] }),
+        task('other'), task('last'), task('child', { dependsOn: ['owner', 'other'] }),
         task('grandchild', { dependsOn: ['child'] })
     ], 2), /owner failed/);
-    assert.deepEqual(order, ['owner', 'other', 'cleanup', 'next', 'wide']);
+    assert.deepEqual(order, ['owner', 'other', 'cleanup', 'next', 'last']);
 });
 
 test('early resource handoff keeps the slot and cannot unlock a later owner', async () => {
@@ -200,36 +194,29 @@ test('capture handoff keeps playback until the original task exits', async () =>
     assert.deepEqual(order, ['capture', 'owner exits', 'music']);
 });
 
-test('retired lanes admit ready work while cleanup keeps its final slot and resource', async () => {
-    const started = Promise.withResolvers();
+test('the only execution slot stays leased through cleanup even after resource release', async () => {
     const order = [];
     await runGatePlan([
-        {id: 'owner', tier: 'L2', slots: 3, resource: 'stage', async run(_, release) {
+        {id: 'owner', tier: 'L2', resource: 'stage', async run(release) {
             release();
-            assert.deepEqual(order, []);
-            release();
-            await started.promise;
-            assert.throws(release, /last slot/);
+            await new Promise(resolve => setImmediate(resolve));
             order.push('cleanup');
         }},
-        {id: 'blocked', tier: 'L2', resource: 'stage', run() { order.push('blocked'); }},
-        {id: 'ready', tier: 'L2', slots: 3, run() { order.push('ready'); started.resolve(); }}
-    ]);
-    assert.deepEqual(order, ['ready', 'cleanup', 'blocked']);
+        {id: 'ready', tier: 'L2', resource: 'stage', run() { order.push('ready'); }}
+    ], 1);
+    assert.deepEqual(order, ['cleanup', 'ready']);
 });
 
-test('multi-lane gates reserve their entire width until cleanup', async () => {
-    const width = name => name === 'wide' ? 2 : 1;
-    let active = 0, peak = 0;
-    const run = limitGates(async name => {
-        active += width(name);
-        peak = Math.max(peak, active);
-        await Promise.resolve();
-        active -= width(name);
-    }, 4, width);
-    await Promise.all(['one', 'wide', 'one', 'wide', 'wide'].map(name => run(name)));
-    assert.equal(peak, 4);
-    await assert.rejects(limitGates(null, 1, width)('wide'));
+test('single tests cannot reserve multiple slots directly or through a coordinator', async () => {
+    let starts = 0;
+    for (const slots of [2, 3, 4]) {
+        const task = {id: 'case', tier: 'L2', slots, run() { ++starts; }};
+        await assert.rejects(runGatePlan([task], 4), /One slot per test/);
+        await assert.rejects(runGatePlan([{...task, group: true}], 4), /One slot per test/);
+        await assert.rejects(runGatePlan([{id: 'group', tier: 'L2', group: true,
+            run: submit => submit(task)}], 4), /One slot per test/);
+    }
+    assert.equal(starts, 0);
 });
 
 test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
@@ -296,7 +283,8 @@ test('small, medium and large are nested and only large needs installed 9x data'
     // Count the prerequisite and the two leaves, never their waiting parent.
     assert.deepEqual(tierTimes(manifest, [timed('win3-vdmboot-modes', 0)], [
         { Tier: 'L4', ReadyMs: 1, StartMs: 2, ReleasedMs: 5, Slots: 1 },
-        { Tier: 'L4', ReadyMs: 5, StartMs: 10, ReleasedMs: 15, Slots: 2 },
+        { Tier: 'L4', ReadyMs: 5, StartMs: 10, ReleasedMs: 15, Slots: 1 },
+        { Tier: 'L4', ReadyMs: 10, StartMs: 10, ReleasedMs: 15, Slots: 1 },
         { Tier: 'L4', ReadyMs: 5, StartMs: 11, ReleasedMs: 14, Slots: 1 }
     ]), { L4: { Groups: 1, ActiveMs: 8, SpanMs: 13, SlotMs: 16, QueueMs: 12 } });
     for (const name of ['unit-tests', 'dos-shell', 'win16-desktop', 'patch-relocation',
@@ -596,12 +584,15 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
     assert(!read([{...rows[0], passed: false}, rows[1]])[0].passed);
 });
 
-test('a waiting wide request cannot be starved by repeated backfill', async () => {
+test('a queued resource waiter keeps its place among eligible tasks', async () => {
     const order = [];
-    const task = (id, slots) => ({ id, tier: 'L2', slots, run() { order.push(id); } });
-    await runGatePlan([task('owner', 2), task('wide', 3), task('first', 1),
-        task('second', 1), task('third', 1)], 4);
-    assert.deepEqual(order, ['owner', 'first', 'wide', 'second', 'third']);
+    const task = (id, resource) => ({ id, tier: 'L2', resource, run() { order.push(id); } });
+    await runGatePlan([task('owner', 'audio'), task('waiting', 'audio'), task('first'),
+        task('second'), task('third')], 2, (job, phase) => {
+        assert.equal(job.slots, 1);
+        assert(['ready', 'start', 'finish'].includes(phase));
+    });
+    assert.deepEqual(order, ['owner', 'first', 'waiting', 'second', 'third']);
 });
 
 test('surface pipe preserves fragmented frames, crops and unavailable windows', async () => {
