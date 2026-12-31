@@ -65,6 +65,9 @@ export async function checkTools(lease, join, products) {
             batches.get(key).push(input);
         }
     }, 'tool-inputs');
-    await join([...batches.values()].map(work =>
+    // Admit pending batches with more fixture inputs first. No additional reads.
+    const count = work => work.reduce((n, item) => n + (item.inputs ?? 0), 0);
+    const ready = [...batches.values()].sort((a,b) => count(b) - count(a));
+    await join(ready.map(work =>
         lease(() => certify(work, execute), work.map(({file}) => path.basename(file)).join('+'))));
 }

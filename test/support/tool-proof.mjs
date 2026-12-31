@@ -67,9 +67,10 @@ export function infrastructure(products) {
         const name = path.relative('test',file).replaceAll('\\','/');
         if (!extra.has(name)) return {file};
         let key;
+        const roots = [];
         try {
             if (!shared) throw Error('Missing common inputs');
-            const tools = [], roots = [];
+            const tools = [];
             for (const p of extra.get(name)) {
                 if (installed.has(p))
                     tools.push(toolIdentity(p));
@@ -95,7 +96,7 @@ export function infrastructure(products) {
             return;
         }
         invalidateProof('infrastructure/' + name);
-        return {file, name, key};
+        return {file, name, key, inputs: roots.length};
     }
     return pending;
 }
