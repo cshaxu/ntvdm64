@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 4.4.1)
-# SoftPC 7fa3049b6c66235ae9d0da5ccfcf14e0615fc564. Check the manifest
-# identity before using the shared verifier for membership and file hashes.
+# Production graphs must not depend on test pins or upstream revision metadata.
 get_filename_component(shared_repo "${CMAKE_CURRENT_LIST_DIR}/../.." REALPATH)
 function(shared_pin path expected)
   set(file "${shared_repo}/${path}")
@@ -28,6 +27,5 @@ shared_pin(src/LICENSE.nxvm BF37952D329B48CEE37B42D90B96D30DC049940902E42D69338A
 shared_tree(src/lib 6759F883D4C2461D85BF0FF4D3198E1A70BB2C76A18768709686D0065511B7D6)
 shared_tree(src/kvm 576F6D30BEE7C07409F523A2AAE7075EB0230E811C4E28B4EB9521F2B3EA171F)
 if(CMAKE_SCRIPT_MODE_FILE OR CMAKE_SOURCE_DIR STREQUAL shared_repo)
-  shared_tree(test/lib 9CA13FE99ACB45BC925247D409A2BE52B29827D76BBB6FA34DCA1AAFE49E6C7A)
-  shared_tree(test/kvm 48F116B6BBB1C92D59337CC977538C82F1489E1B592D797760F3EF2E04DDFB93)
+  include("${CMAKE_CURRENT_LIST_DIR}/SharedTestPins.cmake")
 endif()
