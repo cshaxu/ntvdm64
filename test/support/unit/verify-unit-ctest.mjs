@@ -131,7 +131,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
             ...moduleBatchArgs(batch)];
         const cwd = props.WORKING_DIRECTORY ?? current;
-        const env = {...process.env, CMAKE_BUILD_PARALLEL_LEVEL:String(jobs), CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
+        const env = {...process.env, LIB_TEST_CONFIGURED_ROOT:'', CMAKE_BUILD_PARALLEL_LEVEL:String(jobs), CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');
             assert(split > 0, 'Invalid CTest environment: ' + entry);

@@ -533,6 +533,17 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
         assert.equal(plan.registrations.size, 1);
     }
     assert.deepEqual(shareSourceChecks(sourcePlan('a', 'lib.other'), sourcePlan('b', 'lib.other')), []);
+    const layout = sourcePlan(path.join(repo, 'scratch'), 'lib.types-layout-selftest');
+    const layoutKey = () => sourceProofInputs(layout, [layout.tests[0].name], 'cmake.exe');
+    const args = layout.tests[0].command;
+    args[3] = path.join(repo, 'test/lib/types_layout_selftest.cmake');
+    args.splice(1, 0, '-Dtypes_groups_linux=clock;input', '-Dproviders_win32=base/win32/clock.c;base/win32/input.c');
+    const original = layoutKey();
+    assert.equal(original.length, 1);
+    args[1] += ';memory';
+    assert.notDeepEqual(layoutKey(), original);
+    args[2] += ';base/../other.c';
+    assert.equal(layoutKey(), undefined);
     const proofPlan = sourcePlan(path.join(repo, 'scratch'));
     const [source] = proofPlan.tests;
     source.command[3] = path.join(repo, 'src/lib/verify_types_layout.cmake');

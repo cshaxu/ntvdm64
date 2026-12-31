@@ -158,6 +158,12 @@ export function sourceProofInputs(plan, shared, cmake) {
         for (const arg of command.slice(1, -2)) {
             if (dagInputs.has(name) && arg === command[1]) continue; // sourceKey checks and reads this fixture
             if (/^-D(TEST_LAYER=(lib|kvm)|LIBRARY_EXPECTED_ERROR:STRING=.*)$/.test(arg)) continue;
+            if (name === 'lib.types-layout-selftest') {
+                if (/^-Dtypes_groups_(linux|win32)=[a-z0-9_]+(;[a-z0-9_]+)*$/.test(arg)) continue;
+                const providers = /^-Dproviders_(linux|win32)=(.+)$/.exec(arg);
+                if (providers && providers[2].split(';').every(file =>
+                    /^base\/(?:(?:linux|win32)\/)?[a-z0-9_]+\.c$/.test(file))) continue;
+            }
             const pathArg = /^-D([A-Z_]+)(?::PATH|:FILEPATH)?=(.+)$/.exec(arg);
             if (!pathArg) return;
             const [, field, value] = pathArg;
