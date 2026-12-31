@@ -1,4 +1,4 @@
-import { toolIdentity, moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
+import { beginPublication, publishUnits, publishedProof, toolIdentity, moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -57,6 +57,26 @@ function fixtureTree(t) {
         .map(child => options?.withFileTypes ? stat(child) : path.basename(child)));
     return root;
 }
+
+test('only completed builds supply unit checks without reopening their inputs', t => {
+    const root = fixtureTree(t);
+    const domain = 'qualification';
+    const ticket = beginPublication();
+    const file = path.join(root, 'build-only');
+    fs.writeFileSync(file, 'abc');
+    const key = inputProofKey(domain, [], [file]);
+    saveProof(key, {passed:true});
+    ticket.keys[domain] = key;
+    assert.throws(() => publishedProof(domain), /incompatible unit publication/);
+    publishUnits(ticket);
+    fs.unlinkSync(file);
+    assert.deepEqual(publishedProof(domain), {passed:true});
+    assert.throws(() => publishedProof('unknown'), /Missing or damaged/);
+    invalidateProof(domain);
+    assert.throws(() => publishedProof(domain), /Missing or damaged/);
+    beginPublication();
+    assert.throws(() => publishedProof(domain), /incompatible unit publication/);
+});
 
 test('CTest registration materializes only selected build contracts', t => {
     const root = fixtureTree(t);

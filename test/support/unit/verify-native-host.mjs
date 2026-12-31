@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, ownedTimes, runnerTrace, writeJson } from '../fixture-process.mjs';
-import { buildTestInputs, buildUnitGroups, graphs, verifyLayouts, shareCpuUnits } from './unit-targets.mjs';
+import { buildTestInputs, buildUnitGroups, layoutDomain, verifyLayouts } from './unit-targets.mjs';
+import { invalidateProof } from '../proof.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
@@ -19,6 +20,7 @@ const output = !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
     : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const cwd = !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
+if (buildTestInputs) invalidateProof(layoutDomain(unitCpuProfile()));
 const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
 const host = prepareHost({plan, cwd});
 const selectedCases = [...native.timings.selectedCases, ...host.timings.selectedCases];
@@ -51,7 +53,6 @@ async function build() {
 }
 
 async function execute() {
-    if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     async function run(name, job, schedule) {
         const begin = performance.now();
         await job.execute(schedule);
@@ -81,11 +82,8 @@ try {
         await native.verifyBuild();
         host.verifyBuild();
     }
-    verifyLayouts(unitCpuProfile(), host, native);
-    if (!buildTestInputs) {
-        await execute();
-        graphs.finish();
-    }
+    verifyLayouts(unitCpuProfile(), Boolean(plan), host, native);
+    if (!buildTestInputs) await execute();
     passed = true;
 } finally {
     if (Suite === 'audited-units' && process.connected) process.disconnect();

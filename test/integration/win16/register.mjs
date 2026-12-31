@@ -1,3 +1,6 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { gateProgress } from '../../support/gate-budget.mjs';
 
 export function media(wants) {
@@ -12,7 +15,12 @@ export function prepare(wants, graph) {
 // The final slot remains owned through cleanup, including failure paths.
 const progress = releaseSlot => gateProgress('slot-released', releaseSlot);
 
-export function register({ setupGate, node, join, report, integration, sourceArgs, WindowObserver, insideBuild, options, wants }) {
+export function register({ productManifest, setupGate, node, join, report, integration, sourceArgs, WindowObserver, insideBuild, options, wants }) {
+    if (wants('win16-controls')) {
+        const provider = path.join(repo, 'build/.ninja/msvc-x86-release/wow32/wow32.dll');
+        const admitted = productManifest.published.find(row => row.name.toLowerCase() === 'wow32.dll');
+        assert.equal(hashFile(provider), admitted.sha256, 'WOW32 provider differs from the admitted runtime');
+    }
     setupGate('win16-desktop', lease => join([
         lease(releaseSlot => node(integration + 'win16/desktop.mjs', [
             ...sourceArgs, '--window-observer', WindowObserver, '--monitor', insideBuild(options.MonitorRpc),

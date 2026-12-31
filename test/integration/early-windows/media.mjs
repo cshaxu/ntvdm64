@@ -6,7 +6,7 @@ import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
 import { checkedPath } from '../../support/output-path.mjs';
 import os from 'node:os';
-import { moduleClosure, toolIdentity, inputProofKey, loadProof } from '../../support/proof.mjs';
+import { moduleClosure, toolIdentity, inputProofKey, loadProof, saveProof } from '../../support/proof.mjs';
 
 function sampleFiles(v) {
     const labels = v==='101' ? ['SETUP.LBL','DISK1','DISK2','DISK3','DISK4','DISK5'] : ['SETUP.INF'];
@@ -15,17 +15,15 @@ function sampleFiles(v) {
 
 // Only the synthetic RUN16 fixture is reusable. The primary lease extracts
 // fresh media and supplies the exact sample before it patches the real kit.
-export function scriptKey(domain, v, work, nodeExe, before, original) {
+function scriptKey(domain, v, work, nodeExe, before, view) {
     const {env} = process;
     const system = path.join(env.SystemRoot, 'System32');
     const environment = Object.fromEntries(Object.keys(env).sort().filter(k =>
         /^(ComSpec|SystemRoot|WinDir|Path|PathExt|TEMP|TMP|TMPDIR|RUN16|COPYCMD|NoDefaultCurrentDirectoryInExePath|NODE_.*)$/i.test(k)
     ).map(k => [k, env[k]]));
     const {type,bsize} = fs.statfsSync(work);
-    const view = new Map();
     const tools = [nodeExe, env.ComSpec, path.join(system,'fc.exe'), path.join(system,'where.exe')];
     const archive = path.join(repo, 'assets/setups/ewin'+v+'.zip');
-    if (original) view.set(archive, {digest:original.toLowerCase()});
     const sample = sampleFiles(v).map(name => {
         if (before) return [name, before[name.toLowerCase()]];
         const file = path.join(work, 'm', name);
@@ -41,6 +39,22 @@ export function scriptKey(domain, v, work, nodeExe, before, original) {
         'tools/win'+v+'-setup', 'tools/common/ph16hlpr.cmd',archive,
         ...['MOUSE.DRV','PEHOOK16.EXE','PIF.EXE','HASH.EXE','INI.EXE','SETVER.EXE'].map(f=>'assets/release/'+f)
     ], view);
+}
+
+// Join both the real install and the optional scripts before checking the
+// archive again. Only a matching complete sample can publish a new proof.
+export function finishMedia(version, work, nodeExe, stdout) {
+    const record = /^setup-input ([A-F0-9]{64}) ([a-f0-9]{64}|-)$/m.exec(stdout);
+    assert(record, 'Missing setup input receipt');
+    const archive = path.join(repo,'assets/setups/ewin'+version+'.zip');
+    const actual = hashFile(archive);
+    assert.equal(actual,record[1],'Changed early Windows archive');
+    if (record[2] === '-') return;
+    const view = new Map([[archive,{digest:actual.toLowerCase()}]]);
+    let key;
+    try { key = scriptKey('early-windows/scripts/' + version, version, work, nodeExe, undefined, view); }
+    catch (error) { console.warn('Unresolved script inputs',version,error.message); }
+    if (key === record[2]) saveProof(key,version);
 }
 
 export function prepareEarlyMedia(version, dir, workRoot) {
@@ -61,9 +75,13 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     const before = inventory(media);
     assert(before['setup.exe'] && before['mouse.drv']);
     const domain = 'early-windows/scripts/' + version;
-    let reuse = false;
-    try { reuse = loadProof(scriptKey(domain,version,workRoot,process.execPath,before,original)) === version; }
+    const view = new Map([[archive,{digest:original.toLowerCase()}]]);
+    const expectedHash = file => view.get(file)?.digest.toUpperCase() ?? hashFile(file);
+    let key;
+    try { key = scriptKey(domain,version,workRoot,process.execPath,before,view); }
     catch (error) { console.warn('Unresolved script inputs',version,error.message); }
+    const reuse = key && loadProof(key) === version;
+    console.log('setup-input',original, reuse ? '-' : key ?? '-');
     if (!reuse) {
         const sample = path.join(workRoot,'m');
         fs.mkdirSync(sample);
@@ -72,20 +90,19 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     }
     console.log(reuse ? 'scripts-reused' : 'media-ready');
     const release = path.join(repo, 'assets/release');
-    const expected = {...before, 'mouse.drv':hashFile(path.join(release,'MOUSE.DRV')),
+    const expected = {...before, 'mouse.drv':expectedHash(path.join(release,'MOUSE.DRV')),
         'mouse.drv.bak':before['mouse.drv'], patch:'/'};
     for (const [dir, files] of [
         [tool, ['SETUP.CMD','WIN.CMD']],
         [path.join(repo,'tools/common'), ['ph16hlpr.cmd']],
         [release, ['PEHOOK16.EXE','PIF.EXE','SETVER.EXE','HASH.EXE','INI.EXE']]
     ]) for (const file of files)
-        expected[path.join('patch',file.toLowerCase())]=hashFile(path.join(dir,file));
+        expected[path.join('patch',file.toLowerCase())]=expectedHash(path.join(dir,file));
     assert(!before.patch && !before['mouse.drv.bak']);
     assert.notEqual(before['mouse.drv'],expected['mouse.drv']);
     patch('APPLY', media);
     assert.deepEqual(inventory(media), expected);
     // Exercise reversal on the actual install media after SETUP has exited.
-    assert.equal(hashFile(archive), original);
     return () => {
         patch('UNAPPLY', media);
         assert.deepEqual(inventory(media), before);

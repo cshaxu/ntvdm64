@@ -1,10 +1,9 @@
-import { guestMedia } from '../../support/test-media.mjs';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { fixtureOptions, repo, runOwned } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { machine } from '../../support/pe-image.mjs';
 import { assertBatchJournal } from '../../support/batch-journal.mjs';
@@ -22,10 +21,9 @@ function callbacks(file) {
     }
 }
 
-async function oldApp(bin, launcher, env, dir) {
+async function oldApp(launcher, env, dir) {
     const start = performance.now();
     const file = name => path.join(dir, name);
-    assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), guestMedia.files.find(row => row.path === 'WINNT/SYSTEM32/WINOLDAP.MOD').sha256.toUpperCase());
     const result = await runOwned(launcher, ['--wait', guestPayload(dir, win16Image('WOACALL.EXE'))],
         {cwd: dir, env, timeout: 45000});
     assert.equal(result.exit, 0, result.stderr);
@@ -52,7 +50,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         const file = name => path.join(dir, name);
         const script = (name, lines) => fs.writeFileSync(file(name), lines.join('\r\n') + '\r\n', 'ascii');
         const host = (...parts) => path.join(repo, 'assets/test/host', ...parts);
-        if (bits === 32) await oldApp(bin, launcher, env, dir);
+        if (bits === 32) await oldApp(launcher, env, dir);
         const start = performance.now();
         const dual = guestPayload(dir, win16Image('DUAL.EXE'));
         // The WOW worker is already running by the time BRIDGE.BAT starts.

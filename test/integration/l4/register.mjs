@@ -44,8 +44,17 @@ export function register(context) {
             '--version',v,'--run-root',report(id),...args],{timeout:600000});
         runtime ??= fs.readdirSync(context.sourceRuntime,{recursive:true}).sort();
         const image=prepareImage(context,v,guest,relocate,{runtime,initial});
-        const dependency=prepareTask('L4','install-'+v,image.ensure,[],image.check);
+        const dependency=prepareTask('L4','install-'+v,image.ensure,[],()=>{ image.check(); retire(); });
         images.push({v,mode,edit,guest,image,dependency,migration});
+    }
+    // Each reader is independent. Only retiring the proofs needs a
+    // common view of inputs after the last installation and migration.
+    let remaining=images.length;
+    function retire() {
+        if (--remaining) return;
+        const final=new Map();
+        for (const {image} of images) image.verify(final);
+        for (const {image} of images) image.publish();
     }
     for(const {v,mode,edit,guest,image,dependency,migration} of images) {
         // The short modes can return to DOS and start the enhanced desktop

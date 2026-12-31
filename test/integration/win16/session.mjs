@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned } from '../../support/fixture-process.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { withWowProfile } from '../observation/stage-package.mjs';
@@ -122,7 +122,6 @@ if (Case === 'controls') {
 // Keep ownership until the runtime stage has retired its workers.
 await withWowProfile(create => withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire, _, queryPid) => {
     if (Case === 'controls') {
-        assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(cache, 'msvc-x86-release/wow32/wow32.dll')));
         create(bin, 'NTVDM.REG');
     }
     const profile = data => create(path.dirname(bin), 'PROGMAN.INI', data);

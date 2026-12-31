@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
-import { buildProofKey, loadProof, saveProof } from '../proof.mjs';
+import { buildProofKey, loadProof, publishedProof, saveProof } from '../proof.mjs';
 import { toolCatalog } from '../tool-catalog.mjs';
 import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';
@@ -25,6 +25,16 @@ async function sourceProof(group) {
     const sources = symmetry ? ['test/tools/audit/verify-component-symmetry.mjs']
         : ['test/support/cvid-local-storage.test.mjs','test/support/cvid-templates.test.mjs',
            'test/support/layer-scope.test.mjs'];
+    const domain = 'unit-source-' + group;
+    if (!building) {
+        const {key, rows} = publishedProof(domain);
+        assert(/^[a-f0-9]{64}$/.test(key) && complete(rows), 'Incomplete unit proof: ' + group);
+        return {key,sources,rows};
+    }
+    function complete(rows) {
+        return Array.isArray(rows) && sources.every(source => rows.some(row => row.source === source)) &&
+            rows.every(row => sources.includes(row.source) && row.passed && row.input && row.fault && row.name);
+    }
     const inputs = symmetry ? ['test/support/unit/component-snapshot.mjs', 'tools/audit/verify-component-symmetry.mjs']
         : ['test/support/cvid-render.mjs','tools/mvdm-templates/render.cmake',
            'test/tools/build/layer-scope.cmake','tools/build/LayerScope.cmake',
@@ -37,13 +47,10 @@ async function sourceProof(group) {
         settings.snapshot = (await import('./component-snapshot.mjs')).snapshotKey;
         if (byCatalog) proofTiming.snapshotMs = Math.round(performance.now() - begin);
     }
-    const key = buildProofKey('unit-source-' + group, settings,
+    const key = buildProofKey(domain, settings,
         [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
     const proof = loadProof(key);
-    const valid = Array.isArray(proof) && proof.length && sources.every(source =>
-        proof.some(row => row.source === source)) && proof.every(row =>
-        sources.includes(row.source) && row.passed && row.input && row.fault && row.name);
-    return {key,sources,rows:valid ? proof : []};
+    return {key,sources,rows:proof?.key === key && complete(proof.rows) ? proof.rows : []};
 }
 
 const building = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
@@ -51,7 +58,7 @@ const proof = await sourceProof(Group);
 const sourceOf = file => path.relative(repo, file).replaceAll('\\', '/');
 const pending = new Set(files.filter(file =>
     (building ? proof.sources.includes(sourceOf(file)) && !proof.rows.length :
-        !proof.rows.length || !proof.sources.includes(sourceOf(file)))));
+        !proof.sources.includes(sourceOf(file)))));
 const cases = (proof?.rows ?? []).map(row => ({...row,elapsedMs:0,reused:true,proofKey:proof.key}));
 const inputs = {
     'batch-journal': 'ordered batch journal rows and invalid row variants',
@@ -112,5 +119,5 @@ if (out && !passed) {
 }
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
 assert(passed, 'Test-support unit failed, skipped, or ran outside the selected files');
-if (building && selected.size) saveProof(proof.key, cases);
+if (building && selected.size) saveProof(proof.key, {key:proof.key, rows:cases});
 console.log(JSON.stringify(report));

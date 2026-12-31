@@ -12,7 +12,7 @@ const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
 const local = file=>path.resolve(import.meta.dirname,file);
 
-// Only the initial registration shares a view across versions.
+// Registration and retirement each share their own immutable input view.
 function readInput(view,file,hash=hashFile) {
     if (!view.has(file)) view.set(file,{digest:hash(file)});
     return view.get(file).digest.toUpperCase();
@@ -61,7 +61,7 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(dir,'installed'));
     const proof=checkedPath(path.join(dir,'proof.json'));
-    let contents,owner,fresh,pending;
+    let contents,owner,fresh,migration;
     function installedDigest(root) {
         const started=performance.now();
         const hash=diskHash(root);
@@ -72,24 +72,29 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     // change must rerun migration without invalidating the retail installation.
     async function migrate(kind) {
         const stamp=checkedPath(path.join(dir,'relocation.json'));
-        const inputs=()=>moduleKey(['../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs'],
+        const inputs=view=>moduleKey(['../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs'],
             new Set(['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>path.join(context.release,tool+'.EXE'))),
-            [kind,contents,owner,dir]);
-        const key=inputs();
+            [kind,contents,owner,dir],{view});
+        const key=inputs(initial);
         const reuse=key && !fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';
         if(!reuse) {
             if(fs.existsSync(stamp)) fs.unlinkSync(stamp);
             await relocate(kind,'--source',path.join(disk,'WINDOWS'));
-            assert.equal(inputs(),key,'Changed relocation inputs');
-            // Publish only after the last reader's mandatory integrity check.
-            if(key) pending=()=>writeJson(stamp,{key});
+            migration={inputs,key,stamp};
         }
         console.log('L4 migration',v,reuse?'verified':'executed');
     }
     const check=()=>{
         assert.equal(identity(checkedPath(disk)),owner);
         assert.equal(installedDigest(disk),contents,'Installation was modified by a reader');
-        pending?.();
+    };
+    function verify(view) {
+        if (fresh) assert.equal(fingerprint(context,v,runtime,view),inputs,'Changed SETUP inputs');
+        if (migration) assert.equal(migration.inputs(view),migration.key,'Changed relocation inputs');
+    }
+    function publish() {
+        if (fresh && inputs) writeJson(proof,{inputs,owner,contents});
+        if (migration?.key) writeJson(migration.stamp,{key:migration.key});
     };
     async function ensure() {
         const started=performance.now();
@@ -106,15 +111,13 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
             context.markCold('L4');
             await guest(id,'--dos-root',testMedia('msdos622'));
             const candidate=checkedPath(path.join(context.report(id),'disk'));
-            assert.equal(fingerprint(context,v,runtime),inputs,'Changed SETUP inputs');
+            fs.rmSync(proof,{force:true});
             contents=installedDigest(candidate);
             owner=identity(candidate);
             fs.renameSync(candidate,disk);
-            if(inputs) writeJson(proof,{inputs,owner,contents});
-            else fs.rmSync(proof,{force:true});
         }
         const elapsed=Math.round(performance.now()-started);
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
     }
-    return {disk,ensure,check,migrate};
+    return {disk,ensure,check,migrate,verify,publish};
 }

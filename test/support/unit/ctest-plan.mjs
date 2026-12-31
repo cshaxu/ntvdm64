@@ -63,6 +63,24 @@ export function ctestPlan({ tests }, includesOwner) {
     return { tests: selected, registrations, parallel, serial };
 }
 
+// Runtime consumes only the registered commands. Rebase mock paths into
+// this invocation, never into the input builder's retired workspace.
+export function publishedCTestPlan(proof, architecture, cache, tree, includesOwner) {
+    const entries = proof.plans.filter(entry => entry.architecture === architecture);
+    assert(entries.length === 1 && entries[0].cache === cache, 'Unexpected CTest product: ' + architecture);
+    const {tests, tree:original} = entries[0];
+    assert(original && Array.isArray(proof.names) && new Set(proof.names).size === proof.names.length);
+    const prefix = original.replaceAll('\\','/') + '/';
+    const target = tree.replaceAll('\\','/') + '/';
+    const plan = ctestPlan({tests:tests.map(test => ({...test,
+        command:test.command.map(arg => arg.startsWith(original + path.sep)
+            ? tree + arg.slice(original.length) : arg.replaceAll(prefix, () => target))}))}, includesOwner);
+    const shared = proof.names.filter(name => includesOwner(name.split('.')[0]));
+    for (const name of shared) assert((sourceChecks.has(name) || dagInputs.has(name)) &&
+        plan.parallel.has(name), 'Invalid proof for CTest case: ' + name);
+    return {architecture, cache, tree, shared, ...plan};
+}
+
 // Audited source checks only. Do not normalize any product or compiler path.
 const sourceChecks = new Set([
     'lib.test-boundaries', 'lib.test-boundaries-selftest', 'lib.test-registration',

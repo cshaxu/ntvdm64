@@ -10,7 +10,7 @@ import { checkReplay, registerUnits, planCases, runCaseLanes, unitIdentities } f
 import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
 import { repo } from './fixture-process.mjs';
-import { ctestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
+import { ctestPlan, publishedCTestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs } from './unit/ctest-plan.mjs';
 
 import { readSurface, surfaceHash, matchesSurface } from '../integration/observation/surface.mjs';
@@ -504,6 +504,14 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
     const include = owner => owner === 'compat';
     const { registrations, tests } = ctestPlan(listing, include);
     assert.deepEqual(tests, listing.tests);
+    const published = {plans:[{architecture:'x86',cache:'bin',tree:'build',tests:listing.tests.map(t =>
+        ({...t,command:[...t.command, 'build/mock']}))}],names:[]};
+    const consume = () => publishedCTestPlan(published, 'x86', 'bin', 'run', include);
+    assert.equal(consume().tests[0].command.at(-1),'run/mock');
+    published.names.push(listing.tests[0].name);
+    assert.throws(consume,/Invalid proof/);
+    published.plans[0].architecture = 'x64';
+    assert.throws(consume,/Unexpected CTest product/);
     const sourcePlan = (tree, name = 'lib.types-layout') => ({
         tree, registrations: new Map([[name, 'lib']]), parallel: new Map([[name, 'lib']]),
         tests: [{name, command: ['cmake.exe', '-DTEST_WORK_DIR=' + tree + '/work', '-P', 'layout.cmake'],

@@ -11,12 +11,14 @@ test('link ownership and graph flags belong to exact build inputs and selected r
     build('pic', ['graph'], text => assert.equal(text, 'flags'));
     build('host', ['graph'], text => text);
     assert.equal(reads, 1);
-    const run = layoutChecks(false, JSON.parse(JSON.stringify(proof)), input('v1'));
+    const run = layoutChecks(false, JSON.parse(JSON.stringify(proof)), assert.fail);
     assert.equal(run('host', ['graph']).result, 'flags');
-    run('pic', ['graph']);
-    assert.equal(reads, 2);
-    assert.throws(() => run('other', ['graph']), /stale build layout/);
-    assert.throws(() => layoutChecks(false, proof, input('v2'))('host', ['graph']), /stale build layout/);
+    run('pic', ['graph'], assert.fail);
+    assert.equal(reads, 1);
+    assert.throws(() => run('other', ['graph']), /Missing build layout/);
+    assert.throws(() => run('host', ['different']), /Missing build layout/);
+    const rebuild = layoutChecks(true, proof, input('v2'));
+    assert.deepEqual(rebuild('pic', ['graph'], () => {}).digests, ['v2']);
 });
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {

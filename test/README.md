@@ -196,12 +196,12 @@ Only audited deterministic checks can consume `build/.ninja/unit-proofs`.
 Rebuild changed inputs explicitly before testing. The coverage report
 itself cannot authorize reuse.
 
-The explicit build prepares both CTest architectures. L0 reads their registrations. Each binary runs on its own
+The explicit build publishes both CTest plans, CPU aliases, link and compiler checks together. L0 consumes this selection and never reconstructs build proofs from sources or generated files. Each binary runs on its own
 architecture. Audited Lib/KVM source checks share one successful execution
 only when the owner, command and properties agree after scratch relocation.
 Keep both registrations in coverage and record shared identities separately. Independent cases use separate architecture
 directories. Exclusive cases run serially. Linked fixtures stay together.
-For approved CPU pairs compare the two built images, allowing only PE
+At build time compare the two images for approved CPU pairs, allowing only PE
 linker and debug timestamps to vary. Each shared case must have the same
 inputs and assertions and a passing primary receipt. Report it separately
 from actual executions. WOW EDIT cases reset their state between variants.

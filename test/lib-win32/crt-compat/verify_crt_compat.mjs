@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 
 export const crtRejections = {
@@ -13,7 +12,7 @@ export function verifyCrtCompat(wow, inspect) {
     const locator = path.join(wow, 'tests/crt/standalone-object.txt');
     const {result:file} = inspect('standalone', [locator], text => text.trim());
     const object = path.relative(wow, file).split(path.sep).join('/');
-    inspect(['crt', fs.statSync(file, {bigint:true}).mtimeNs.toString()], [
+    inspect('crt', [
         path.join(worker, 'build.ninja'), path.join(wow, 'build.ninja'),
         path.join(worker, 'ntvdm.exe.map'), path.join(wow, 'wow32.dll.map'),
         path.join(wow, 'CMakeFiles/rules.ninja'), path.join(wow, '.ninja_deps'), file

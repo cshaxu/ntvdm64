@@ -2,8 +2,8 @@ import { withScratchDirectory } from '../../support/fixture-process.mjs';
 import { gateProgress } from '../../support/gate-budget.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
-import { invalidateProof, saveProof } from '../../support/proof.mjs';
-import { scriptKey } from './media.mjs';
+import { invalidateProof } from '../../support/proof.mjs';
+import { finishMedia } from './media.mjs';
 
 export function register({ setupGate: gate, join, node, nodeExe, markCold, integration, sourceArgs, report }) {
     return join(['101', '203'].map(v => {
@@ -33,16 +33,11 @@ export function register({ setupGate: gate, join, node, nodeExe, markCold, integ
             }}), 'desktop');
             for (const stage of [media, ready])
                 primary.then(() => stage.reject(Error('Missing installation handoff')), stage.reject);
-            await join([primary, ready.promise.then(() => lease(() => launch('deny'), 'deny')),
+            const [stdout] = await join([primary, ready.promise.then(() => lease(() => launch('deny'), 'deny')),
                 media.promise.then(hit => hit ? console.log('REUSE','early-windows/scripts/' + v) : lease(async () => {
                     if (process.env.NTVDM_TRACE_ENTRY) console.log('handoff',v,'scripts start ms',Date.now());
                     const domain = 'early-windows/scripts/' + v;
                     const dir = path.join(work, 'r');
-                    const keyForInputs = () => {
-                        try { return scriptKey(domain, v, work, nodeExe); }
-                        catch (error) { console.warn('Unresolved script inputs', v, error.message); }
-                    };
-                    const key = keyForInputs();
                     markCold('L3');
                     invalidateProof(domain);
                     console.log('EXECUTE',domain);
@@ -50,13 +45,13 @@ export function register({ setupGate: gate, join, node, nodeExe, markCold, integ
                         await node(integration + 'early-windows/setup-contracts.mjs', [
                             '--version', v, '--build-root', dir
                         ]);
-                        if (key && key === keyForInputs()) saveProof(key, v);
                     } catch (error) {
                         if (fs.existsSync(dir)) fs.renameSync(dir, report(name + '-setup'));
                         throw error;
                     }
                 }, 'scripts'))
             ]);
+            await lease(() => finishMedia(v, work, nodeExe, stdout), 'media-check');
         }), { group: true });
     }));
 }

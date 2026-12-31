@@ -289,7 +289,7 @@ const profiles = {
         frozenInputs: [observation + 'wow_native_query_contract.c'],
         generatedInputs: ['native-query-objects.txt'],
         cases: [{ image: 'native-query', requireX86: true,
-            marker: /WOW_NATIVE_QUERY_CONTRACT checks=\d+ errors=0 rows=8/, check: verifyWowQueryBindings }]
+            marker: /WOW_NATIVE_QUERY_CONTRACT checks=\d+ errors=0 rows=8/, qualify: verifyWowQueryBindings }]
     },
     'wow-native-queue-order': {
         component: 'non-mvdm',
@@ -827,7 +827,7 @@ const profiles = {
 
 const snapshot = files => Object.fromEntries(files.map(file => [file, generatedDigest(file)]));
 
-function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
+function verifyWowQueryBindings(cache) {
     const objects = fs.readFileSync(path.join(cache, 'native-query-objects.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
     assert(objects.length && objects.every(file => fs.statSync(file).isFile()), 'Selected WOW object references missing');
     const inputs = {};
@@ -836,7 +836,6 @@ function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
         inputs[file] = hashBytes(object.bytes);
         return [...object.symbols.values()];
     });
-    evidence.query = {inputs};
     for (const name of ['GetClientRect', 'GetWindowRect', 'GetClassNameA', 'GetPropA', 'SetPropA', 'RemovePropA',
         'ExcludeUpdateRgn', 'InvalidateRgn', 'ValidateRgn']) {
         const forbidden = new RegExp('wow_native_' + name, 'i');
@@ -851,14 +850,13 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
-const mapInputs = new Map();
 function generatedInputs(cache, profile) {
     const files = Array.from(profile.generatedInputs ?? [], file => path.join(cache, file));
     for (const name of profile.generatedPaths ?? []) {
         const file = path.join(cache, name);
         files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
     }
-    return Object.fromEntries(files.map(file => [file, mapInputs.get(file) ?? generatedDigest(file)]));
+    return snapshot(files);
 }
 
 async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
@@ -918,9 +916,7 @@ function caseArgs(cache, item) {
     return [...(item.args ?? []), ...(item.inputs ?? []).map(file => path.join(cache, file))];
 }
 
-async function loadModules(batch, cache, arch, cwd, timings) {
-    const runner = path.join(cache, 'ctest-batch.exe');
-    if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
+async function loadModules(batch, cache, cwd, timings) {
     const items = batch.items.filter(item => !timings.shared?.some(row =>
         row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
         name: moduleKey(item), timeout: item.timeout, module: 'ctest-' + path.basename(item.image) + '.dll',
@@ -934,6 +930,10 @@ async function loadModules(batch, cache, arch, cwd, timings) {
     if (items.length) ++timings.processes;
 }
 
+function caseImage(cache, verify, module) {
+    return path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
+}
+
 function verifyImage(profile, verify, arch, image, module, frozen) {
     if (profile.matrix && Object.hasOwn(frozen, image)) return;
     if ((module || arch !== 'x86') && !verify.requireX86 && !profile.matrix) return;
@@ -945,14 +945,13 @@ function verifyImage(profile, verify, arch, image, module, frozen) {
 }
 
 async function runCase(verify, context) {
-    const {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd} = context;
+    const {name, profile, timings, cache, out, arch, dual, shared, logical, batch, report, cwd} = context;
     const label = dual ? arch : verify.name ?? verify.image;
     const separateError = profile.inOutput || verify.markerOnStderr;
     const module = batch && !verify.separateProcess;
     const moduleResult = module && batch.results.get(moduleKey(verify));
     if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
-    const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
-    verifyImage(profile, verify, arch, image, module, frozenGenerated);
+    const image = caseImage(cache, verify, module);
     if (shared.has(label)) return;
     const args = caseArgs(cache, verify);
     const start = performance.now();
@@ -998,7 +997,7 @@ function profileCache(profile, arch) {
         : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
 }
 
-async function runProfile(name, {profile, frozen, executions}, destination, timings) {
+async function runProfile(name, {profile, executions, rejections}, destination, timings) {
     const {evidence} = timings;
     const architectures = profile.architectures;
     const shared = new Set(timings.shared?.filter(row => row.profile === name).map(row => row.case));
@@ -1008,38 +1007,16 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
     const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
     for (const arch of architectures) {
         const out = separate ? path.join(destination, arch) : destination;
-        if (timings.buildOnly) checkedPath(out, {buildOnly:true, mkdir:true});
         const cache = profileCache(profile, arch);
-
-        const rejected = profile.audit?.(cache, out, timings.evidence);
+        const rejected = rejections[arch];
         if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
-        if (timings.buildOnly) continue;
         const report = evidence[arch] = {};
-        // A module batch runs once for all its profiles. Freeze its complete
-        // generated input set before the first load, including locator targets.
         const batch = timings.batch?.get(arch);
-        const frozenGenerated = batch?.frozen ?? generatedInputs(cache, batch ?? profile);
-        if (profile.map) {
-            const file = path.join(cache, profile.map.file);
-            report.map = {file,sha256:frozenGenerated[file] ?? mapInputs.get(file)};
-        }
-        const loaded = batch && !batch.results;
-        if (loaded) batch.frozen = frozenGenerated;
-        if (profile.evidence) report.inputs = {...frozen, ...frozenGenerated};
         const cwd = batch || profile.inOutput ? timings.cwd : repo;
-        if (loaded) await loadModules(batch, cache, arch, cwd, timings);
-        const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd};
+        if (batch && !batch.results) await loadModules(batch, cache, cwd, timings);
+        const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, report, cwd};
         for (const item of executions) await runCase(item, context);
-        // After the one DLL run, matrix profiles only consume captured streams.
-        // Recheck their accumulated images together at the last matrix receipt.
-        const lastMatrix = batch && profile.matrix && --batch.matrices === 0;
-        if (batch && !loaded && !lastMatrix && !profile.cases.some(item => item.separateProcess)) continue;
-        for (const [file, hash] of Object.entries(frozenGenerated)) {
-            assert.equal(generatedDigest(file), hash, 'Fixture input changed: ' + file);
-        }
     }
-    if (profile.report) evidence.registration = profile.report();
-    if (profile.note) evidence.scope = profile.note;
 }
 
 function userDeclarations(cache, out, evidence) {
@@ -1085,11 +1062,10 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         buildTestInputs || Boolean(item.platform ?? profile.platform) === platform);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
-        if (!profile.evidence || buildTestInputs) return {};
+        if (!profile.evidence || !buildTestInputs) return;
         const files = [fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))];
         for (const file of files)
             if (!frozenInputs.has(file)) frozenInputs.set(file, hashFile(file));
-        return Object.fromEntries(files.map(file => [file, frozenInputs.get(file)]));
     }
     const start = performance.now();
     const timings = { cpuProfile: unitCpuProfile(), builds: [], rejections: [], cases: [], processes: 0 };
@@ -1121,7 +1097,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             // A private desktop or process-lifetime assertion needs a separate process.
             const items = executions.filter(item => !item.separateProcess);
             for (const arch of profile.architectures) {
-                if (!batch.has(arch)) batch.set(arch, {items: [], matrices: 0, generatedInputs: new Set(), generatedPaths: new Set()});
+                if (!batch.has(arch)) batch.set(arch, {items: []});
                 const group = batch.get(arch);
                 if (profile.map) {
                     const names = group.mapNames ??= new Set();
@@ -1132,13 +1108,11 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                     assert(!group.graphAudit || group.graphAudit === profile.graphAudit);
                     group.graphAudit = profile.graphAudit;
                 }
-                if (profile.matrix) ++group.matrices;
-                for (const field of ['generatedInputs','generatedPaths'])
-                    profile[field]?.forEach(file => group[field].add(file));
                 group.items.push(...items.map(item => ({...item, profile:name, timeout:item.timeout ?? profile.timeout ?? 30000})));
             }
         }
-        runs.set(name, {profile, executions, frozen: prebuildInputs(profile), layer, batch});
+        prebuildInputs(profile);
+        runs.set(name, {profile, executions, rejections:{}, layer, batch});
         const buildTargets = batch ? [...new Set(profile.cases.map(item => item.separateProcess ? item.unitTarget : 'unit-' + path.basename(item.image)))]
             : profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
@@ -1182,33 +1156,57 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
     return {targets, timings, execute, verifyBuild, layout};
 
     function layout(inspect) {
-        for (const [name, {profile}] of runs) for (const arch of profile.architectures) {
+        for (const [name, {profile, rejections}] of runs) for (const arch of profile.architectures) {
             const cache = profileCache(profile, arch);
+            const {result} = inspect(['profile', name, arch], [], () => rejections[arch]);
+            if (result) rejections[arch] = result;
             profile.layout?.(cache, inspect);
             if (profile.graphAudit) inspect('pic', [path.join(cache, 'build.ninja')], profile.graphAudit);
             if (!profile.map) continue;
             const {file, required = [], reject} = profile.map;
             const input = path.join(cache, file);
-            const {digests} = inspect(name, [input], map => {
+            inspect(name, [input], map => {
                 for (const marker of required) assert.match(map, marker);
                 if (reject) assert.doesNotMatch(map, reject);
             });
-            mapInputs.set(input, digests[0]);
         }
     }
 
     async function verifyBuild() {
         assert(buildTestInputs);
-        for (const [name, spec] of runs) {
-            if (!spec.profile.audit) continue;
-            const destination = path.join(output, name);
-            fs.mkdirSync(destination, {recursive:true});
-            timings.evidence ??= {};
-            const evidence = timings.evidence[name] = {};
-            await runProfile(name, spec, destination, {
-                buildOnly: true, rejections: timings.rejections, evidence
-            });
+        const runners = new Set();
+        for (const [name, {profile, executions, batch, rejections}] of runs) {
+            for (const arch of profile.architectures) {
+                const cache = profileCache(profile, arch);
+                if (profile.audit) {
+                    const out = checkedPath(path.join(output, name), {buildOnly:true, mkdir:true});
+                    timings.evidence ??= {};
+                    const evidence = timings.evidence[name] = {};
+                    const rejected = profile.audit(cache, out, evidence);
+                    if (rejected) {
+                        await verifyRejections(name, arch, buildGraph(profile), cache, out, rejected,
+                            {buildOnly:true, rejections:timings.rejections, evidence});
+                        rejections[arch] = Object.fromEntries(Object.entries(rejected).map(([key, pattern]) => [key, String(pattern)]));
+                    }
+                }
+                if (batch && arch === 'x86' && !runners.has(cache)) {
+                    const runner = path.join(cache, 'ctest-batch.exe');
+                    verifyHostManifest(fs.readFileSync(runner), runner);
+                    runners.add(cache);
+                }
+                const frozen = generatedInputs(cache, profile);
+                for (const item of executions) {
+                    const module = batch && !item.separateProcess;
+                    verifyImage(profile, item, arch, caseImage(cache, item, module), module, frozen);
+                    item.qualify?.(cache);
+                }
+                for (const [file, hash] of Object.entries(frozen))
+                    assert.equal(generatedDigest(file), hash, 'Fixture input changed: ' + file);
+            }
+            profile.report?.();
         }
+        for (const [file, hash] of frozenInputs)
+            assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
     }
 
     async function execute(schedule) {
@@ -1227,8 +1225,6 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             const {profile, layer} = runs.get(name);
             return unitPriority(layer, profile.cases.length);
         });
-        for (const [file, hash] of frozenInputs)
-            assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         verifyReceipts(timings);
     }
 }

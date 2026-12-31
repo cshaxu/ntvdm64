@@ -222,11 +222,11 @@ for (const [key, name] of nativeOptions) {
     precedingNative = options[key];
 }
 
-function verifyPackage(root, checkExports = false, admitted) {
+function verifyPackage(root, admitted) {
     const binary = packageBinaryRoot(root);
     const published = verifiedPackageManifest(root, (name, bytes, declaredMachine) => {
         if (name === 'ntvdm.exe') verifyHostManifest(bytes, name);
-        if (checkExports && (name === 'ntvdm.exe' || name === 'wow32.dll')) {
+        if (name === 'ntvdm.exe' || name === 'wow32.dll') {
             const begin = performance.now();
             const key = name.split('.')[0];
             const retired = key === 'ntvdm' ?
@@ -247,7 +247,7 @@ function verifyPackage(root, checkExports = false, admitted) {
         assert(row, 'Package manifest lacks build input: ' + name);
         assert.equal(hashFile(input), row.sha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
         // Only admission can lend these two independent, already compared
-        // identities. Exit verification must always read the physical files.
+        // identities. Retirement checks the deployed bytes against this admission.
         if (admitted) for (const file of [input, path.join(binary,name)])
             admitted.set(fs.realpathSync.native(file), {digest:row.sha256.toLowerCase()});
     }
@@ -293,7 +293,7 @@ let preparationMs = ms(start);
 try {
     prepareTestMedia(media, log, sourceRuntime, ownedMedia);
     const products = standalone ? new Map() : undefined;
-    const productManifest = verifyPackage(sourceRuntime, true, products);
+    const productManifest = verifyPackage(sourceRuntime, products);
     preparationMs = ms(start);
     if (standalone) {
         const lease = claim(sourceRuntime, 'product');
@@ -391,7 +391,7 @@ try {
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
     const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
-        observer, insideBuild, options, sourceRuntime, products, WindowObserver,
+        observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
@@ -412,7 +412,7 @@ try {
         assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
     queueReadyMs = Date.now();
     await runGatePlan(jobs, gateLimit, observe);
-    assert.deepEqual(verifyPackage(sourceRuntime), productManifest, 'Published runtime changed');
+    assert.deepEqual(verifiedPackageManifest(sourceRuntime), productManifest.published, 'Published runtime changed');
     schedule.verify(timings);
     console.log('PASS ' + (requested.length ? 'targeted gates only (not complete ' + Suite + ')' :
         skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +

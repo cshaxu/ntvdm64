@@ -1,4 +1,4 @@
-import { inputProofKey, loadProof, saveProof } from '../proof.mjs';
+import { inputProofKey, publishedProof, saveProof } from '../proof.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { contract, registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
@@ -45,12 +45,12 @@ const bindingProfiles = Object.fromEntries(bindings.map(([name, object, role, so
 const archives = ['assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json'];
 function verifyClassifierMedia() {
     const members = ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM', 'DOS/EDIT.COM', 'WIN31/WRITE.EXE'];
-    const key = inputProofKey('classifier-media', members, [...archives, import.meta.filename,
-        'test/support/guest-archive.mjs', 'test/support/test-media.mjs', 'test/support/fixture-process.mjs']);
     if (!buildTestInputs) {
-        assert.deepEqual(loadProof(key), members, 'Rebuild classifier media inputs');
+        assert.deepEqual(publishedProof('classifier-media'), members, 'Rebuild classifier media inputs');
         return;
     }
+    const key = inputProofKey('classifier-media', members, [...archives, import.meta.filename,
+        'test/support/guest-archive.mjs', 'test/support/test-media.mjs', 'test/support/fixture-process.mjs']);
     const read = archiveReader();
     for (const member of members) {
         const {bytes} = read(member);
@@ -701,7 +701,7 @@ const profiles = {
         cases: [one('niddb-no-retry', [0, 1].flatMap(mode => range(0, 4).map(ordinal =>
             'NIDDB_NO_RETRY mode=' + mode + ' ordinal=' + ordinal +
             ' active_after_failure=1 active_after_exit=0 live=0')), {
-            check() {
+            qualify() {
                 const object = new CoffObject(path.join(repo, worker, 'niddb-intercept.obj'));
                 const names = new Set([...object.symbols.values()].map(row => row.name));
                 for (const name of ['_niddb_test_malloc', '_niddb_test_calloc', '_niddb_test_free'])
@@ -1152,27 +1152,30 @@ const component = (profile, item) => item.component ?? profile.component;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
 const duration = tick => Math.round(performance.now() - tick);
 
-function digest(file, cache) {
-    if (!cache.has(file)) cache.set(file, hashFile(file));
-    return cache.get(file);
-}
-function hashes(files, cache) {
-    return [...new Set(files.map(file => path.resolve(repo, file)))].map(file =>
-        ({path: file, sha256: digest(file, cache)}));
-}
-function checkFrozen(files) {
-    for (const file of files) assert.equal(generatedDigest(file.path), file.sha256, 'Input drift: ' + file.path);
-}
-function suiteInputs({name, profile, arch, cache}, built) {
+function suiteInputs({name, profile, arch, cache}, frozen) {
     const inputs = [runner, ...(profile.after ?? [])];
     for (const file of profile.artifacts ?? []) inputs.push(path.resolve(repo, cache, file));
     if (profile.binding && arch === 'x86') inputs.push(cache + '/obj/compat/' + profile.binding + '.obj');
     if (name === 'oem-bounded-units') inputs.push(worker + (profile.modules
         ? '/ctest-oemuni-pif-caller-fixture.dll' : '/oemuni-pif-caller-fixture.exe'));
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
-    if (profile.freezeAfterBuild) return hashes(inputs, built);
-    for (const file of inputs) assert(fs.statSync(path.resolve(repo, file)).isFile(), file);
-    return [];
+    const capture = file => {
+        const source = path.resolve(repo, file);
+        if (!frozen.has(source)) frozen.set(source, generatedDigest(source));
+    };
+    for (const file of profile.before?.(arch) ?? []) capture(file);
+    for (const file of inputs) {
+        if (profile.freezeAfterBuild) capture(file);
+        else assert(fs.statSync(path.resolve(repo, file)).isFile(), file);
+    }
+    for (const item of profile.cases) {
+        if (profile.independentProcesses) capture(hostImage(profile, cache, item));
+        if (item.source) {
+            if (profile.independentProcesses) capture(item.source);
+            else assert(fs.statSync(path.resolve(repo, item.source)).isFile());
+        }
+        item.qualify?.();
+    }
 }
 
 function verifyOutput(item, timing, {stdout, stderr}) {
@@ -1192,11 +1195,9 @@ function hostImage(profile, cache, item) {
     return path.resolve(repo, cache, profile.modules?.has(item) ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
 }
 
-async function runSuite(job, {shared, built, env, pending, results, cwd: work}) {
-    const {name, profile, arch, cache, frozen, group, receipts} = job;
-    const after = suiteInputs(job, built);
+async function runSuite(job, {shared, env, pending, results, cwd: work}) {
+    const {name, profile, arch, cache, receipts} = job;
     const runs = [];
-    if (group) for (const file of [...frozen, ...after]) group.identities.set(file.path, file.sha256);
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
         const module = profile.modules?.has(item);
@@ -1205,7 +1206,7 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
         const capture = {};
         const begin = performance.now();
         const args = item.args?.(work, image) ?? [];
-        Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
+        Object.assign(pending, {name, arch, image, args, work, capture});
         if (module) assert(results.has(item), 'Missing module result: ' + label);
         const result = await executeUnit(image, args, {cwd:work, env, timeout:item.timeout ?? profile.timeout ?? 10000},
             pending, module && results.get(item));
@@ -1214,10 +1215,6 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
             pid: result.pid, elapsedMs: result.elapsedMs ?? duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         receipts.push(timing);
         const measurements = verifyOutput(item, timing, capture);
-        if (group) {
-            digest(image, group.identities);
-            if (item.source) digest(path.resolve(repo, item.source), group.identities);
-        } else if (item.source) assert(fs.statSync(path.resolve(repo, item.source)).isFile());
         runs.push({ ...result, name: label, image });
         if (measurements) {
             receipts.pop();
@@ -1225,19 +1222,13 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
                 receipts.push({...timing, case:selected.name, elapsedMs, ...contract(name, selected, selected.args()), passed:true});
         } else timing.passed = true;
     }
-    // Grouped readers share identities until their final lease completes.
-    if (!group) {
-        checkFrozen(frozen);
-        if (profile.freezeAfterBuild) checkFrozen(after);
-    }
-    return {suite:name, architecture:arch, exit:0, runs, inputs:[...frozen, ...after]};
+    return {suite:name, architecture:arch, exit:0, runs};
 }
 
 export function prepareHost({plan, cwd}) {
     const rows = [];
     const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
     const start = performance.now();
-    const beforeBuild = new Map();
     const selections = registerUnits(profiles, plan, includesOwner).flatMap(([name, entireProfile]) => {
         const {cases, architectures: arches} = entireProfile;
         return arches.map(arch => {
@@ -1253,8 +1244,7 @@ export function prepareHost({plan, cwd}) {
                 : cases.length === profiles[name].cases.length ? [profile.target ?? name]
                 : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
             const cache = graph ? unitProductRoot(arch) + '/' + graph : 'build/.ninja/fixtures-' + arch;
-            return {name, profile, targets, arch, cache,
-                frozen: buildTestInputs ? [] : hashes(profile.before?.(arch) ?? [], beforeBuild)};
+            return {name, profile, targets, arch, cache};
         });
     });
     timings.selectedCases = selections.flatMap(({name, profile, arch}) =>
@@ -1269,12 +1259,17 @@ export function prepareHost({plan, cwd}) {
     return {targets, timings, verifyBuild, layout, execute};
 
     function verifyBuild() {
+        // Freeze compiler inputs across qualification, not across later unit invocations.
+        const frozen = new Map([[runner, hashFile(runner)]]);
+        for (const selection of selections) suiteInputs(selection, frozen);
         // Reject host environment dependencies even when a write restores the old value.
         if (timings.selectedCases.some(row => row.workerImage === 'guest-environment-test')) {
             const roots = new CoffObject(path.join(repo, worker, 'obj/compat/roots.obj'));
             for (const {name} of roots.symbols.values())
                 assert.doesNotMatch(name, /(?:Get|Set)Environment(?:Variable|Strings)[AW]|(?:get|put)env/i);
         }
+        for (const [file, expected] of frozen)
+            assert.equal(generatedDigest(file), expected, 'Input drift: ' + file);
     }
 
     function layout(inspect) {
@@ -1287,7 +1282,7 @@ export function prepareHost({plan, cwd}) {
             }
         }
         const graph = path.resolve(repo, worker, 'build.ninja');
-        const {result:flags} = inspect('worker', [graph], text => {
+        const {result:flags, digests} = inspect('worker', [graph], text => {
             // A linked worker can still use the process console instead of NTCON.
             const rules = text.split(/^build /m);
             for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
@@ -1298,15 +1293,12 @@ export function prepareHost({plan, cwd}) {
             }
             return verifyCpuCompileProfile(text, unitCpuProfile());
         });
-        timings.cpuInputs = {worker, flags, ninjaSha256:generatedDigest(graph)};
+        timings.cpuInputs = {worker, flags, ninjaSha256:digests[0].toUpperCase()};
     }
 
     async function execute(schedule) {
         try {
-            const graph = path.resolve(repo, worker, 'build.ninja');
-            // Share the completed build's inputs across both architectures for this job only.
-            const built = new Map([[graph, timings.cpuInputs.ninjaSha256]]), env = {...process.env};
-            const runnerInputs = hashes([runner], built);
+            const env = {...process.env};
             const shared = (name, item) => timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image));
             const jobs = selections.flatMap(run => {
                 const {profile} = run;
@@ -1317,7 +1309,7 @@ export function prepareHost({plan, cwd}) {
                 }
                 if (!profile.independentProcesses) return [run];
                 assert(!profile.artifacts && !profile.cases.some(item => item.artifacts));
-                run.group = {identities: new Map(), receipts: new Map()};
+                run.group = {receipts: new Map()};
                 return profile.executions(profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
@@ -1342,7 +1334,7 @@ export function prepareHost({plan, cwd}) {
                 }
                 for (const run of members) {
                     const pending = rows[run.index] = {};
-                    rows[run.index] = await runSuite(run, {shared, built, env, pending, results, cwd});
+                    rows[run.index] = await runSuite(run, {shared, env, pending, results, cwd});
                 }
             }, schedule, batch => unitPriority(batch.rank, batch.count));
             // Independent children can cover non-contiguous registrations.
@@ -1359,10 +1351,6 @@ export function prepareHost({plan, cwd}) {
                         for (const item of job.profile.cases) timings.cases.push(receipts.get(item.name ?? item.image));
                 }
             }
-            for (const { group } of selections) {
-                if (group) checkFrozen(Array.from(group.identities, ([path, sha256]) => ({path, sha256})));
-            }
-            checkFrozen(runnerInputs);
             timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0) - saved;
             verifyReceipts(timings);
         } finally {

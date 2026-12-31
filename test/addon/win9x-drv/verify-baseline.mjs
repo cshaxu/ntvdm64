@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, repo } from '../../support/fixture-process.mjs';
+import { hashBytes, hashFile, repo } from '../../support/fixture-process.mjs';
 
 const release = path.join(repo, 'assets/release');
 const manifest = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
@@ -51,20 +51,20 @@ for (const row of manifest.drivers) {
     targets.delete(name);
     const file = path.join(release, row.file);
     const built = path.join(repo, 'build/.ninja/addon', target, row.file);
-    assert.equal(hashFile(file), row.sha256.toUpperCase(), name);
+    const original = fs.readFileSync(file);
+    assert.equal(hashBytes(original), row.sha256.toUpperCase(), name);
     assert.equal(hashFile(path.join(repo, row.source)), row.sourceSha256.toUpperCase(), row.source);
     for (const input of row.sources ?? []) {
         const source = input.path ?? input.name;
         const base = source.includes('/') ? repo : path.dirname(path.join(repo, row.source));
         assert.equal(hashFile(path.join(base, source)), input.sha256.toUpperCase(), source);
     }
-    const original = fs.readFileSync(file);
     const candidate = fs.readFileSync(built);
     const dll = name.endsWith('.dll');
     assert(equivalent(original, candidate, dll), name);
     const changed = Buffer.from(candidate);
     changed[changed.length - 1] ^= 1;
     assert(!equivalent(original, changed, dll), 'Undetected byte change in ' + name);
-    console.log(name, original.length, original.equals(candidate) ? 'identical' : 'timestamps only', hashFile(built));
+    console.log(name, original.length, original.equals(candidate) ? 'identical' : 'timestamps only', hashBytes(candidate));
 }
 assert.equal(targets.size, 0, 'Missing ' + [...targets.keys()].join(', '));

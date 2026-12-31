@@ -755,6 +755,15 @@ Serialize each mutable graph, publication,
 guest, exclusive device and desktop resource. Join outstanding work on failure
 before cleanup. A timeout or interrupted lane supplies no success evidence.
 
+For every component and phase, the first owner of a check publishes its
+result for that input and assertion. Later phases consume it once, including
+on warm runs. Run checks without a current result or applicable proof.
+Only the build qualifies source closures, generated graphs, compiler and
+linker results and CPU aliases. Publish the selected set only after success.
+Rebuild after input changes. Missing or invalid build receipts fail closed.
+Test execution checks actual behavior and new state, including changed
+runtime files at retirement. It must not re-hash build inputs.
+
 Within L0 admit owners in A through F order from the selected scope.
 Only ready nodes compete for slots. Validate build and selection milestones
 in the dependency graph. An earlier blocked task cannot hold a slot or

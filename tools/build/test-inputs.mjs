@@ -1,8 +1,9 @@
+import { beginPublication, publishUnits } from '../../test/support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../../test/support/build-targets.mjs';
-import { buildEnvironment, buildFixture, buildRunnerOptions, repo, runOwned } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, hashFile, repo, runOwned } from '../../test/support/fixture-process.mjs';
 import { withScratchDirectory } from '../../test/support/output-path.mjs';
 import { includesOwner } from '../../test/support/unit/layers.mjs';
 import { workerCpuPlan } from '../../test/support/unit/unit-targets.mjs';
@@ -18,6 +19,11 @@ const schedule = dispatch(planned, new Map());
 const {wants} = schedule;
 const limit = gateSlots();
 process.env.CMAKE_BUILD_PARALLEL_LEVEL = String(limit);
+const units = wants('unit-tests') && beginPublication();
+const video = path.join(repo, 'src/mvdm-templates/new/cvidc');
+const templates = () => units && includesOwner('mvdm-host') &&
+    fs.readdirSync(video).sort().map(file => [file, hashFile(path.join(video, file))]);
+const original = templates();
 const runner = await buildRunnerOptions(Math.min(2, limit));
 await withScratchDirectory('test-inputs', async out => {
     async function run(id, script, args = [], options = {}) {
@@ -26,6 +32,10 @@ await withScratchDirectory('test-inputs', async out => {
         const r = await runOwned(process.execPath, [...runner.args, 'test/' + script + '.mjs', ...args,
             '--output-root', path.join(out, id)], {capture, env, timeout:600000});
         assert.equal(r.exit, 0, id + '\n' + capture.stdout + capture.stderr);
+        if (units) for (const [, entry] of capture.stdout.matchAll(/^unit-key (.+)$/gm)) {
+            const [domain, key] = JSON.parse(entry);
+            units.keys[domain] = key;
+        }
         return capture.stdout.trimEnd().split('\n').at(-1);
     }
     async function graph(arch, kind, targets) {
@@ -45,6 +55,8 @@ await withScratchDirectory('test-inputs', async out => {
         expectedReferences = selectedCases.filter(row => row.platform);
         const images = selectedCases.some(row => row.workerImage && row.architecture === 'x86')
             ? fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8') : '';
+        units.cpu = cpu;
+        units.images = images;
         const {plan} = workerCpuPlan(selectedCases, images, cpu, includesOwner('mvdm-host'));
         if (Object.keys(plan).length) await run('replay', native, ['--suite','cpu-units'], {
             NTVDM_CPU_PLAN: JSON.stringify(plan), NTVDM_UNIT_CPU_PROFILE: cpu === 'spc486' ? 'spc386' : 'spc486'
@@ -104,4 +116,8 @@ await withScratchDirectory('test-inputs', async out => {
         assert.equal(result.exit,0,'WOW32 OLE peer build failed');
     }
 });
+if (units) {
+    assert.deepEqual(templates(), original, 'Video templates changed during CPU builds');
+    publishUnits(units);
+}
 console.log(JSON.stringify({selection, testInputBuildMs: Math.round(performance.now()-started)}));

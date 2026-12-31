@@ -104,7 +104,7 @@ async function verifyDriverImages(output) {
     await checkExit(unitInput(timerContract), ['--abi', timerDll], 30000, 'TMRCMP98 live counter ABI failed');
 }
 
-async function verifyVdds(signal) {
+async function verifyVdds(signal, pipe) {
     const cases = [];
     const vdmfat = unitInput(path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe'));
     const vdd = unitInput(path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL'));
@@ -112,20 +112,20 @@ async function verifyVdds(signal) {
     await checkExit(vdmfat, ['--memory'], 30000, 'VDMFAT memory layout and page order', undefined, signal);
     cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
         images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
-        inputs: [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
+        inputs: pipe ? undefined : [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
 
     const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
     const lfnStart = performance.now();
     await checkExit(lfn, ['--memory'], 30000, 'LFN request validation and time', undefined, signal);
     cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
-        inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
+        inputs: pipe ? undefined : [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
     const timer = unitInput(timerContract);
     const timerStarted = performance.now();
     await checkExit(timer, ['--memory'], 30000, 'TMRCMP98 unit failed', undefined, signal);
     cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
-        images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
+        images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: pipe ? undefined : [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
     return cases;
 }
@@ -255,7 +255,7 @@ export async function verifyAddon(root, {pipe = true} = {}) {
     const fixture = unitInput(machine);
     const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
-    const cases = [...await verifyVdds(signal), ...await verifyAddonTools(path.join(output, 'vectors'), signal),
+    const cases = [...await verifyVdds(signal, pipe), ...await verifyAddonTools(path.join(output, 'vectors'), signal),
         ...await verifyInstructions(output, {fixtureSha256}, pipe, signal)];
     signal.throwIfAborted();
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];

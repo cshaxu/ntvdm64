@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { parentPort, workerData, Worker } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
 import { toolIdentity } from '../../tools/build/tool-identity.mjs';
@@ -93,23 +92,6 @@ export function fingerprint(roots, directories = [], view) {
     return hash.digest('hex');
 }
 
-// The calling test retains its existing slot through worker exit. Hashing
-// thousands of SDK inputs must not block process receipts or slot grants.
-if (workerData?.unitFingerprint) parentPort.postMessage(fingerprint(...workerData.unitFingerprint));
-
-export function backgroundFingerprint(roots, directories) {
-    return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL(import.meta.url), {workerData:{unitFingerprint:[roots, directories]}, execArgv:[]});
-        let result;
-        worker.once('message', value => { result = value; });
-        worker.once('error', reject);
-        worker.once('exit', code => {
-            if (code || !result) reject(new Error('Incomplete unit input fingerprint'));
-            else resolve(result);
-        });
-    });
-}
-
 // The build validates physical contracts. A unit run can only consume an
 // intact result for these inputs. Do not key on the process's delivery slot.
 export function buildProofKey(domain, details, roots, tools = [cmake, ctest, ninja]) {
@@ -129,6 +111,8 @@ export function invalidateProof(domain) {
 export function inputProofKey(domain, details, roots, view) {
     const key = digest(JSON.stringify([domain, details, process.execPath, process.arch, process.versions.node, fingerprint(roots, [], view)]));
     files.set(key, proofPath(domain));
+    if (process.env.NTVDM_BUILD_TEST_INPUTS === '1')
+        console.log('unit-key ' + JSON.stringify([domain, key]));
     return key;
 }
 
@@ -149,4 +133,41 @@ export function saveProof(key, data) {
     const hash = digest(JSON.stringify([key, data]));
     // Suite lock and distinct domains give each file a single writer.
     fs.writeFileSync(file, JSON.stringify({key, hash, data}));
+}
+
+
+// Only the build knows the source closure. Publish its selected records
+// together after all producers, including platform qualification, succeed.
+const index = 'unit-publication';
+const indexKey = digest(JSON.stringify([index, repo, process.execPath, process.version, process.arch]));
+let publication;
+
+export function beginPublication() {
+    invalidateProof(index);
+    publication = undefined;
+    return {keys:{}, scope:process.env.NTVDM_LAYER_SCOPE || 'all'};
+}
+
+export function publishUnits(data) {
+    files.set(indexKey, proofPath(index));
+    saveProof(indexKey, data);
+}
+
+export function unitPublication() {
+    if (publication) return publication;
+    files.set(indexKey, proofPath(index));
+    const data = loadProof(indexKey);
+    if (!data || (data.scope !== 'all' && data.scope !== (process.env.NTVDM_LAYER_SCOPE || 'all')))
+        throw Error('Missing or incompatible unit publication. Build test inputs before L0.');
+    return publication = data;
+}
+
+export function publishedProof(domain) {
+    const key = unitPublication().keys[domain];
+    if (key) {
+        files.set(key, proofPath(domain));
+        const data = loadProof(key);
+        if (data !== undefined) return data;
+    }
+    throw Error('Missing or damaged unit proof: ' + domain + '. Rebuild test inputs.');
 }

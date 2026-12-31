@@ -1,3 +1,4 @@
+import { unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
 import { nativeGrants, checkReplay, unitIdentities } from './case-plan.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
@@ -7,7 +8,7 @@ import { format } from 'node:util';
 import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, hashFile, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { productionPaths, unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
 import { verifyMatrix } from '../../lib-win32/verify_matrix.mjs';
@@ -47,6 +48,8 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
         writeJson(file, report);
     }
     const cpuProfile = unitCpuProfile();
+    const {cpu, images} = unitPublication();
+    assert.equal(cpu, cpuProfile, 'Build test inputs for the selected CPU');
     const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
     const host = {name:'native-host', script:'test/support/unit/verify-native-host.mjs', args:['--suite','audited-units']};
     const replay = {...host, primary:host.name, name:'cpu-worker-' + otherCpu, priority:unitLayer('mvdm-host'),
@@ -88,15 +91,8 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const receipt = path.join(out, 'checkpoint.json');
     let checkpoint;
     try {
-        // Both CPU workers consume one source tree. Bracket both lifetimes
-        // with one content check, including membership changes.
-        const video = path.join(repo, 'src/mvdm-templates/new/cvidc');
-        const templates = () => includesOwner('mvdm-host') &&
-            fs.readdirSync(video).sort().map(file => [file, hashFile(path.join(video, file))]);
-        const original = templates();
-        await dispatch({reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
+        await dispatch({images, reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
             inventory, retain, otherCpu, cases, shared, outsideSelection});
-        assert.deepEqual(templates(), original, 'Video templates changed during CPU checks');
         checkpoint = report();
         const result = summarize(checkpoint, before, log);
         checkpoint.passed = true;
@@ -361,9 +357,7 @@ async function dispatch(context) {
     });
     jobs.push({ id: 'selected', tier: 'L0', milestone: {from: host.name, ready: selected.promise} });
     add(replay.name, ['selected'], async ({rows}) => {
-        const manifest = rows.some(row => row.workerImage && row.architecture === 'x86')
-            ? fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8') : '';
-        const {plan, profiles} = workerCpuPlan(rows, manifest, cpuProfile, includesOwner('mvdm-host'));
+        const {plan, profiles} = workerCpuPlan(rows, context.images, cpuProfile, includesOwner('mvdm-host'));
         host.profiles = profiles;
         await schedule(replay, undefined, plan);
     });

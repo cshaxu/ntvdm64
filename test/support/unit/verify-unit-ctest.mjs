@@ -1,7 +1,7 @@
-import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
+import { ctestPlan, publishedCTestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
 import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './module-batch.mjs';
-import { loadProof, buildProofKey, saveProof } from '../proof.mjs';
+import { loadProof, buildProofKey, publishedProof, saveProof, invalidateProof } from '../proof.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -183,30 +183,66 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     assert(!failed, 'CTest unit cases failed: ' + architecture);
 }
 
-async function runTests(state, submit) {
-    const {jobs, plans, shared, cases, buildOnly} = state;
-    const discoveryStart = performance.now();
+const domain = 'ctest-shared-source';
+
+async function publish(state, submit) {
+    const {plans, shared, cases} = state;
     plans.push(...architectures.map(arch => discover(state, arch)));
     shared.push(...shareSourceChecks(...plans));
     const inputs = sourceProofInputs(plans[0], shared, cmake);
-    const digest = state.digest = inputs && buildProofKey('ctest-shared-source', {generator: 'Ninja', inputs},
-        [...sourceTrees, import.meta.filename, 'test/support/unit/ctest-plan.mjs', 'test/support/unit/ctest-registration.mjs']);
-    assert(!shared.length || digest, 'Incomplete shared CTest source dependencies');
-    const reused = reuseSourceProof(plans[0], shared, digest, loadProof(digest));
+    assert(!shared.length || inputs, 'Incomplete shared CTest source dependencies');
+    const key = state.digest = buildProofKey(domain, {generator: 'Ninja', inputs},
+        [...(inputs ? sourceTrees : []), import.meta.filename, 'test/support/unit/ctest-plan.mjs',
+            'test/support/unit/ctest-registration.mjs']);
+    const reused = reuseSourceProof(plans[0], shared, key, loadProof(key));
+    invalidateProof(domain);
     cases.push(...reused);
-    state.discoveryMs = Math.round(performance.now() - discoveryStart);
     state.executionStart = performance.now();
-    if (buildOnly) {
-        // Generated CMake fixtures belong to input verification. Never
-        // recreate them while consuming the registered unit binaries.
-        if (shared.length && !reused.length) {
-            const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
-            await execute(state, plans[0], selected, submit, '-source');
-            saveProof(digest, {proofKey: digest, names: shared});
-        }
-        return;
+    if (shared.length && !reused.length) {
+        const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
+        await execute(state, plans[0], selected, submit, '-source');
     }
-    assert.equal(reused.length, shared.length, 'Missing or stale CTest source proof. Build test inputs before L0.');
+    // Bind the freshly discovered binary registrations even on a source-proof hit.
+    saveProof(key, {scope, proofKey:key, names:shared, plans:plans.map(({architecture,cache,tree,tests}) =>
+        ({architecture,cache,tree,tests}))});
+}
+
+async function runTests(state, submit) {
+    const {jobs, plans, shared, cases, buildOnly} = state;
+    const discoveryStart = performance.now();
+    if (buildOnly) await publish(state, submit);
+    else {
+        const proof = publishedProof(domain);
+        assert(proof.scope === 'all' || proof.scope === scope, 'Build CTest inputs for the requested scope');
+        state.digest = proof.proofKey;
+        for (const arch of architectures) {
+            const cache = path.join(repo, unitProductRoot(arch));
+            const tree = path.join(state.output, arch + '-ctest');
+            const plan = publishedCTestPlan(proof, arch, cache, tree, includesOwner);
+            const binaries = new Set();
+            for (const test of plan.tests) {
+                if (plan.shared.includes(test.name)) continue;
+                verifyCTestCommand(test.command, cache, cmake);
+                if (test.module) {
+                    assert(/^ctest-[a-z0-9_-]+\.dll$/i.test(test.module));
+                    binaries.add(path.join(cache,test.module));
+                    binaries.add(path.join(cache,'ctest-batch.exe'));
+                }
+            }
+            for (const file of binaries) assert.equal(fs.realpathSync.native(file).toLowerCase(),file.toLowerCase());
+            plans.push(plan);
+        }
+        shared.push(...plans[0].shared);
+        assert.deepEqual(plans[1].shared, shared, 'Mismatched CTest source coverage');
+        for (const plan of plans) {
+            const rows = reuseSourceProof(plan, shared, state.digest, {...proof,names:shared});
+            assert.equal(rows.length, shared.length, 'Invalid shared CTest source proof');
+            if (plan === plans[0]) cases.push(...rows);
+        }
+        state.executionStart = performance.now();
+    }
+    state.discoveryMs = Math.round(state.executionStart - discoveryStart);
+    if (buildOnly) return;
     // Both registration trees are ready. RUN_SERIAL takes the full lease,
     // PROCESSORS takes its declared width. Never partition slots by bitness.
     await eachArchitecture(jobs, arch => {
