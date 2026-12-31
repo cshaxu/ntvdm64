@@ -544,13 +544,37 @@ identities. Partition the review among agents and run one verification graph.
 | Part | Required evidence |
 | --- | --- |
 | P1 | Freeze per-tier identities, launch counts, input versions, proofs and costs. Assign each assertion a consumer, detectable fault, inputs, environment and required isolation. |
-| P2 | Trace every L0 variant across native contracts, host objects, CPU replay, CTest, support, tools and addon. Start with the 24 candidates. Preserve distinct architecture, privilege, exception and state checks. |
-| P3 | Audit L1 DOS, DOS/4GW, NTVWM, tool CLI and the seven infrastructure proofs. Check the manual survival option separately. Keep actual user journeys on every run. |
-| P4 | Compare WOW controls with documents and media, recovery with idle. Share preparation and tree queries where state is unchanged. Preserve USER and WinMM timing, message reentry, concurrent LFN searches, normal exit and service death. |
-| P5 | Compare L3 synthetic and real setup assertions. Keep conflicts, user settings, recovery, idempotence and restore. Install both versions from ZIP each run and exercise WIN.CMD, both PE widths and DOSONLY. |
-| P6 | Compare L4 commands, tools and migration with L1. Keep six DOS versions, remounts, ownership, disk state, modes, encoding and three real dual-editor sessions. |
-| P7 | Separate L5 registry corruption, MULTI_SZ, shortcuts, driver identity and media patching from real Windows 95, 98 and Me sessions. Check unit and delivery owners before merging. Preserve boot, audio, dual VM input, display and shutdown. Media preparation alone cannot prove installation. |
-| P8 | Reconcile all identities, eight quality checks per tier, net lines, launches, slot seconds and cold and warm timings. Compare like inputs, including proof hits and misses. |
+| P2 | Pin the latest stable local SoftPC revision. Verify source policy, clean trees, manifests and full differences. Import src/lib, test/lib, src/kvm and test/kvm together verbatim when compatible. Update provenance, verify registration and invalidation, then measure the import alone. No local edits in shared trees. |
+| P3 | Trace project reads across processes. Reuse immutable batch inputs where proven safe. Separate live component checks from checker self-tests. Replace needless source copies with minimal fixtures. Verify invalidation, independent selectors and delivery boundaries. |
+| P4 | Trace every L0 variant across native contracts, host objects, CPU replay, CTest, support, tools and addon. Start with the 24 candidates. Preserve distinct architecture, privilege, exception and state checks. |
+| P5 | Audit L1 DOS, DOS/4GW, NTVWM, tool CLI and the seven infrastructure proofs. Check the manual survival option separately. Keep actual user journeys on every run. |
+| P6 | Compare WOW controls with documents and media, recovery with idle. Share preparation and tree queries where state is unchanged. Preserve USER and WinMM timing, message reentry, concurrent LFN searches, normal exit and service death. |
+| P7 | Compare L3 synthetic and real setup assertions. Keep conflicts, user settings, recovery, idempotence and restore. Install both versions from ZIP each run and exercise WIN.CMD, both PE widths and DOSONLY. |
+| P8 | Compare L4 commands, tools and migration with L1. Keep six DOS versions, remounts, ownership, disk state, modes, encoding and three real dual-editor sessions. |
+| P9 | Separate L5 registry corruption, MULTI_SZ, shortcuts, driver identity and media patching from real Windows 95, 98 and Me sessions. Check unit and delivery owners before merging. Preserve boot, audio, dual VM input, display and shutdown. Media preparation alone cannot prove installation. |
+| P10 | Reconcile all identities, eight quality checks per tier, net lines, launches, slot seconds and cold and warm timings. Compare like inputs, including proof hits and misses. |
+
+### File access and digest accounting
+
+Capture the original cold and warm measurements in P1 before import or
+cleanup. Repeat at the import boundary and on the final tree. Use the
+same selection, compiler caches, proof state definitions and measurement
+method. Partition collection among agents without parallel suite runs.
+Cover build preparation, discovery, proof lookup, L0–L5, delivery and cleanup.
+For each phase and tier record actual reads, unique files, logical bytes
+read, copies and copied bytes, digest operations and bytes hashed, elapsed
+time and deltas. Count repeated opens, reads and hashes separately. Track
+cross-process overlap and charge shared work once. Report instrumentation
+cost, excluded processes and unknowns. Tree sizes cannot establish traffic.
+
+For each reusable input identify its producer, readers, stability interval
+and invalidation rule. A separately invoked command must reestablish trust.
+Test hits, content changes with preserved timestamps, missing, added,
+removed or replaced files, configuration and tool changes and damaged
+proofs. Recheck mutable inputs at trust boundaries. Keep genuine destination
+checks, writable installations, rollback, ownership and filesystem fixtures.
+Separate the MSVC path from optional GNU checks and first proof creation
+from reuse. Apply this accounting to P4–P9 and reconcile it in P10.
 
 Record each decision and its evidence. Distinguish removal, equivalent
 assertion, shared execution, complete dependency proof and independent run.
