@@ -194,7 +194,7 @@ async function prepareDelivery() {
     const runner = await buildRunnerOptions();
     prepared('toolchains');
     const inputs = await prepareFixtures();
-    runner.fixtures = JSON.stringify({...inputs, readOnly: !active.includes('L5')});
+    runner.fixtures = JSON.stringify({...inputs, readOnly: true});
     const observers = [options.Observer];
     if (groups.x64.includes('observation-tools')) observers.push(TerminalObserver);
     if (wants('dos-vdmboot', 'win16-desktop')) observers.push(WindowObserver);

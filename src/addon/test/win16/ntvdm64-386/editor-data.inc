@@ -29,7 +29,7 @@ vmd_query_error: dw 0
 mouse_scroll: times 2 dw 0
 mouse_delta: times 2 dw 0
 mouse_extent: times 2 dw 0
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 mouse_receipt_name: db W31_EDITOR_DEST,'\PATCH\MOUSE0.BIN',0
 mouse_receipt_digit: db '0'
 %else

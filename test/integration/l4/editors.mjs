@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { repo } from '../../support/fixture-process.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/vm-pair.mjs';
 import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-editor-frame.mjs';
@@ -168,7 +167,7 @@ await runEditors({
         report('last reply',elapsed);
         report('end',Date.now()-start);
     }, shell: 'C:\\COMMAND.COM',
-    controller: directory => bindInstall(directory, 'VM' + version + '.EXE'),
+    win3: true,
     startup: auto ? { run: 'C:\\CHECK.EXE' } : {}, menu: auto && menu,
     mciAudio: multimedia, audioSource: path.join(suite.InstallSource,'AUDIO31'),
     mouseCount: 6, paintTimeout: 3000, timeout: 720000

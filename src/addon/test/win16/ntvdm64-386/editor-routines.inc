@@ -799,7 +799,7 @@ push ds
 push word mouse_actual-data
 api 2,17
 .record:
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 ; Staging shortens the installation prefix within its fixed storage.
 mov bx,mouse_receipt_name-data
 .end_name:

@@ -100,6 +100,9 @@ test('fixed payload inventory is complete and absent from the fixture build grap
         const origin = path.join(repo, 'src/addon/test', key.startsWith('host/') ? 'host' : '', source);
         assert(fs.statSync(origin).isFile(), origin);
     }
+    const editor = fs.readFileSync(path.join(repo, 'test/integration/ntvdm64-386/windowed-editors.mjs'), 'utf8');
+    assert.doesNotMatch(editor, /build-win(?:31|95)-editor|buildController|buildFixture/);
+    for (const v of ['30','31','32','95','98','ME']) assert(Object.hasOwn(inputs, 'VM' + v + '.EXE'));
     const dir = path.join(repo, 'tools/build/fixtures');
     for (const file of fs.readdirSync(dir, {recursive:true}).filter(f => /(?:CMakeLists\.txt|\.cmake)$/.test(f))) {
         const graph = fs.readFileSync(path.join(dir, file), 'utf8').replaceAll('\\','/');

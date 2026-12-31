@@ -33,8 +33,8 @@ const inputs = {
     'INIT95.COM': ['dos/private-drives/version-wrapper-control.asm'],
 };
 
-for (const version of ['30', '31', '32'])
-    inputs['VM' + version + '.EXE'] = ['win16/ntvdm64-386/editor.asm', install, '-DWIN_VERSION=' + version,
+for (const version of ['30', '31', '32', '95', '98', 'ME'])
+    inputs['VM' + version + '.EXE'] = ['win16/ntvdm64-386/editor.asm', install, '-DEDITOR_VERSION=' + (version === 'ME' ? "'ME'" : version),
         '-Isrc/addon/test/win16/ntvdm64-386/'];
 
 for (const role of ['A', 'B']) {

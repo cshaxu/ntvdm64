@@ -1,3 +1,4 @@
+import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { captureSurface, withSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
-import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
@@ -35,27 +36,9 @@ const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_
 const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,196611],[17,196612],[18,196613],[186,59],[190,46],[220,92]]);
 const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
-async function buildController({out,dest,features,welcome='',mciAudio}){
-    const capture={};
-    const mouse=await buildFixture(['x64','private-mouse-tools'],{capture});
-    assert.equal(mouse.exit,0,'Mouse fixture build failed '+capture.stdout+capture.stderr);
-    features=['CHECK_SCREEN','SAVE_WITNESS','GUEST_INPUT','FULLSCREEN','FRONTEND','FRONTEND_KEYS',...features];
-    if(mciAudio)features.push('MCI');
-    const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
-    const args=[controller,dest,features.join(';'),welcome];
-    const receipt=await runOwned(process.env.ComSpec||'cmd.exe',['/d','/v:off','/s','/c',cmdLine(builder,args)],{
-        capture,windowsVerbatimArguments:true,timeout:300000
-    });
-    assert.equal(receipt.exit,0,'Editor controller build failed '+capture.stdout+capture.stderr);
-}
-
-async function stageController(disk) {
-    const {out,dest,patch,win}=disk, controller=path.join(win,'VMTEST.EXE');
-    if(disk.controller)fs.writeFileSync(controller,disk.controller(dest),{flag:'wx'});
-    else {
-        await buildController(disk);
-        preserve(out('controller.exe'),controller);
-    }
+async function stageController({dest,patch,win,version}) {
+    const controller=path.join(win,'VMTEST.EXE');
+    fs.writeFileSync(controller,bindInstall(dest,'VM'+version.toUpperCase()+'.EXE'),{flag:'wx'});
     const capture={};
     const bound=await runOwned(path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe'),
         ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
@@ -75,8 +58,8 @@ async function bootEditors(profile,stage,binary) {
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
     fs.mkdirSync(patch(''),{recursive:true});
-    if (!disk.controller) stageEditors(patch);
-    const executable = disk.controller ? name => path.join(testMedia('DOS'), name) : patch;
+    if (!disk.win3) stageEditors(patch);
+    const executable = disk.win3 ? name => path.join(testMedia('DOS'), name) : patch;
     disk.executable = executable;
     fs.cpSync(InstallSource,c,{recursive:true});
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
@@ -88,7 +71,7 @@ async function bootEditors(profile,stage,binary) {
         const args=profile.prompt(patch,n,executable);
         // These PATCH receipts belong to the editor command. The earlier LFN
         // probe writes its own binary A.END/B.END on the guest C drive.
-        if(!profile.controller)
+        if(!profile.win3)
             fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+patch('%1')+' %2>'+n+'.RUN\r\n@'+patch('%1')+' %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
@@ -110,7 +93,7 @@ async function bootEditors(profile,stage,binary) {
         verify(disk);
         if(mciAudio)verifyEditorAudio(disk.soundCases);
         if(shutdown?.audioError)throw shutdown.audioError;
-        if(!disk.controller)console.log('editor-result',version,disk.mouseCount,'mouse receipts',
+        if(!disk.win3)console.log('editor-result',version,disk.mouseCount,'mouse receipts',
             disk.frames.length,'frames',disk.roundtrips.length,'fullscreen round trips');
     } catch(error) {
         try { collect(); }
@@ -118,8 +101,8 @@ async function bootEditors(profile,stage,binary) {
         throw error;
     }
     function collect() {
-        const evidence=disk.controller?out:name=>out(path.join('failure',name));
-        if(!disk.controller)fs.mkdirSync(evidence(''));
+        const evidence=disk.win3?out:name=>out(path.join('failure',name));
+        if(!disk.win3)fs.mkdirSync(evidence(''));
         writeJson(evidence('boot.json'),inputs);
         if(disk.inputTimings)writeJson(evidence('input-timings.json'),disk.inputTimings);
         if(disk.output)console.error(disk.output.stderr,disk.output.stdout);
@@ -258,7 +241,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
     function checkStartup() {
         // Both editors must still be running at the first paired frame.
-        if (!frames.length && disk.controller) {
+        if (!frames.length && disk.win3) {
             for (const id of ['A','B']) if (fs.existsSync(patch(id+'.END'))) {
                 const status = fs.existsSync(patch(id+'.ERR')) ? read(patch(id+'.ERR')).trim().split(/\s+/)[0] : '0';
                 assert.fail('Win'+disk.version+' '+id+' returned before the first paired frame, ERRORLEVEL '+status+
@@ -327,7 +310,7 @@ async function play(disk,{observe,safePowerOff}) {
                 await send('--mouse',0,0,1,55,0,0,0,0);
             }else if(menu && (buttons===0x3005 || buttons===0x3006)){
                 await menu({buttons,dx,dy,next,capture,send});
-            }else if(disk.controller && (buttons===0x3008 || (disk.version==='30' && buttons===0x3009))){
+            }else if(disk.win3 && (buttons===0x3008 || (disk.version==='30' && buttons===0x3009))){
                 const native=buttons===0x3008;
                 assert.equal(roundtrips.length,native?0:1);
                 await paintedFrame(native?'native':'dos',native?'first-a':'return-b',dx,dy,disk.paintTimeout,captureFrame,true);

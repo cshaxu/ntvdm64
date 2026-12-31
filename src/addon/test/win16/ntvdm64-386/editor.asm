@@ -1,17 +1,33 @@
-; The three enhanced-mode guests share the Win16 controller. Only
-; Windows 3.0 uses WINOLDAP selection and only Windows 3.1 exercises MCI.
-%if WIN_VERSION = 30
+; WIN_VERSION selects Windows 3.x input and timing semantics.
+%if EDITOR_VERSION <= 32
+%define WIN_VERSION EDITOR_VERSION
+%else
+%define EDITOR_CHILD_GEOMETRY 1
+%define W9X_INDICATOR 'test/integration/observation/w9x-indicator.inc'
+%define W31_EDITOR_WELCOME 'editor-welcome.inc'
+%define W31_EDITOR_GEOMETRY 'editor-text-child.inc'
+%if EDITOR_VERSION = 95
+    %define W31_AUDIO 2
+    %define EDITOR_DOS_FIRST 1
+    %define EDITOR_DISMISS 1
+    %define EDITOR_WELCOME_BYTES 0xbb,0xb6,0xd3,0xad
+%elif EDITOR_VERSION = 98
+    %define EDITOR_DISMISS 1
+    %define EDITOR_WELCOME_BYTES 0xbb,0xb6,0xd3,0xad,0xbd,0xf8,0xc8,0xeb,0x20,'Windows 98'
+%endif
+%endif
+%if EDITOR_VERSION = 30
     %define W31_EXPECTED_VERSION 0x0300
     %define EDITOR_SELECT_MOUSE 1
     %define EDITOR_BATCH 1
 %else
     %define EDITOR_SELECT_MOUSE 0
 %endif
-%if WIN_VERSION = 31
+%if EDITOR_VERSION = 31
     %define EDITOR_PLAY_MCI 1
 %endif
-%define EDITOR_WIN95_FILES 0
-%define EDITOR_BOOT9X 0
+%define EDITOR_WIN95_FILES (EDITOR_VERSION = 95)
+%define EDITOR_BOOT9X (EDITOR_VERSION > 32)
 %define EDITOR_WINDOWS95 1
 %define EDITOR_CHECK_SCREEN 1
 %define EDITOR_GUEST_INPUT 1

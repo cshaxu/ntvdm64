@@ -28,12 +28,11 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
     }
 }
 
-export function pairDone(c,logs) {
+export function pairDone(c) {
     const done=['A.END','B.END'].map(file=>path.join(c,file));
     if(!done.every(file=>fs.statSync(file,{throwIfNoEntry:false})?.size===32))return false;
     const ids=done.map(file=>{
         const data=fs.readFileSync(file);
-        if(logs)fs.writeFileSync(path.join(logs,path.basename(file)),data);
         console.log(path.basename(file),data.toString('hex'));
         assert.equal(data.readUInt16LE(2),936);
         const role=path.basename(file)[0], dir=path.join(path.dirname(c),'V'+role);

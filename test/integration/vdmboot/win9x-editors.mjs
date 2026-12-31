@@ -118,15 +118,12 @@ async function launch({c,patch},play) {
         }
     }
     if(version==='95')verifyWin95Files(patch(''),path.join(c,'LFN'));
-    const result={observerExit:null,safePowerOff:true,retirement:'owned observer after LOGOS.SYS match'};
     // The guest writes this only after both prompt windows disappear.
     // A return from ExitWindows may overwrite the pre-call sentinel.
     const exit=fs.readFileSync(patch('EXITRET.BIN'));
     assert.equal(exit.length,2,'Invalid editor exit witness');
-    result.exitWindowsReached=true;
-    result.exitWindowsReturn=exit.readUInt16LE()===0xffff?null:exit.readUInt16LE();
-    assert.equal(result.exitWindowsReturn,null,'ExitWindows returned');
-    return {result,audioError:shutdown.audioError};
+    assert.equal(exit.readUInt16LE(),0xffff,'ExitWindows returned');
+    return shutdown;
 }
 
 function collect({c},out) {
@@ -139,7 +136,5 @@ await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,
     originals:['MEDIA/The Microsoft Sound.wav','SYSTEM.DAT','USER.DAT','WIN.INI','SYSTEM.INI']
         .map(file=>path.join(InstallSource,'WINDOWS',file)),
     startup:version==='95'?{run:controller}:{load:controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF'},
-    welcome:({95:'bbb6d3ad',98:'bbb6d3adbdf8c8eb2057696e646f7773203938'})[version],
     shell:'C:\\WINDOWS\\COMMAND.COM',prompt:(_,n)=>'/K C:\\'+n+'.COM',
-    features:['BOOT9X','CHILD_GEOMETRY',...(version==='95'?['WIN95_FILES','DOS_FIRST']:[])],
     mciAudio:version==='95',startupBarrier:version==='95',mouseCount:7,timeout:480000,paintTimeout:10000});
