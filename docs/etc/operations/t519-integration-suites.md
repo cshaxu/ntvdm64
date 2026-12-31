@@ -559,6 +559,14 @@ identities. Partition the review among agents and run one verification graph.
 | P9 | Separate L5 registry corruption, MULTI_SZ, shortcuts, driver identity and media patching from real Windows 95, 98 and Me sessions. Check unit and delivery owners before merging. Preserve boot, audio, dual VM input, display and shutdown. Media preparation alone cannot prove installation. |
 | P10 | Reconcile all identities, eight quality checks per tier, net lines, launches, slot seconds and cold and warm timings. Compare like inputs, including proof hits and misses. |
 
+### L0 ownership review before P9
+
+The owner redirected P8 to the [inner coverage review](../evidence/t519-s24.md#l0-ownership-review)
+before further outer-tier work. Follow [coverage ownership](../../rules/ARCHITECTURE.md#test-coverage-ownership)
+from A through F. Exclude src/lib, test/lib, src/kvm and test/kvm.
+Resolve ownership and missing regressions before removing any outer checks.
+The earlier L4 timing miss remains open.
+
 ### File access and digest accounting
 
 The owner advanced the baseline, import and project I/O work from S24 P1–P3 to S22 P40 onward. S24 consumes these results and audits remaining L5 and delivery paths.

@@ -25,6 +25,30 @@ All sessions must preserve these boundaries for the
   the inner binaries it needs without running the provider's own tests.
   The production build and staging path stays CMD/CMake only.
 
+## Test coverage ownership
+
+L0 is the inner unit hierarchy. Within L0, follow the
+[production component layers](#production-component-dependency-layers)
+and the [unit-test hierarchy](#unit-test-hierarchy). Assign each decision,
+error, state transition and lifetime rule to the innermost component
+that owns it. Exercise that component with controlled collaborators.
+Outer units cover their own use of the contract.
+
+L1 through L5 form the outer integration tiers. Preserve the smallest
+real user journey that detects a distinct failure in composition, routing,
+timing or observable results. Each tier runs independently. Coverage
+ownership creates no dependency on another tier's execution or output.
+
+When an outer test exposes a defect in inner logic, record a coverage
+gap at the inner owner. Trace the failing input and first incorrect
+decision. Add or repair the owner's regression, show it fails on the
+fault and passes on the fix, then verify the outer observation. Apply
+this rule inside L0 as well as across tiers. For a composition-only
+failure, identify the interaction that controlled unit inputs cannot
+reproduce and retain its integration witness. Cover each separable
+decision at its owner. Before removing a duplicate, record the same
+fault, inputs, variants and verdict at the surviving assertion.
+
 ## Integration test tiers
 
 Assign each integration scenario by the product capability it proves.
@@ -38,10 +62,7 @@ cleanup, belong to L1. Compiler input generation belongs to the build.
 Report build costs and results separately. A build receipt cannot substitute for a product unit assertion.
 Keep L1–L5 focused on observable user workflows. Do not move a test there
 solely because its old fixture used files.
-Verify basic behavior within the owning component using controlled inputs and collaborators. Do not launch a
-product chain to check a basic function. A fixture that starts several
-product components does not become a unit test by changing its label.
-Use existing guest workloads to observe interactions. Require an
+Do not launch a product chain to check a basic function. Require an
 independent fault and an observable assertion before adding execution.
 
 L1–L5 have the same membership at every component layer, including
@@ -61,9 +82,7 @@ A standalone MS-DOS 7.x or 8.0 boot counts toward L4. L5 requires running
 Windows 9x itself. A Win16 executable running inside a booted Windows system
 exercises that system's tier. L2 specifically exercises NTVDM's WOW path.
 
-L0 tests a single component's decisions and state with controlled inputs.
-Do not launch an interacting product stack to test basic functions.
-First look for the same fault and verdict in a real guest journey.
+Reuse an existing guest journey when it detects the same integration fault.
 Record genuinely distinct transport, process death and desktop effects
 with their consuming tier, outside the count of guest programs. A native
 probe alone cannot qualify as NTDOS coverage.
