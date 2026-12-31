@@ -1,6 +1,8 @@
 # Integration suites and execution cost
 
-Scope reference for [Current](../states/CURRENT.md). Start from
+[Closed after S24](../history/m0-t519-closure.md). The owner ended the
+component survey after B and cancelled S25–S29. The original scope follows.
+See [Current](../states/CURRENT.md) for admission. Start from
 [T518 acceptance](../history/m0-t518-closure.md). Provide one case inventory
 and one executor for nested small, medium and large suites. Retain the
 layer selector and exact failure evidence. Keep every retained test in a suite.

@@ -192,7 +192,7 @@ export async function withCaseDirectory(source, options, run) {
         catch (error) { lease.release(true); throw error; }
     }
     try {
-        lease.save({id, source, files: [...inventory(files)]});
+        lease.save({id, source, attemptId:process.env.NTVDM_TEST_BATCH, files: [...inventory(files)]});
         for (const {name, file} of files.values()) {
             const dest = path.join(dir, name);
             if (file) fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL);
@@ -215,7 +215,7 @@ export function stagePackage(packageRoot, options, noUsers) {
     const id = identity(dir);
     // Only an intact receipt plus a quiescent runtime can own guest-created results.
     prune(dir, names, verified ? undefined : old?.names ?? new Set(old?.files));
-    lease.save({ id, source, files: [...names, marker] });
+    lease.save({ id, source, attemptId:process.env.NTVDM_TEST_BATCH, files: [...names, marker] });
     try {
         for (const { name, file, sha256 } of files.values()) {
             const dest = path.join(dir, name);

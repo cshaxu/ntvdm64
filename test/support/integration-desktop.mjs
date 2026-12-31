@@ -1,3 +1,4 @@
+import { entryTime, largeLimit } from '../../tools/audit/DeliveryTiming.mjs';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
@@ -14,8 +15,15 @@ export function ensureDesktop(suite = false) {
     const entry = process.argv[1] && path.relative(repo, process.argv[1]).replaceAll('\\', '/');
     if (suite || /^test\/integration\//i.test(entry)) {
         if (!process.env.NTVDM_SUITE_DESKTOP) {
+            const {NTVDM_TEST_CLOCK: clock, NTVDM_TEST_LEVEL: level} = process.env;
+            const timeout = clock && level === 'large' ?
+                Math.max(1, entryTime(clock, Date.now()) + largeLimit - Date.now()) : undefined;
             const child = spawnSync(launcher, [process.execPath, ...process.execArgv, ...process.argv.slice(1)],
-                { stdio: 'inherit', windowsHide: true });
+                { stdio: 'inherit', windowsHide: true, timeout });
+            if (child.error?.code === 'ETIMEDOUT') {
+                console.error('Hard timeout: Large');
+                process.exit(124);
+            }
             if (child.error) throw child.error;
             if (child.status === 125) console.error('Cannot start isolated integration desktop');
             process.exit(child.status ?? 1);

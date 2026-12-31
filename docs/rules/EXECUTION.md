@@ -178,8 +178,10 @@ Enforce each selected limit independently. The common allowance is 5 s,
 including the configured Base limit to queue readiness. Standalone command limits equal
 the pure limit plus this allowance. Charge overhead independently through
 cleanup. For combined selections subtract the union of all active intervals
-once. The complete Large run has a separate 480 s ceiling. A budget miss
-fails qualification after cleanup. It must never cut short a test.
+once. The complete Large run has a separate 480 s ceiling. Base, active tier time and the Large ceiling are hard limits.
+On expiry stop the isolated suite Job immediately, then recover only
+its own slots. Cleanup and reporting do not extend test execution.
+Keep the failure even when cleanup succeeds.
 On any failure, overrun or regression, return to the earliest affected
 tier. Freeze later work until the prefix qualifies again. Compare the same
 coverage and clock, recording preparation and cleanup separately.

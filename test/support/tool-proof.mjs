@@ -17,7 +17,8 @@ const extra = new Map([
     ['support/build-environments.test.mjs', ['test/support/build-environment-fixture.cmd',
         'tools/build/msvc.cmd']],
     ['support/delivery-cleanup.test.mjs', cleanupInputs],
-    ['support/output-path.test.mjs', ['test/support/output-rejections.cmake',
+    ['support/output-path.test.mjs', ['test/support/output-rejections.cmake', 'tools/audit/SuiteDeadline.mjs',
+        'tools/audit/DeliveryTiming.mjs', 'tools/build/TempPolicy.mjs', 'build/.ninja/fixtures-x64/suite-desktop.exe',
         'test/integration/observation/find-guest-copy-users.js', 'assets/DOS.zip','assets/test/host/CARHOST.DLL',
         'assets/test/host/frontend-gui-boundary-test.exe']],
     ['support/sas-projection.test.mjs', ['tools/build/ChildGraph.cmake', 'tools/build/SourceProjection.cmake',
@@ -59,11 +60,11 @@ export function infrastructure(products) {
     catch (error) { console.warn('Unresolved common tool inputs', error.message); }
     function pending(file) {
         const name = path.relative('test',file).replaceAll('\\','/');
-        if (!extra.has(name)) return {file};
+        const roots = extra.get(name);
+        if (!roots) return {file};
         let key;
         try {
             if (!shared) throw Error('Missing common inputs');
-            const roots = extra.get(name);
             const inputs = [...roots.filter(p => !p?.endsWith('.mjs')),
                 ...moduleClosure([file, ...roots.filter(p => p?.endsWith('.mjs'))], undefined, view)];
             if (name === 'support/delivery-cleanup.test.mjs')

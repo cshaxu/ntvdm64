@@ -1,3 +1,4 @@
+import { signal as deadline } from '../../../tools/audit/SuiteDeadline.mjs';
 import { publishedProof, toolIdentity, unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
 import { unitIdentity, unitIdentities } from './case-plan.mjs';
@@ -32,7 +33,12 @@ export async function unitGate(root, limit, inputs, write = console.log, persist
     const foundation = scope === 'all' ? await checkFoundation(root, limit, write) : undefined;
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
-            gate.summary = {...await runUnitCheckpoint(root, submit, write, limit, persist, inputs), foundation};
+            deadline('start', 'L0', gate.id);
+            try {
+                gate.summary = {...await runUnitCheckpoint(root, submit, write, limit, persist, inputs), foundation};
+            } finally {
+                deadline('finish', 'L0', gate.id);
+            }
         } };
     return gate;
 }
@@ -330,6 +336,7 @@ if (import.meta.main) {
     const limit = await prepareSuiteDesktop();
     delete process.env.NTVDM_TEST_MEDIA;
     const gate = await unitGate(OutputRoot, limit, undefined, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
+    deadline('queue', 1);
     await runGatePlan([gate], limit);
     console.log('unit-summary', JSON.stringify(gate.summary));
 }

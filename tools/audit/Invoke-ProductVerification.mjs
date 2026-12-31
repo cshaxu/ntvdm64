@@ -1,3 +1,4 @@
+import { signal as deadline } from './SuiteDeadline.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { claim, identity } from '../../test/support/output-path.mjs';
 import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
@@ -296,7 +297,10 @@ try {
     console.log('Batch package', sourceRuntime, 'one candidate, no runtime copies');
 
     const jobs = [];
+    let nextLease = 0;
     function observe(job, phase) {
+        if (phase === 'start') job.ticket = job.id + '#' + ++nextLease;
+        if (phase !== 'ready' && job.tier !== 'L0') deadline(phase, job.tier, job.ticket);
         if (phase === 'ready') job.ready = ms(start);
         if (phase === 'start') job.start = ms(start);
         if (phase === 'ready' || phase === 'start') return;
@@ -373,7 +377,7 @@ try {
         units = await unitGate(report('unit-tests'), gateLimit, unitInputs);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
-    const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
+    const context = { markCold(tier) { if (!coldTiers.has(tier)) deadline('cold', tier); coldTiers.add(tier); }, setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
@@ -394,6 +398,7 @@ try {
     for (const job of jobs) for (const producer of job.dependsOn ?? [])
         assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
     queueReadyMs = Date.now();
+    deadline('queue', new Set(tiersByJob.values()).size);
     await runGatePlan(jobs, gateLimit, observe);
     assert.deepEqual(verifiedPackageManifest(sourceRuntime), productManifest.published, 'Published runtime changed');
     schedule.verify(timings);

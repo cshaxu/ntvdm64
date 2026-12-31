@@ -1,3 +1,4 @@
+import { deadlines } from '../../tools/audit/SuiteDeadline.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deliveryTiming, gateTiming, summarize, tierBudgets as qualify, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
@@ -97,4 +98,26 @@ test('a previous checkpoint cannot add work to a retry or a different layer', ()
     assert.throws(() => summarize(null, retry, checkpoint), /layer mismatch/);
     retry.Gates.push({ Gate: 'unit-tests', PassedIn: 'prior' });
     assert.equal(summarize(null, retry, checkpoint).units, null);
+});
+
+test('live deadlines exclude queue gaps and count concurrent leases only once', () => {
+    const timers = new Map(), expired = [];
+    const send = deadlines(0, 'hot', (name, end) => { timers.set(name,end); return name; },
+        name => timers.delete(name), name => expired.push(name),
+        {hot:{base:4,L4:10}, cold:{L4:30}});
+    assert.equal(timers.get('base'),4);
+    send(['queue',4,6]);
+    assert.deepEqual([...timers], [['Large',480000]]);
+    send(['start',5,'L4','a']);
+    send(['start',7,'L4','b']);
+    send(['finish',9,'L4','a']);
+    assert.equal(timers.get('L4'),15);
+    send(['cold',10,'L4']);
+    assert.equal(timers.get('L4'),35);
+    send(['finish',11,'L4','b']);
+    assert(!timers.has('L4'));
+    send(['start',40,'L4','c']);
+    assert.equal(timers.get('L4'),64);
+    send(['finish',65,'L4','c']);
+    assert.deepEqual(expired,['L4']);
 });

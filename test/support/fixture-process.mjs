@@ -120,6 +120,7 @@ export async function prepareSuiteDesktop() {
     const limit = gateSlots();
     process.env.CMAKE_BUILD_PARALLEL_LEVEL = '1';
     ensureDesktop(true);
+    if (process.env.NTVDM_TEST_CLOCK) (await import('../../tools/audit/SuiteDeadline.mjs')).startWatch();
     return limit;
 }
 

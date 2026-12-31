@@ -1100,7 +1100,7 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Product protocol 83 separates peers before the first v41 I/O transfer.
+Product protocol 84 separates peers before the first v41 I/O transfer.
 A read consumes queued events. Each record is 20 bytes. Workers return unused
 keys in order at the head of the queue. XP device and BIOS selection stays
 local to NTVDM. NTCON releases held keys at ordered source boundaries and

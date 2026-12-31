@@ -21,14 +21,21 @@ function activeUnion(leases, selected) {
     return elapsed;
 }
 
-export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leases, entry = 'hot', policy = budgets) {
+export const largeLimit = 480000;
+
+export function entryTime(clock, ready) {
     const match = /^\s*(\d{1,2}):(\d\d):(\d\d)[.,](\d\d)$/.exec(clock);
     assert(match && Number.isSafeInteger(ready), 'Missing test entry or queue timestamp');
     const [, h, m, s, cs] = match.map(Number);
     const start = new Date(ready);
     start.setHours(h, m, s, cs * 10);
     if (start.getTime() > ready) start.setDate(start.getDate() - 1);
-    const measured = { base: ready - start.getTime() };
+    return start.getTime();
+}
+
+export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leases, entry = 'hot', policy = budgets) {
+    const start = entryTime(clock, ready);
+    const measured = { base: ready - start };
     const selected = Object.keys(tiers);
     if (checkpoint && !selected.includes('L0')) selected.unshift('L0');
     assert(selected.length && Number.isSafeInteger(finished) && finished >= ready, 'Missing timing data');
@@ -43,14 +50,14 @@ export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leas
         limits[tier] = policy[profiles[tier]][tier];
         measured[tier] = duration(tier === 'L0' ? checkpoint?.elapsedMs : tiers[tier].ActiveMs);
     }
-    const complete = finished - start.getTime();
+    const complete = finished - start;
     const solo = selected.length === 1;
     const active = solo ? measured[selected[0]] : activeUnion(leases, selected);
     measured.overhead = complete - active;
     assert(measured.overhead >= measured.base, 'Inconsistent execution intervals');
     if (solo || selected.length === 6) {
         measured.complete = complete;
-        limits.complete = solo ? limits[selected[0]] + limits.overhead : 480000;
+        limits.complete = solo ? limits[selected[0]] + limits.overhead : largeLimit;
     }
     const failed = Object.keys(measured).filter(key =>
         !Number.isSafeInteger(measured[key]) || measured[key] < 0 || measured[key] > limits[key]);

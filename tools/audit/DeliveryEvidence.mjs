@@ -21,6 +21,10 @@ const memory = standalone && key === 'current/standalone-units' && !fs.existsSyn
 const target = [standalone && !releaseTest && level !== 'small' ? key + '/Full' : key];
 const directory = path.join(workspace, target[0]);
 const read = name => fs.readFileSync(root + '/' + name, 'utf8').trim();
+if (standalone && status !== '0' && process.env.NTVDM_TEST_BATCH) {
+    const { retireInterruptedSlots } = await import('../../test/support/output-path.mjs');
+    retireInterruptedSlots(process.env.NTVDM_TEST_BATCH);
+}
 if (automatic) {
     if (standalone) assert(['small','medium','large','targeted'].includes(level) && status, 'Missing test outcome');
     if (key !== 'current/standalone-units') assert.equal(read('run.txt'), digest);
@@ -79,7 +83,7 @@ function review(rows) {
         assert(fs.existsSync(root + '/synchronized.txt'), 'Keep rollback copies until delivery completes');
     if (standalone && status !== '0') {
         const full = path.join(root, 'Full');
-        const files = fs.readdirSync(full, {recursive:true, withFileTypes:true})
+        const files = (fs.existsSync(full) ? fs.readdirSync(full, {recursive:true, withFileTypes:true}) : [])
             .filter(entry => entry.isFile() && /^(?:failure-.*\.txt|.*\.failure\.json|timings\.json|checkpoint\.json)$/.test(entry.name));
         if (files.length) {
             const dir = fs.mkdtempSync(path.join(workspace, 'current', 'failed-test-'));

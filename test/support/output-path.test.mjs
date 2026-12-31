@@ -12,6 +12,24 @@ import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-pr
 import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
 
+test('expired suite kills a blocked leader and its owned descendant', () => {
+    const child = [
+        "const {spawn}=require('node:child_process')",
+        "const peer=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',windowsHide:true})",
+        "require('node:fs').writeSync(1,String(peer.pid))",
+        "import('./tools/audit/SuiteDeadline.mjs').then(m=>{m.startWatch();Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0)})"
+    ].join(';');
+    const clock = new Date(Date.now() - 5000).toTimeString().slice(0,8) + '.00';
+    const result = spawnSync(path.join(repo,'build/.ninja/fixtures-x64/suite-desktop.exe'),
+        [process.execPath,'-e',child], {cwd:repo, timeout:3000, windowsHide:true, encoding:'utf8',
+            env:{...process.env, NTVDM_TEST_CLOCK:clock, NTVDM_TEST_PROFILE:'hot'}});
+    assert.ifError(result.error);
+    assert.match(result.stderr,/Hard timeout: base/);
+    assert.notEqual(result.status,0);
+    assert.match(result.stdout,/^[1-9]\d*$/);
+    assert.throws(()=>process.kill(Number(result.stdout),0), {code:'ESRCH'});
+});
+
 test('suite desktop catches transient writes', () => {
     execFileSync(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
         ['--check-files'], {windowsHide:true});

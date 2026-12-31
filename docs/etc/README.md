@@ -28,7 +28,8 @@ S20 records [L2 process and timing results](evidence/t519-s20.md).
 S21 records the [early Windows audit](evidence/t519-s21.md).
 S22 records [assertion ownership and cost](evidence/t519-s22.md).
 S23 reviews [L5 user contracts and performance](evidence/t519-s23.md).
-S24 tracks [test consumers and independent assertions](evidence/t519-s24.md).
+S24 records [test consumers and independent assertions](evidence/t519-s24.md).
+[T519 closure and final Large measurements](../history/m0-t519-closure.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 

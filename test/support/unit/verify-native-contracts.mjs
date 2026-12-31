@@ -93,7 +93,8 @@ const profiles = {
                 image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
             })),
             { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
-            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', platform: true,
+            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', platform: true, separateProcess: true,
+                unitTarget: 'button-focus-research',
                 markers: [/^private_desktop=1$/m, /^button_focus_service failures=0$/m] }
         ]
     },
@@ -1038,7 +1039,7 @@ function userDeclarations(cache, out, evidence) {
 const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
     'monitor-printer', 'softpc-observer-error',
-    'wow-winsock-provider', 'dialog-keyboard-boundary', 'redir-contracts',
+    'wow-winsock-provider', 'redir-contracts',
     'ccpu-thread-lifecycle', 'wow-callback-abort-ccpu',
     'ccpu-abi', 'softpc-provider-boundaries', 'vjoy-gameport', 'netlib-packstr',
     'cpu40-descriptor-domain', 'slave-bios-eoi', 'keyboard-controller-pic', 'pic-reset-eoi',

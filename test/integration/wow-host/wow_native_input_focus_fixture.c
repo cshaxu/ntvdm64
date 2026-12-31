@@ -1,4 +1,6 @@
 #include <windows.h>
+#include <imm.h>
+#pragma comment(lib,"imm32.lib")
 #include <stdio.h>
 
 /* Private desktop only. Never SwitchDesktop, SendInput or show a window. */
@@ -22,7 +24,7 @@ static DWORD WINAPI peer_main(void *argument)
 {
     probe *p=argument;
     HANDLE events[2]={p->stop,p->request};
-    p->ok=SetThreadDesktop(p->desktop);
+    p->ok=SetThreadDesktop(p->desktop) && ImmDisableIME(0);
     if(p->ok)p->window=CreateWindowExW(0,L"S40InputFocus",L"S40 private focus",WS_OVERLAPPED,0,0,80,40,NULL,NULL,GetModuleHandleW(NULL),NULL);
     p->ok=p->ok && p->window!=NULL;SetEvent(p->ready);
     for(;;) {
@@ -58,7 +60,7 @@ static DWORD WINAPI focus_test(void *unused)
     p.desktop=CreateDesktopW(name,NULL,NULL,0,GENERIC_ALL,NULL);
     test_desktop=p.desktop;
     CHECK(p.desktop!=NULL);if(!p.desktop)return 1;
-    if(!SetThreadDesktop(p.desktop)) {
+    if(!SetThreadDesktop(p.desktop) || !ImmDisableIME(0)) {
         CHECK(FALSE);return 1;
     }
     wc.lpfnWndProc=window_proc;wc.hInstance=GetModuleHandleW(NULL);wc.lpszClassName=L"S40InputFocus";

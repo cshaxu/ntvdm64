@@ -24,7 +24,7 @@ active-packet transition does not change any candidate's proposed scope.
 ## Historical dispositions
 
 The owner closed [directory boot](CURRENT.md) through
-the installed-system matrix and admitted [integration suites](CURRENT.md).
+the installed-system matrix and closed [integration suites](CURRENT.md).
 The original installer work follows the shared import.
 
 

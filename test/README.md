@@ -55,18 +55,18 @@ MaxMB=10240
 
 [cold]
 Base=4
-L0=35
+L0=10
 L1=10
-L2=20
+L2=10
 L3=20
 L4=100
 L5=180
 
 [hot]
 Base=4
-L0=25
+L0=10
 L1=10
-L2=20
+L2=10
 L3=20
 L4=35
 L5=100
@@ -79,7 +79,8 @@ L0 uses cold when it reuses no unit proofs. L4 uses cold when any selected
 system requires installation. The other tiers follow the entry profile.
 A solo command has its pure limit plus 5 seconds including Base. Check
 combined tiers independently and charge shared overhead once. The Large
-command retains its 480 second ceiling.
+command retains its 480 second ceiling. Base, active tier and Large
+limits terminate the isolated batch on expiry. Cleanup follows termination.
 
 Run `tools\test.cmd "L0,L1,L2,L3,L4"` without a run ID to use assets/release
 and the pinned WINNT archive. This stages a private runtime, uses the ordinary
