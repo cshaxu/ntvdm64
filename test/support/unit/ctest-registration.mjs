@@ -90,9 +90,8 @@ function registration(cache, tree, dir, command, fields) {
     }
     const folders = [];
     const mapped = args.map(arg => {
-        const workspace = /^(-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)(.+)$/.exec(arg);
+        const workspace = /^(-DTEST_WORK_DIR=)(.+)$/.exec(arg);
         if (workspace) {
-            if (workspace[1] === '-DKVM_NAMING_ROOT=' && path.resolve(workspace[2]) === repo) return arg;
             const folder = relocate(workspace[2]);
             folders.push(folder);
             return workspace[1] + folder;

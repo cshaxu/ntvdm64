@@ -91,10 +91,10 @@ export function publishedCTestPlan(proof, architecture, cache, tree, includesOwn
 const sourceChecks = new Set([
     'lib.test-boundaries', 'lib.test-boundaries-selftest', 'lib.test-registration',
     'lib.types-layout', 'lib.test-manifest', 'lib.manifest', 'lib.linux-build-contract',
-    'lib.component-dag', 'lib.types-layout-selftest', 'lib.test-types-boundary',
-    'lib.test-types-boundary-selftest', 'kvm.test-boundaries', 'kvm.test-types-boundary',
+    'lib.types-layout-selftest',
+    'lib.test-types-boundary-selftest', 'kvm.test-boundaries',
     'kvm.test-manifest', 'kvm.corpus', 'kvm.manifest', 'kvm.corpus-selftest',
-    'kvm.naming', 'kvm.naming-forbidden', 'kvm.test-boundaries-selftest'
+    'kvm.test-boundaries-selftest'
 ]);
 
 const dagInputs = new Map([
@@ -108,7 +108,7 @@ function sourceKey({tree, registrations}, {name, command, properties}) {
     const prefix = tree.replaceAll('\\', '/') + '/';
     const scratch = value => value.startsWith(prefix) ? '@scratch/' + value.slice(prefix.length) : value;
     return JSON.stringify([registrations.get(name), command.map(arg =>
-        arg.replace(/^(-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)(.*)$/, (_, key, dir) => key + scratch(dir))),
+        arg.replace(/^(-DTEST_WORK_DIR=)(.*)$/, (_, key, dir) => key + scratch(dir))),
         properties.map(p => p.name === 'WORKING_DIRECTORY' ? {...p, value: scratch(p.value)} : p)]);
 }
 
@@ -155,8 +155,7 @@ export function sourceProofInputs(plan, shared, cmake) {
             const pathArg = /^-D([A-Z_]+)(?::PATH|:FILEPATH)?=(.+)$/.exec(arg);
             if (!pathArg) return;
             const [, field, value] = pathArg;
-            if (field === 'KVM_NAMING_ROOT' && path.resolve(value) === repo) continue;
-            if (field === 'TEST_WORK_DIR' || field === 'KVM_NAMING_ROOT') {
+            if (field === 'TEST_WORK_DIR') {
                 if (!path.resolve(value).startsWith(plan.tree + path.sep)) return;
             } else if (!insideSource(value)) return;
         }

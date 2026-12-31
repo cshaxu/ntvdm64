@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S24 P11, Ordinary |
+| Identifier Mode | Numeric T519 S24 P12, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Stop the component census. Run cold and hot Large before closure. |
-| Admission And Approval | Owner approved P11 SoftPC four-tree import and consumer adaptation. Large remains open. |
+| Admission And Approval | Owner approved P12 SoftPC four-tree import and consumer adaptation. Large remains open. |
 | Objective | Resolve [L1 timeout](../etc/evidence/t519-s24.md#p9p10-timeout-investigation) before hot acceptance. |
 | Non-goals | No survey restart or budget changes. |
 | Reference Baseline | [Failed attempts and S1–S23](../history/m0-t519-closure.md) |
