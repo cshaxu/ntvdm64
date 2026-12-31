@@ -254,6 +254,12 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
     fingerprint([exe], [], snapshot);
     const beforeProduct = reads.callCount();
     assert.equal(treeDigest(product, names, snapshot), admitted);
+    const canonical = exe.replace('run16.exe', 'RUN16.EXE');
+    fs.realpathSync.native.mock.mockImplementationOnce(file => {
+        assert.equal(file, exe);
+        return canonical;
+    });
+    assert.equal(treeDigest(product, names, new Map([[canonical, snapshot.get(exe)]])), admitted);
     assert.equal(reads.callCount(), beforeProduct);
     for (const leaf of ['NTVDM.REG','PROGMAN.INI','OLEHOST.DLL']) {
         const peer = path.join(product,leaf);

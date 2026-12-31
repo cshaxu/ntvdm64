@@ -60,7 +60,12 @@ export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).
         const stat = fs.lstatSync(file);
         if (!stat.isFile() && !stat.isDirectory()) throw Error('Unexpected tree entry ' + file);
         hash.update(JSON.stringify(name));
-        hash.update(stat.isFile() ? 'F' + (view?.get(file)?.digest ?? digest(fs.readFileSync(file))) : 'D');
+        if (stat.isDirectory()) hash.update('D');
+        else {
+            // Admission uses the native spelling, enumeration may retain a different root case.
+            const input = view?.get(file) ?? view?.get(fs.realpathSync.native(file));
+            hash.update('F' + (input?.digest ?? digest(fs.readFileSync(file))));
+        }
     }
     return hash.digest('hex');
 }

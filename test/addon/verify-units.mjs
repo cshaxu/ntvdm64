@@ -130,13 +130,14 @@ async function verifyVdds(signal, pipe) {
     return cases;
 }
 
-async function verifyInstructions(output, build, pipe, signal) {
+async function verifyInstructions(output, build, pipe, signal, inputs) {
     const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
     const cases = [];
     for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
         const started = performance.now();
         const out = path.join(output, name + '-instructions');
         const receipt = await observe(out, capture => runMachine({ Case: name, out, build, capture, signal,
+            ntio: inputs?.get('WINNT/SYSTEM32/NTIO.SYS'),
             Driver: name === 'compat' && unitInput(path.join(compatBuild, image)),
             Listing: name === 'compat' && unitInput(path.join(compatBuild, 'w9xcore-sys.lst')) }));
         cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
@@ -247,7 +248,7 @@ const scenarios = {
     'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
 };
 
-export async function verifyAddon(root, {pipe = true} = {}) {
+export async function verifyAddon(root, {pipe = true, inputs} = {}) {
     const start = performance.now();
     const signal = AbortSignal.timeout(600000);
     const output = checkedPath(root, {buildOnly:true});
@@ -256,7 +257,7 @@ export async function verifyAddon(root, {pipe = true} = {}) {
     const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
     const cases = [...await verifyVdds(signal, pipe), ...await verifyAddonTools(path.join(output, 'vectors'), signal, pipe),
-        ...await verifyInstructions(output, {fixtureSha256}, pipe, signal)];
+        ...await verifyInstructions(output, {fixtureSha256}, pipe, signal, inputs)];
     signal.throwIfAborted();
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];
     const elapsedMs = Math.round(performance.now() - start);

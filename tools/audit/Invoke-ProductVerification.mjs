@@ -150,10 +150,11 @@ const active = Object.keys(tiers).filter(tier => wants(...tiers[tier]));
 const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =>
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
 const products = standalone ? new Map() : undefined;
+const unitInputs = new Map();
 const media = layers.flatMap(layer => layer.media?.(wants) ?? []);
 if (wants('unit-tests')) {
     const { unitMedia } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-    media.push(...unitMedia(products));
+    media.push(...unitMedia(products, unitInputs));
 }
 const ownedMedia = new Map();
 const groups = fixturePlan(schedule, manifest);
@@ -286,7 +287,7 @@ function checkGuestMedia() {
     const begin = performance.now();
     const receipts = xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name =>
         path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [];
-    verifyGuestMedia(sourceRuntime, receipts, products);
+    verifyGuestMedia(sourceRuntime, receipts, products, unitInputs);
     preparationBreakdown['guest-media'] = ms(begin);
 }
 prepared('inputs');
@@ -387,7 +388,7 @@ try {
 
     if (schedule.start('unit-tests')) {
         const { unitGate } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-        units = unitGate(report('unit-tests'), gateLimit);
+        units = unitGate(report('unit-tests'), gateLimit, unitInputs);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
     const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,

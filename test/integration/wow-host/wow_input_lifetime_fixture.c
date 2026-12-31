@@ -37,7 +37,7 @@ typedef struct peer {
     BOOL ok;
     volatile LONG write_marker;
     input_queue_witness witness;
-    HWND caret;
+    HWND caret, dispatch;
 } peer;
 static DWORD WINAPI peer_main(void *argument)
 {
@@ -47,12 +47,13 @@ static DWORD WINAPI peer_main(void *argument)
     p->ok = SetThreadDesktop(p->desktop);
     if (p->ok) {
         (void)IsGUIThread(TRUE); p->ok = IsGUIThread(FALSE);
-        PeekMessageW(&msg,NULL,0,0,PM_NOREMOVE);
+        p->dispatch = CreateWindowExW(0,L"STATIC",NULL,0,0,0,0,0,HWND_MESSAGE,NULL,GetModuleHandleW(NULL),NULL);
+        p->ok = p->ok && p->dispatch != NULL;
     }
     SetEvent(p->ready);
     for (;;) {
         DWORD result = MsgWaitForMultipleObjects(2,events,FALSE,10000,QS_ALLINPUT);
-        if (result == WAIT_OBJECT_0) { input_witness_close(&p->witness); return 0; }
+        if (result == WAIT_OBJECT_0) { input_witness_close(&p->witness); DestroyWindow(p->dispatch); return 0; }
         if (result == WAIT_OBJECT_0+2) {
             while (PeekMessageW(&msg,NULL,0,0,PM_REMOVE)) DispatchMessageW(&msg);
             continue;
@@ -74,6 +75,13 @@ static void start_peer(peer *p, HDESK desktop)
     p->stop = CreateEventW(NULL,TRUE,FALSE,NULL);
     p->thread = CreateThread(NULL,0,peer_main,p,0,&p->id);
     if (!p->thread || WaitForSingleObject(p->ready,5000) != WAIT_OBJECT_0 || !p->ok) ExitProcess(92);
+}
+/* Synchronize every surviving queue before creating the next caret.
+   A kernel request alone does not require USER to dispatch on the reader. */
+static void dispatch_group(peer *first, unsigned count)
+{
+    for (unsigned i = 0; i < count; ++i)
+        CHECK(SendMessageTimeoutW(first[i].dispatch,WM_NULL,0,0,SMTO_BLOCK,5000,NULL));
 }
 static void sample(peer *p, int marker)
 {
@@ -125,19 +133,19 @@ static DWORD WINAPI exercise(void *desktop)
     }
     CHECK(compat_wow_join_input(&head,&members[2]));
     CHECK(compat_wow_leave_input(&head,&members[0]));
+    dispatch_group(&peers[1],2);
     sample(&peers[1],'D'); sample(&peers[2],0); CHECK(peers[2].caret == peers[1].witness.windows['D'-'A']);
     CHECK(compat_wow_join_input(&head,&members[3]));
+    dispatch_group(&peers[1],3);
     sample(&peers[1],'E'); sample(&peers[2],0); sample(&peers[3],0);
     CHECK((peers[2].caret == peers[1].witness.windows['E'-'A']) && (peers[3].caret == peers[1].witness.windows['E'-'A']));
     before = attaches; CHECK(compat_wow_join_input(&head,&members[2])); CHECK(before == attaches);
     CHECK(compat_wow_leave_input(&head,&members[1]));
+    dispatch_group(&peers[2],2);
     sample(&peers[2],'F'); sample(&peers[3],0); CHECK(peers[3].caret == peers[2].witness.windows['F'-'A']);
     CHECK(compat_wow_join_input(&head,&members[1]));
     CHECK(compat_wow_leave_input(&head,&members[3]));
-    /* Both remaining USER queues must dispatch after the middle link
-       changes. A kernel event alone can wake a peer before it pumps. */
-    CHECK(SendMessageTimeoutW(peers[1].witness.windows['E'-'A'],WM_NULL,0,0,SMTO_BLOCK,5000,NULL));
-    CHECK(SendMessageTimeoutW(peers[2].witness.windows['F'-'A'],WM_NULL,0,0,SMTO_BLOCK,5000,NULL));
+    dispatch_group(&peers[1],2);
     sample(&peers[1],'G');
     CHECK(peers[1].caret==peers[1].witness.windows['G'-'A']);
     sample(&peers[2],0);

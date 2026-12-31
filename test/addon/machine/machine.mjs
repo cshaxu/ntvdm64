@@ -22,7 +22,7 @@ export async function buildMachine(archive, out, capture) {
     return { ...build, sdkArchiveSha256: hashFile(archive), fixtureSha256: hashFile(machine) };
 }
 
-export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build, capture, signal }) {
+export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build, capture, signal, ntio }) {
     const payload = Driver ? fs.realpathSync(Driver) : path.join(machineBuild, Case + '.bin');
     assert(fs.statSync(payload, {throwIfNoEntry: false})?.isFile(), 'Missing machine input: ' + payload);
     const listing = Listing && fs.realpathSync(Listing);
@@ -31,9 +31,9 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
         source: hashFile(source), samples: samples.map(file => ({ path: file, sha256: hashFile(file) }))
     } : undefined;
     let inputs = original ? [original] : [];
-    let ntio, stdin;
+    let stdin;
     if (Case === 'compat') {
-        ntio = verifiedGuestArchiveMember('WINNT/SYSTEM32/NTIO.SYS');
+        ntio ??= verifiedGuestArchiveMember('WINNT/SYSTEM32/NTIO.SYS');
         assert.equal(ntio.sha256, '560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02');
         stdin = vectorInput([compatOffsets(listing, payload), ntio.bytes]);
     }
