@@ -29,7 +29,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
         if (!wants(name)) continue;
         const verify = hooks => node(integration + 'win16/session.mjs', [
             ...sourceArgs, '--output-root', report(name), '--case', kind
-        ], { ...hooks, ownDesktop: kind === 'documents' || kind === 'controls' });
+        ], { ...hooks, ownDesktop: ['documents', 'controls', 'messages'].includes(kind) });
         if (width > 1) {
             setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width, undefined, -width), { group: true });
         } else setupGate(name, () => verify());

@@ -82,45 +82,6 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     let sourcePaths;
     let preparationMs = Math.round(performance.now() - start);
 
-    function save(final = false) {
-        const receipt = path.join(out, 'checkpoint.json');
-        const progress = {
-            scope: 'audited-unit-checkpoint', fromLayer: scope, matrix, queueReadyMs,
-            cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
-            passed: false, elapsedMs: Math.round(performance.now() - start)
-        };
-        if (!final && !sourcePaths) return retain(receipt, progress);
-        for (const row of addonImages.values()) row.units.length = 0;
-        const components = new Map();
-        for (const item of cases) {
-            const component = components.get(item.component) ??
-                {name: item.component, x86: 0, x64: 0, host: 0, aggregateCaseMs: 0};
-            ++component[item.architecture];
-            component.aggregateCaseMs += item.elapsedMs;
-            components.set(item.component, component);
-            if (!item.images) continue;
-            for (const name of new Set(item.images.map(image => image.toLowerCase())))
-                addonImages.get(name)?.units.push(item.case ?? item.name);
-        }
-        const addonCoverage = [...addonImages.values()];
-        const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
-        const componentCoverage = unitComponentCoverage(sourcePaths, cases, includesOwner);
-        const checkpoint = {
-            ...progress,
-            passed: (!matrix || matrix.exit === 0) && stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
-                !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
-            addonCoverage, uncoveredAddons,
-            componentCoverage,
-            cases, shared, outsideSelection, components: [...components.values()],
-            slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
-            preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
-            buildMs: sum(stage, lane => lane.buildMs ?? 0),
-            executionMs: sum(stage, lane => lane.executionMs ?? 0) + (matrix?.elapsedMs ?? 0)
-        };
-        if (!checkpoint.passed || persist) retain(receipt, checkpoint);
-        return checkpoint;
-    }
-
     async function inventory() {
         const begin = performance.now();
         sourcePaths = await productionPaths(repo);
@@ -167,10 +128,67 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             status.elapsedMs = Math.round(performance.now() - start) - status.startMs;
             const {name, ...detail} = status;
             log(JSON.stringify({lane:name, ...detail}));
-            if (stage.some(row => row.status === 'failed')) save();
         }
     }
-    await dispatch({reserve, runLane, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory});
+    const receipt = path.join(out, 'checkpoint.json');
+    let checkpoint;
+    try {
+        await dispatch({reserve, runLane, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory});
+        checkpoint = report();
+        const result = summarize(checkpoint, before, log);
+        checkpoint.passed = true;
+        return result;
+    } finally {
+        if (persist || !checkpoint?.passed) retain(receipt, details(checkpoint ?? report()));
+    }
+
+    function report() {
+        const progress = {
+            scope: 'audited-unit-checkpoint', fromLayer: scope, matrix, queueReadyMs,
+            cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
+            passed: false, elapsedMs: Math.round(performance.now() - start)
+        };
+        if (!sourcePaths) return progress;
+
+        for (const item of cases) {
+            if (!item.images) continue;
+            for (const name of new Set(item.images.map(image => image.toLowerCase())))
+                addonImages.get(name)?.units.push(item.case ?? item.name);
+        }
+        const addonCoverage = [...addonImages.values()];
+        const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
+        const componentCoverage = unitComponentCoverage(sourcePaths, cases, includesOwner);
+        return {
+            ...progress,
+            addonCoverage, uncoveredAddons,
+            componentCoverage,
+            cases, shared, outsideSelection,
+            preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
+            buildMs: sum(stage, lane => lane.buildMs ?? 0),
+            executionMs: sum(stage, lane => lane.executionMs ?? 0) + (matrix?.elapsedMs ?? 0)
+        };
+    }
+}
+
+function details(checkpoint) {
+    if (!checkpoint.cases) return checkpoint;
+    const {cases} = checkpoint;
+    const components = new Map();
+    for (const item of cases) {
+        const component = components.get(item.component) ??
+            {name: item.component, x86: 0, x64: 0, host: 0, aggregateCaseMs: 0};
+        ++component[item.architecture];
+        component.aggregateCaseMs += item.elapsedMs;
+        components.set(item.component, component);
+    }
+    return {...checkpoint, components: [...components.values()],
+        slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10)};
+}
+
+function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
+    uncoveredAddons, componentCoverage, elapsedMs, queueReadyMs, matrix}, before, log) {
+    assert(!matrix || matrix.exit === 0);
+    assert(stage.every(lane => lane.status === 'passed'));
     // Attribute the wall interval of single-slot script lanes and measured
     // occupied time of native/CTest workers, without charging borrowed slots twice.
     const slotMs = stage.reduce((sum, row) => sum + (row.slotUsage
@@ -181,7 +199,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     for (const key of Object.keys(hostMs)) hostMs[key] -= before[key];
     log(JSON.stringify({hostMs}));
 
-    const laneOrder = new Map(lanes.map(({name}, index) => [name, index]));
+    const laneOrder = new Map(stage.map(({name}, index) => [name, index]));
     for (const name of ['native-contracts', 'host-objects']) laneOrder.set(name, laneOrder.get('native-host'));
     const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
     cases.sort(compareLanes);
@@ -195,7 +213,6 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     }
     log('Shared CTest source checks', shared.length - aliases.length);
     log('Shared CPU cases', aliases.length);
-    const {uncoveredAddons, componentCoverage, elapsedMs} = save(true);
     assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
     assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
     assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));

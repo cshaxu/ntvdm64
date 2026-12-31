@@ -501,3 +501,34 @@ verdicts, startup and MCI audio, dual VM isolation and shutdown.
 Maintain eight slots, dependency ordering and isolated desktops.
 L5 targets are 180 cold and 100 warm seconds. Large remains 480 seconds
 on one shared graph. No relaxation or new admission follows from this review.
+
+### Reopened S22 review after P19
+
+Use the P17–P19 records in [S22 evidence](../evidence/t519-s22.md) for the
+eight-slot results. The four-slot review above remains historical.
+
+1. Dependencies. L1 now imports the proof owner through shared support.
+   Tier selection and prerequisite readiness remain independent. Eight
+   bounds the common pool, including nested leases.
+2. Responsibility. RPC classification is local to L0. Real transport
+   cancellation and deadlines remain mandatory in platform qualification.
+   EOF and handle lifetime tests use owned kernel objects to observe those
+   effects. L1 retains native integration, L2 owns WOW message exchange,
+   L3 owns real SETUP and WIN.CMD, L4 owns guest disk and mode transitions.
+3. Repetition. Aggregate the L0 checkpoint once after graph settlement.
+   Persist full details for delivery or failure only. Do not share state
+   between desktop-sensitive probes to save a launch.
+4. Complexity. Checkpoint owner 178 to 128 lines, WOW recovery 166 to 125.
+   Shared 386 peak CC 35 to 24. Native profile dispatch remains CC 34
+   across build rejection, module identity and execution modes.
+5. Failure handling. Drain WOW peers, observe early boot failures, retain
+   missing peer diagnostics and verify native text geometry and glyphs.
+   The single LOCAL failure remains a stability risk.
+6. Organization. One scheduler, one proof implementation, one final unit
+   receipt owner. No new tier or product dependency.
+7. Size. Against aa48a61c84 the same six directory scopes excluding
+   Markdown changed +1286/-2438. That local count excludes the proof file
+   moved to shared support and cannot measure project-wide savings.
+8. Performance. Hot L1 and L2 missed their limits. Retain the measured
+   costs and the P16 Win98 failure. Do not mark performance complete or
+   infer a controlled speedup from runs with different inputs.
