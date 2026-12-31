@@ -99,7 +99,8 @@ async function launch(session, play) {
     } else fs.copyFileSync(path.join(win, 'VMTEST.EXE'), disk('CHECK.EXE'), exclusive);
 
     async function start(ui) {
-        await ui.selectWindow(frame => frame.trimEnd().endsWith('C:\\>'));
+        await ui.selectWindow(frame => frame.endsWith('C:\\>'));
+        mark('window ready');
         await ui.type('EDITORS.BAT');
         mark('enhanced command');
         if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);

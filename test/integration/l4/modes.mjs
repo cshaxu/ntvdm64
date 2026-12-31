@@ -193,11 +193,10 @@ export async function modes(options) {
             const groups = disk(prelude + '.INI');
             await ui.until(marker, async () => fs.existsSync(groups) && (await ui.screen()).includes(marker));
             checkpoint(prelude + ' return');
-            if (profiles) {
-                // Keep the same Window across the four subsequent boots.
-                await ui.selectWindow(frame => frame.includes(marker));
-                await ui.tap(28, 131073);
-            } else await ui.send('\r');
+            // Keep the selected Window across the remaining boots.
+            await ui.selectWindow(frame => frame.includes(marker));
+            checkpoint('window selected');
+            await ui.tap(28, 131073);
         }
         await runCheck(ui, version);
         checkpoint('installed File Run');

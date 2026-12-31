@@ -44,7 +44,6 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
         }
         throw Error('Guest did not reach '+label);
     }
-    const consoleOp = ()=>io.screen(pid);
     const send = value=>io.send(pid,value);
     const command = async (condition, command)=>{
         await until(String(condition),async ()=>{
@@ -67,14 +66,23 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
     await withWindowInput(bin,pid,desktop,(submit,readFrame)=>
         withSurface(camera,pid,desktop,async shot=>{
             const input=windowRecords(submit);
+            let windowed = false;
+            async function screen() {
+                if (!windowed) return io.screen(pid);
+                const {status,text}=await readFrame();
+                return status===0 ? text.trimEnd() : '';
+            }
             async function selectWindow(matches) {
-                await submit('--console-key',[23,73,1,3],[23,73,0,3]);
+                if (!windowed) {
+                    await submit('--console-key',[23,73,1,3],[23,73,0,3]);
+                    windowed = true;
+                }
                 await until('windowed DOS screen', async () => {
-                    const {status,text}=await readFrame();
-                    return status===0 && matches(text);
+                    const text=await screen();
+                    return text && matches(text);
                 });
             }
-            await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
+            await action({until,send,command,screen,shot,input,selectWindow,...keyboard(input)});
             if(exercise) await exercise(pid,input,shot,readFrame);
         }));
     return pid;
