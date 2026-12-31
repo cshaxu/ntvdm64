@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S23 P2–P6, Ordinary |
+| Identifier Mode | Numeric T519 S23 P6, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Implement the L5 audit findings and improve the real 9x tests against all eight rules. |
 | Admission And Approval | Owner approved parallel implementation of all findings after P1. P2–P5 share one controller, image and build contract. |
@@ -17,7 +17,7 @@
 | Reference Baseline | abb3cc6506 and the P68 hot L5 receipt. |
 | Files And ABI Surface | Test entry, fixture build, Win16 test controller and assets, 386 observer and offline tools. No product ABI change. |
 | Applicable Rules | Execution, coding, architecture and documentation. |
-| Verification | Cross-review callers, controller and receipts. For implementation use four isolated slots, one per task and dependency order. |
+| Verification | [Large and standalone results](../etc/evidence/t519-s23.md#p6-large-verification). 23 functional passes. Time failed on L0, L1, L2 and L5. Resume at L0 before further L5 tuning. |
 | Expected Markers | Separate 95, 98, Me and relocation results, captured audio, dual editors and safe shutdown. |
 | Asset Needs | Existing private installations, tool fixtures and retained sErp4u failure. |
 | Reporting Requirements | Distinguish queue, work and wall time. Preserve separate functional and performance verdicts. |
