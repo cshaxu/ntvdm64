@@ -11,8 +11,7 @@ import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../bui
 
 export const buildTestInputs = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
 
-export function graphTool(cache, name) {
-    const text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8');
+export function graphTool(cache, name, text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8')) {
     const tool = new RegExp('^' + name + ':[^=]+=(.+)$', 'm').exec(text)?.[1];
     assert(tool && path.isAbsolute(tool), 'Missing ' + name + ' in ' + cache);
     return tool;
@@ -73,8 +72,9 @@ function rejectionInputs(cache, targets) {
 // contents of all actual includes in the compiler receipts.
 const compilerHashes = new Map();
 function compilerHash(cache) {
+    const text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8');
     const tools = ['CMAKE_C_COMPILER', 'CMAKE_RC_COMPILER', 'CMAKE_LINKER', 'CMAKE_MAKE_PROGRAM',
-        'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key));
+        'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key, text));
     const key = JSON.stringify(tools);
     if (!compilerHashes.has(key)) {
         const bin = path.dirname(tools[0]);
@@ -100,11 +100,13 @@ export async function rejectionProof(cache, checks, build) {
     const env = ['CL', '_CL_', 'LINK', '_LINK_', 'INCLUDE', 'LIB', 'LIBPATH', 'NTVDM_VSDEVCMD', 'VSLANG']
         .map(key => [key, process.env[key]]);
     const compiler = await compilerHash(cache);
-    const signature = data => hashBytes(JSON.stringify([data.checks, env, compiler, fingerprint(data.files)]));
+    const signature = (data, digest = fingerprint(data.files)) => hashBytes(JSON.stringify([data.checks, env, compiler, digest]));
     if (!build) {
         const data = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert(data, 'Incomplete negative build proof: ' + file);
-        assert.equal(data.hash, signature(data), 'Stale negative build proof: ' + file);
+        // Hash the large PCH closure off the callback thread in the same lease.
+        const digest = data.files.some(f => /\.pch$/i.test(f)) ? await backgroundFingerprint(data.files) : undefined;
+        assert.equal(data.hash, signature(data, digest), 'Stale negative build proof: ' + file);
         for (const check of checks) assert.deepEqual(data.checks.find(row => row.input === check.input), check);
         return;
     }

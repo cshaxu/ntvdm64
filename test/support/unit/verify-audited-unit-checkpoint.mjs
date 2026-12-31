@@ -130,6 +130,8 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     }
 }
 
+const slowest = cases => [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10);
+
 function details(checkpoint) {
     if (!checkpoint.cases) return checkpoint;
     const {cases} = checkpoint;
@@ -142,7 +144,7 @@ function details(checkpoint) {
         components.set(item.component, component);
     }
     return {...checkpoint, components: [...components.values()],
-        slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10)};
+        slowestCases: slowest(cases)};
 }
 
 function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
@@ -191,6 +193,10 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
         product: {selected: cases.length - support.length, reused: reused - proved},
         infrastructure: {selected: support.length, reused: proved}
     }}));
+    if (process.env.NTVDM_TRACE_ENTRY) {
+        for (const row of slowest(cases))
+            log('unit latency', unitIdentities([row])[0], row.elapsedMs);
+    }
     log('PASS audited unit checkpoint: ' + cases.length + ' selected, ' +
         (cases.length - reused) + ' executed, ' + reused + ' reused; ' +
         outsideSelection.length + ' cases outside this selection');

@@ -204,11 +204,15 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert.deepEqual(live.service, initial.service);
         // The two disjoint services must each see only their own live rows.
         const projection = performance.now();
-        const [mixed, primary] = await join([snapshot(), snapshot(survivor)]);
-        verifyIsolation(mixed, primary, live, closedRoot, survivorPid);
-        timed(projection, 'node isolation');
-        await withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
+        const isolated = join([snapshot(), snapshot(survivor)]).then(([mixed, primary]) => {
+            verifyIsolation(mixed, primary, live, closedRoot, survivorPid);
+            timed(projection, 'node isolation');
+        });
+        // The monitor opens a read-only detail. Keep both services alive
+        // until the snapshot checks and the monitor are ready.
+        const monitorReady = withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
+                await isolated;
                 const elapsed = await loseService(observer, bin, controller.signal, wow, native, live);
                 console.log('service loss', 'ms', elapsed);
                 releaseSlot(); // Both clients exited. Only one restarts.
@@ -216,6 +220,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
                 console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
                     restarted, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
             }, () => true, 15000);
+        await join([isolated, monitorReady]);
     } finally {
         controller.abort();
         await Promise.all(launches);

@@ -62,8 +62,14 @@ async function hear({bin, queryPid, application}, work) {
         assert.equal(result.exit, 0, 'Audio observer failed ' + result.stderr + result.stdout);
         assert.match(result.stdout, /result=PASS .*tones=2/);
     })();
+    const user = audio.then(() => {
+        signal.throwIfAborted();
+        return application(bin, work, guestPayload(work, win16Image('TMRPROBE.EXE')), 'user', signal);
+    });
     try {
-        await Promise.all([audio, guest.then(async () => {
+        // Once the observer has exited, use its place for USER while the
+        // same WOW session finishes checking for late playback callbacks.
+        await Promise.all([user, guest.then(async () => {
             await Promise.race([audio, delay(5000, null, { signal }).then(() => assert.fail('Audio capture outlived playback'))]);
         })]);
         const receipt = fs.readFileSync(path.join(work, 'MEDPROBE.BIN'));
@@ -71,7 +77,7 @@ async function hear({bin, queryPid, application}, work) {
         checkTimer(receipt.subarray(142));
     } finally {
         controller.abort();
-        await Promise.allSettled([guest, audio]);
+        await Promise.allSettled([guest, audio, user]);
     }
 }
 
@@ -118,8 +124,6 @@ export async function media(context) {
     fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
     copy(win16Image('MMTPROBE.DLL'), path.join(work, 'MMTPROBE.DLL'));
     await hear(context, work);
-    // Verify ordinary and modal USER timers after the audio capture closes.
-    await context.application(bin, work, guestPayload(work, win16Image('TMRPROBE.EXE')), 'user');
     checkUserTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')));
     // Exercise load-only drivers after playback and USER timers in the same media session.
     for (const mode of ['mciole', 'olesvr']) {

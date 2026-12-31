@@ -25,6 +25,9 @@ function prepare({ c, win, addon, patch, InstallSource }) {
     for (const file of [patch('READY.BIN'), path.join(c, 'BOX.TXT'), path.join(c, 'RETURN.TXT')])
         assert(!fs.existsSync(file), file);
     fs.copyFileSync(path.join(repo, 'assets/test/dos/VX.COM'), path.join(c, 'VX.COM'), exclusive);
+    // DOS transfers to another batch file without CALL. Normal exits
+    // need not scan the entire error decoder to find a trailing label.
+    create(patch('DONE.BAT'), ['@echo CLOSED>%1.END', ...(auto ? ['@exit'] : [])]);
     create(path.join(c, 'EDITORS.BAT'), [
         '@echo off', 'cd \\windows', 'win /3', 'echo RETURNED>C:\\RETURN.TXT', 'C:\\END.COM'
     ]);
@@ -42,11 +45,11 @@ function prompt(patch, id, executable) {
     const edit = ['@echo ' + command + '>' + id + '.RUN', '@' + command, '@echo CLOSED>' + id + '.END'];
     const file = 'E' + id + '.BAT';
     // COMMAND 6.22 has no %ERRORLEVEL%. Capture the return before ECHO.
-    edit.splice(2, 0, '@if not errorlevel 1 goto closed',
+    edit.splice(2, 0, '@if not errorlevel 1 DONE.BAT ' + id,
         ...Array.from({length:255}, (_,i) => {
             const n = i+1;
             return '@if errorlevel '+n+(n===255?'':' if not errorlevel '+(n+1))+' echo '+n+'>>'+id+'.ERR';
-        }), ':closed');
+        }));
     if (native && version === '32') edit.unshift('@echo ->A.REN');
     if (auto) edit.push('@exit');
     create(patch(file), edit);
