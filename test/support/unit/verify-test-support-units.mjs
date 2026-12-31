@@ -7,9 +7,10 @@ import { buildProofKey, loadProof, saveProof } from '../proof.mjs';
 import { toolCatalog } from '../tool-catalog.mjs';
 import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, repo, runnerTrace, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
+const proofTiming = {};
 const byCatalog = process.env.NTVDM_TRACE_ENTRY ? {} : undefined;
 const { OutputRoot, Group } = fixtureOptions(['Group'], ['OutputRoot']);
 const out = checkedPath(OutputRoot, {buildOnly:true});
@@ -33,10 +34,13 @@ async function sourceProof(group) {
     const settings = {sources, cwd: process.cwd(), node: process.env.NODE_OPTIONS, platform: process.platform};
     if (symmetry) {
         // Loading the checker also validates the binding ledgers and external consumers.
+        const begin = performance.now();
         const {snapshot} = await import('./component-snapshot.mjs');
+        const loaded = performance.now();
         const hash = createHash('sha256');
         for (const [file, body] of snapshot) hash.update(JSON.stringify([file,body.length])).update(body, 'utf16le');
         settings.snapshot = hash.digest('hex');
+        if (byCatalog) Object.assign(proofTiming, {snapshotMs: Math.round(loaded - begin), digestMs: Math.round(performance.now() - loaded)});
     }
     const key = buildProofKey('unit-source-' + group, settings,
         [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
@@ -104,7 +108,7 @@ if (selected.size) for await (const { type, data } of run({ files: [...selected]
 const executionMs = Math.round(performance.now() - prepare);
 const order = new Map(files.map((file, index) => [sourceOf(file), index]));
 cases.sort((a, b) => order.get(a.source) - order.get(b.source));
-const report = { cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs };
+const report = { trace: byCatalog && {...runnerTrace(), ...proofTiming}, cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs };
 const passed = !pending.size && cases.every(item => item.passed && item.component);
 if (out && !passed) {
     checkedPath(out, {buildOnly:true, mkdir:true});

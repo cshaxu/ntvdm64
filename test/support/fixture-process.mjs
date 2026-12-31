@@ -304,6 +304,13 @@ export async function buildFixture(args, options) {
 // nor environment values belong in the timing receipt.
 export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
 
+// CPU belongs to this runner only. Child lifetimes overlap and include waits.
+export function runnerTrace() {
+    if (!process.env.NTVDM_TRACE_ENTRY) return;
+    const {user, system} = process.cpuUsage();
+    return {runnerCpuMs: Math.round((user + system) / 1000), ...ownedTimes};
+}
+
 function instanceArguments(file, args) {
     // Select only the observed root launch, never rewrite nested command tails.
     const leaf = path.basename(file).toLowerCase();

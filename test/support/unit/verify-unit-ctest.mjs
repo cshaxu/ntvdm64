@@ -6,7 +6,7 @@ import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, runnerTrace, writeJson } from '../fixture-process.mjs';
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
 import { checkedPath } from '../output-path.mjs';
@@ -47,7 +47,7 @@ const report = () => ({
     discoveryMs,
     executionMs: executionStart === undefined ? 0 : Math.round(performance.now() - executionStart),
     elapsedMs: Math.round(performance.now() - started),
-    shared, jobs: Number(Jobs), components: componentTimings(), slotUsage, cases, phases
+    trace: runnerTrace(), shared, jobs: Number(Jobs), components: componentTimings(), slotUsage, cases, phases
 });
 
 const plans = [];

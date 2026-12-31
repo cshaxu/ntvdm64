@@ -4,7 +4,7 @@ import { nativeGrants, checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, ownedTimes, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, freshEvidence, ownedTimes, runnerTrace, writeJson } from '../fixture-process.mjs';
 import { buildTestInputs, buildUnitGroups, shareCpuUnits } from './unit-targets.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
@@ -86,7 +86,7 @@ try {
     if (Suite === 'audited-units' && process.connected) process.disconnect();
     const combined = key => [...native.timings[key] ?? [], ...host.timings[key] ?? []];
     const report = {
-        cpuProfile: unitCpuProfile(), cpuInputs: host.timings.cpuInputs,
+        trace: runnerTrace(), cpuProfile: unitCpuProfile(), cpuInputs: host.timings.cpuInputs,
         builds, preparationMs, elapsedMs: Math.round(performance.now() - start),
         byCatalog: executionMs, rejections: native.timings.rejections,
         slotUsage: busy ? [{occupiedMs: Math.round(busy),

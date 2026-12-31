@@ -232,6 +232,7 @@ function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, s
     outsideSelection.push(...(report.compileOnly ?? []).map(profile => ({
         lane: lane.name, profile, kind: 'compile-only'
     })));
+    if (report.trace) status.trace = report.trace;
     status.buildMs = report.buildMs ?? sum(report.builds, item => item.elapsedMs);
     status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
     status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
