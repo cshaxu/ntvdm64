@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S24 P9, Ordinary |
+| Identifier Mode | Numeric T519 S24 P10, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Stop the component census. Run cold and hot Large before closure. |
 | Admission And Approval | Owner rejected premature closure at 87873a1624. |
-| Objective | Resolve failed acceptance and enforce hard stops. |
+| Objective | Resolve [L1 timeout](../etc/evidence/t519-s24.md#p9p10-timeout-investigation) before hot acceptance. |
 | Non-goals | No survey restart or budget changes. |
 | Reference Baseline | [Failed attempts and S1–S23](../history/m0-t519-closure.md) |
 | Files And ABI Surface | Test framework, governance and evidence. No ABI. |

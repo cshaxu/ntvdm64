@@ -172,6 +172,7 @@ let boundary = start;
 function prepared(stage) {
     const now = performance.now();
     preparationBreakdown[stage] = Math.round(now - boundary);
+    if (process.env.NTVDM_TRACE_ENTRY) console.error('Base stage', stage, preparationBreakdown[stage], Date.now());
     boundary = now;
 }
 
@@ -280,6 +281,7 @@ prepared('inputs');
 let preparationMs = ms(start);
 try {
     prepareTestMedia(media, log, sourceRuntime, ownedMedia, products);
+    prepared('media');
     const productManifest = verifyPackage(sourceRuntime, products);
     preparationMs = ms(start);
     if (standalone) {
@@ -296,6 +298,7 @@ try {
     const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
     console.log('Batch package', sourceRuntime, 'one candidate, no runtime copies');
 
+    prepared('package');
     const jobs = [];
     let nextLease = 0;
     function observe(job, phase) {
@@ -380,7 +383,9 @@ try {
     const context = { markCold(tier) { if (!coldTiers.has(tier)) deadline('cold', tier); coldTiers.add(tier); }, setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
+    prepared('foundation');
     for (const layer of layers) await layer.register(context);
+    prepared('registration');
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
         new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
     if (gates['unit-tests'].requires.length && jobs.some(({id}) => id === 'unit-tests'))

@@ -7,10 +7,29 @@ import { pathToFileURL } from 'node:url';
 import { cmake } from './cmake.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { checkedPath, claim, scratchDirectory, shortScratch } from './output-path.mjs';
+import { checkedPath, claim, scratchDirectory, shortScratch, retireInterruptedSlots, identity } from './output-path.mjs';
 import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-process.mjs';
 import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
+
+test('interrupted scratch recovery respects both batch identity and live owners', () => {
+    const id = 'recovery-' + process.pid;
+    const dir = path.join(shortScratch, 'current', id);
+    const lease = claim(dir, 'scratch');
+    assert(lease && !lease.previous && !fs.existsSync(dir));
+    fs.mkdirSync(dir);
+    lease.save({id:identity(dir), attemptId:id});
+    try {
+        retireInterruptedSlots(id);
+        assert(fs.existsSync(dir));
+    } finally {
+        lease.release(true);
+    }
+    retireInterruptedSlots(id + '-other');
+    assert(fs.existsSync(dir));
+    retireInterruptedSlots(id);
+    assert(!fs.existsSync(dir));
+});
 
 test('expired suite kills a blocked leader and its owned descendant', () => {
     const child = [

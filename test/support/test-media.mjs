@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkedPath, shortRoot, identity, cleanTree } from './output-path.mjs';
+import { checkedPath, shortRoot, identity, cleanTree, claim } from './output-path.mjs';
 import { hashFile, repo } from './fixture-process.mjs';
 import { execFileSync } from './integration-process.mjs';
 
@@ -33,8 +33,18 @@ export function prepareTestMedia(requested, output, runtime, owned = new Map(), 
             // Extract members only. Applying a ZIP directory timestamp to
             // our lease root changes its Windows creation time.
             const dir = checkedPath(path.join(root, name.toLowerCase()));
-            fs.mkdirSync(dir);
-            owned.set(dir, identity(dir));
+            const lease = claim(dir, 'media');
+            assert(lease, 'Test media in use: ' + dir);
+            try {
+                assert(!lease.previous, 'Interrupted media: ' + dir);
+                fs.mkdirSync(dir);
+                const id = identity(dir);
+                owned.set(dir, {id, lease});
+                lease.save({id, attemptId:process.env.NTVDM_TEST_BATCH});
+            } catch (error) {
+                if (!owned.has(dir)) lease.release(true);
+                throw error;
+            }
             const files = guestMedia.test_files.filter(row => row.path.startsWith(name + '/'));
             assert(files.length);
             execFileSync('tar.exe', ['-xf', zip, '-C', dir, '--strip-components', '1', '--', ...files.map(row => row.path)]);
@@ -49,9 +59,10 @@ export function prepareTestMedia(requested, output, runtime, owned = new Map(), 
 }
 
 export function releaseTestMedia(owned) {
-    for (const [dir, id] of owned) {
+    for (const [dir, {id, lease}] of owned) {
         assert.equal(identity(dir), id, 'Test media directory replaced');
         cleanTree(dir);
+        lease.release();
     }
 }
 

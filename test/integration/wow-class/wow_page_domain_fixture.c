@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <imm.h>
+#pragma comment(lib,"imm32.lib")
 #include <commctrl.h>
 #include "ntvdm-exe/session/session.h"
 extern void *setup_global_data_ptr(void);
@@ -587,6 +589,7 @@ int main(void)
     HDESK old=GetThreadDesktop(GetCurrentThreadId());
     HDESK desk=CreateDesktopW(L"WowBorrow",NULL,NULL,0,GENERIC_ALL,NULL);
     if(!desk||!SetThreadDesktop(desk))return 2;
+    if(!ImmDisableIME(0))return 2;
     int ret=run_fixture();
     if(!SetThreadDesktop(old)||!CloseDesktop(desk))return 3;
     return ret;

@@ -2,6 +2,8 @@
  * memory, the NTSRV startup receipt and the external timeout result. */
 #include <stdio.h>
 #include <windows.h>
+#include <imm.h>
+#pragma comment(lib,"imm32.lib")
 #include "../../../src/compat/wow/wow_task_entry_interface.h"
 #include "../../../src/compat/wow/wow_page_domain_interface.h"
 #include "../../../src/compat/wow/wow_startup_report_interface.h"
@@ -172,6 +174,7 @@ static LRESULT CALLBACK peer_proc(HWND w,UINT m,WPARAM wp,LPARAM lp)
 
 static DWORD WINAPI pump(void *arg)
 {
+    if(!ImmDisableIME(0))return 1;
     Peer *p=arg;
     compat_wow_user_runtime_thread slot;
     REQUIRE(compat_wow_user_runtime_bind(&slot,p->runtime,NULL,NULL));
@@ -190,6 +193,7 @@ static DWORD WINAPI pump(void *arg)
  * already waiting. Sent-only dispatch must leave both in order for get_msg. */
 static DWORD WINAPI sibling(void *arg)
 {
+    if(!ImmDisableIME(0))return 1;
     Peer *p=arg;
     compat_wow_user_runtime_thread slot;
     REQUIRE(compat_wow_user_runtime_bind(&slot,p->runtime,NULL,NULL));
@@ -317,6 +321,7 @@ int main(void)
     compat_wow_user_runtime_thread thread;
     compat_wow_state *state=LocalAlloc(LPTR,sizeof(compat_wow_state));
     REQUIRE(state);
+    REQUIRE(ImmDisableIME(0));
     runtime.lifecycle=state;
     REQUIRE(compat_wow_user_runtime_bind(&thread,&runtime,NULL,NULL));
     fail_version=TRUE;

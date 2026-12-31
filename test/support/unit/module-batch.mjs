@@ -1,3 +1,4 @@
+import {signal as notifyDeadline} from '../../../tools/audit/SuiteDeadline.mjs';
 import path from 'node:path';
 import { runOwned } from '../fixture-process.mjs';
 import assert from 'node:assert/strict';
@@ -64,10 +65,21 @@ export function moduleWatchdog(cases, timeout) {
 export async function runModuleBatch(directory, cases, options) {
     const capture = {};
     const watchdog = moduleWatchdog(cases, options.timeout);
-    let exit, pid;
+    let exit, pid, current;
+    function report() {
+        if (current) notifyDeadline('exit', undefined, current);
+        current = cases[watchdog.completed]?.module;
+        if (current) notifyDeadline('spawn', undefined, current);
+    }
+    function progress(chunk) {
+        const next = watchdog.progress(chunk);
+        if (process.env.NTVDM_TRACE_ENTRY && cases[watchdog.completed]?.module !== current) report();
+        return next;
+    }
+    if (process.env.NTVDM_TRACE_ENTRY) report();
     try {
         ({exit,pid} = await runOwned(path.join(directory,'ctest-batch.exe'),
-            ['--streams', ...moduleBatchArgs(cases)], {...options, capture, progress:watchdog.progress}));
+            ['--streams', ...moduleBatchArgs(cases)], {...options, capture, progress}));
     } catch (error) {
         // Each module flushes stderr first, then stdout after unload. Expose
         // the unacknowledged boundary even when the outer owner kills the job.
@@ -76,6 +88,8 @@ export async function runModuleBatch(directory, cases, options) {
         const pending = next ? [next.module, ...next.command.slice(1)].join(' ') : 'process exit';
         error.message += ` (${next?.timeout ?? options.timeout} ms, ${completed}/${cases.length} complete, pending ${pending})`;
         throw error;
+    } finally {
+        if (current) notifyDeadline('exit', undefined, current);
     }
     assert.equal(exit, 0, cases.map(c => c.name).join(' ') + '\n' + capture.stdout + capture.stderr);
     const errors = moduleOutputs(capture.stderr, cases);

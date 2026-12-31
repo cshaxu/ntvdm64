@@ -1,3 +1,4 @@
+import {signal as deadlineSignal, startWatch} from '../../tools/audit/SuiteDeadline.mjs';
 import { execFile, spawn, spawnSync } from './integration-process.mjs';
 import { ensureDesktop } from './integration-desktop.mjs';
 export { capturedTool } from './integration-process.mjs';
@@ -120,7 +121,7 @@ export async function prepareSuiteDesktop() {
     const limit = gateSlots();
     process.env.CMAKE_BUILD_PARALLEL_LEVEL = '1';
     ensureDesktop(true);
-    if (process.env.NTVDM_TEST_CLOCK) (await import('../../tools/audit/SuiteDeadline.mjs')).startWatch();
+    startWatch();
     return limit;
 }
 
@@ -330,6 +331,12 @@ export async function runOwned(file, args, {
         env = { ...env, ...tempPaths(env) };
     const child = launchOwned(file, args, {cwd, env, windowsVerbatimArguments},
         {stdin, stdout, stderr, capture, overwrite, onMessage});
+    if (process.env.NTVDM_TRACE_ENTRY) {
+        const label = [file, ...args.filter(a => typeof a === 'string' && /\.(dll|mjs)$/i.test(a)).slice(0,2)]
+            .map(f => path.basename(f)).join('/') + '#' + child.pid;
+        deadlineSignal('spawn', undefined, label);
+        child.once('close', () => deadlineSignal('exit', undefined, label));
+    }
     let timer, expire;
     if (capture) {
         for (const stream of ['stdout', 'stderr']) {

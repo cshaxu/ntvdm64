@@ -116,17 +116,24 @@ export function retireInterruptedSlots(attemptId) {
     for (const name of fs.readdirSync(current)) {
         if (!/^\.owner-[a-f0-9]{24}\.json$/.test(name)) continue;
         const record = JSON.parse(fs.readFileSync(checkedPath(path.join(current, name)), 'utf8'));
-        if (record.kind !== 'runtime' || record.attemptId !== attemptId || !shortSlot.test(record.dir)) continue;
-        const lease = claim(record.dir, 'runtime');
+        if (record.attemptId !== attemptId) continue;
+        const media = record.kind === 'media' && ['dos','win31'].includes(path.basename(record.dir))
+            && path.dirname(record.dir) === short;
+        const scratch = record.kind === 'scratch' && path.dirname(record.dir) === current;
+        if (!scratch && !media && !(record.kind === 'runtime' && shortSlot.test(record.dir))) continue;
+        const lease = claim(record.dir, record.kind);
         if (!lease) continue;
         let keep = true;
         try {
             if (lease.previous?.attemptId !== attemptId) continue;
             if (fs.existsSync(record.dir)) {
                 assert.equal(identity(record.dir), lease.previous.id, 'Replaced runtime slot');
-                const dir = fs.mkdtempSync(path.join(current, 'failed-test-'));
-                fs.renameSync(record.dir, path.join(dir, 'slot-' + path.basename(record.dir)));
-                console.error('Interrupted runtime evidence', dir);
+                if (media || scratch) cleanTree(record.dir);
+                else {
+                    const dir = fs.mkdtempSync(path.join(current, 'failed-test-'));
+                    fs.renameSync(record.dir, path.join(dir, 'slot-' + path.basename(record.dir)));
+                    console.error('Interrupted runtime evidence', dir);
+                }
             }
             keep = false;
         } finally {
@@ -156,7 +163,7 @@ export function scratchDirectory(name, parent = current) {
             cleanTree(dir);
         }
         fs.mkdirSync(dir);
-        lease.save({ id: identity(dir) });
+        lease.save({ id: identity(dir), attemptId:process.env.NTVDM_TEST_BATCH });
         return dir;
     }
     throw Error('All scratch slots active: ' + name);

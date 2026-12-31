@@ -45,12 +45,20 @@ export function deadlines(start, profile, schedule, cancel, expire, policy = bud
 }
 
 if (workerData?.suiteWatch) {
+    const pending = new Map();
     function expire(name, tasks = []) {
-        try { fs.writeSync(2, 'Hard timeout: ' + name + ' ' + [...tasks].join(', ') + '\n'); }
+        const live = [...pending].map(([id, at]) => id + ' (' + (Date.now()-at) + ' ms)');
+        try { fs.writeSync(2, 'Hard timeout: ' + name + ' ' + [...tasks, ...live].join(', ') + '\n'); }
         finally { process.kill(process.pid, 'SIGKILL'); }
     }
     const arm = (name, end, tasks) => setTimeout(expire, Math.max(1, end - Date.now() + 1), name, tasks);
-    parentPort.on('message', deadlines(workerData.start, workerData.profile, arm, clearTimeout, expire));
+    const receive = deadlines(workerData.start, workerData.profile, arm, clearTimeout, expire);
+    parentPort.on('message', event => {
+        const [phase, at, tier, task] = event;
+        if (phase === 'spawn') pending.set(task, at);
+        else if (phase === 'exit') pending.delete(task);
+        else receive(event);
+    });
 }
 
 let watch;
