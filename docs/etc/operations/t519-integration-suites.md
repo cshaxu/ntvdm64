@@ -556,7 +556,9 @@ identities. Partition the review among agents and run one verification graph.
 
 ### File access and digest accounting
 
-Capture the original cold and warm measurements in P1 before import or
+The owner advanced the baseline, import and project I/O work from S24 P1–P3 to S22 P40 onward. S24 consumes these results and audits remaining L5 and delivery paths.
+
+Capture the original cold and warm measurements in S22 before import or
 cleanup. Repeat at the import boundary and on the final tree. Use the
 same selection, compiler caches, proof state definitions and measurement
 method. Partition collection among agents without parallel suite runs.

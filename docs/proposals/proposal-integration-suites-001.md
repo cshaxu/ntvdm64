@@ -16,7 +16,6 @@ T519 S22 follows S21 with an independent audit of L0–L3 assertion ownership, s
 
 After the S23 L5 review, S24 audits the consumer and independent failure
 coverage of every L0–L5 assertion. Retire orphan checks and merge redundant
-work only with evidence. Audit reads, copies and hashes across the complete
-build, test and delivery path. Measure the baseline before changing inputs.
+work only with evidence. S22 now owns the import and read, copy and digest improvements. S24 reviews remaining consumers across delivery and L5.
 Separate any verbatim SoftPC refresh from local improvements and retain
 independent integrity checks. See the [audit sequence](../etc/operations/t519-integration-suites.md#s24-assertion-review).

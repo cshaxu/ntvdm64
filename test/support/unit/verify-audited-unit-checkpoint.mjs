@@ -15,15 +15,6 @@ import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 export const unitMedia = () => ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
 
-if (import.meta.main) {
-    const { OutputRoot } = fixtureOptions(['OutputRoot']);
-    const limit = await prepareSuiteDesktop();
-    delete process.env.NTVDM_TEST_MEDIA;
-    const gate = unitGate(OutputRoot, limit, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
-    await runGatePlan([gate], limit);
-    console.log('unit-summary', JSON.stringify(gate.summary));
-}
-
 export function unitGate(root, limit, write = console.log, persist = false) {
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
@@ -370,4 +361,13 @@ async function dispatch(context) {
         add('grant-' + name, name === 'replay' ? ['selected', replay.name] : ['selected'],
             message => grant(name, message));
     await runGraph(jobs, (node, ...inputs) => node.run(...inputs));
+}
+
+if (import.meta.main) {
+    const { OutputRoot } = fixtureOptions(['OutputRoot']);
+    const limit = await prepareSuiteDesktop();
+    delete process.env.NTVDM_TEST_MEDIA;
+    const gate = unitGate(OutputRoot, limit, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
+    await runGatePlan([gate], limit);
+    console.log('unit-summary', JSON.stringify(gate.summary));
 }
