@@ -10,6 +10,13 @@ import { repo } from '../../support/fixture-process.mjs';
 // workers have two open searches. Separate names avoid sharing the barrier.
 export async function filenames({stage, bin, application}) {
     const pending = [], folders = [];
+    async function ready(work) {
+        const file = path.join(work, 'READY.BIN');
+        await awaitReceipt(file, 4, 20000, Promise.race(pending));
+        const handles = fs.readFileSync(file);
+        assert.equal(handles.length, 4, file);
+        assert.notEqual(handles.readUInt16LE(0), handles.readUInt16LE(2));
+    }
     let completed = false;
     const controller = new AbortController();
     try {
@@ -18,16 +25,16 @@ export async function filenames({stage, bin, application}) {
             fs.mkdirSync(work, { recursive: true });
             const name = 'LFNTEST.' + ext;
             const image = ext === 'COM' ? path.join(repo, 'assets/test/dos', name) : win16Image(name);
+            const payload = guestPayload(work, image);
+            // Prepare the peer during cold start, but never race two launchers
+            // to create the same broker. Two open searches prove readiness.
+            if (folders.length) await ready(folders.at(-1));
             folders.push(work);
-            const job = application(bin, work, guestPayload(work, image), 'lfn-' + ext, controller.signal);
+            const job = application(bin, work, payload, 'lfn-' + ext, controller.signal);
             job.then(() => { completed = true; }, () => { completed = true; });
             pending.push(job);
-            const ready = path.join(work, 'READY.BIN');
-            await awaitReceipt(ready, 4, 20000, Promise.race(pending));
-            const handles = fs.readFileSync(ready);
-            assert.equal(handles.length, 4, name);
-            assert.notEqual(handles.readUInt16LE(0), handles.readUInt16LE(2));
         }
+        await ready(folders.at(-1));
         assert(!completed, 'Concurrent search barrier lost a client');
         for (const work of folders) fs.writeFileSync(path.join(work, 'GO'), '', { flag: 'wx' });
         await Promise.race(pending);
