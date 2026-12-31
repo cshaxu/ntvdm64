@@ -139,7 +139,7 @@ for (const name of ['compat-bindings', 'compat-test-bindings', 'mirror-test-bind
   }
 }
 
-export function componentSources() {
+export function componentSources(record) {
   const files = new Map();
   function visit(dir) {
     for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
@@ -148,8 +148,11 @@ export function componentSources() {
       if (entry.isDirectory()) visit(file);
       else if (owned.test(file.toLowerCase()) || mirrorTest.test(file.toLowerCase()) || cSource.test(file) ||
           /(?:CMakeLists\.txt|\.(?:cmake|cmd|bat|ps1|m?js|cjs|csv|def|idl|acf|rc|asm|in|py))$/i.test(file) ||
-          /opennt/i.test(file))
-        files.set(file, file.startsWith(vendor) ? '' : readFileSync(root + file, 'utf8'));
+          /opennt/i.test(file)) {
+        const bytes = file.startsWith(vendor) ? '' : readFileSync(root + file);
+        record?.(file, bytes);
+        files.set(file, bytes.toString('utf8'));
+      }
     }
   }
   visit('src');

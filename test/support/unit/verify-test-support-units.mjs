@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
-import { createHash } from 'node:crypto';
 import { buildProofKey, loadProof, saveProof } from '../proof.mjs';
 import { toolCatalog } from '../tool-catalog.mjs';
 import { cmake } from '../cmake.mjs';
@@ -35,12 +34,8 @@ async function sourceProof(group) {
     if (symmetry) {
         // Loading the checker also validates the binding ledgers and external consumers.
         const begin = performance.now();
-        const {snapshot} = await import('./component-snapshot.mjs');
-        const loaded = performance.now();
-        const hash = createHash('sha256');
-        for (const [file, body] of snapshot) hash.update(JSON.stringify([file,body.length])).update(body, 'utf16le');
-        settings.snapshot = hash.digest('hex');
-        if (byCatalog) Object.assign(proofTiming, {snapshotMs: Math.round(loaded - begin), digestMs: Math.round(performance.now() - loaded)});
+        settings.snapshot = (await import('./component-snapshot.mjs')).snapshotKey;
+        if (byCatalog) proofTiming.snapshotMs = Math.round(performance.now() - begin);
     }
     const key = buildProofKey('unit-source-' + group, settings,
         [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
@@ -79,6 +74,7 @@ const inputs = {
     'wow-callback-correlation': 'nested callback trace and mismatched events',
     'xp-declaration-lines': 'XP declaration bytes, PIF packing and register setters',
     'console_text_snapshots_test': 'scrolling, repeated text and extending prompts',
+    'verify-integration-isolation': 'isolated launches, layer boundaries and in-memory observations across integration sources',
     'verify-component-symmetry': 'current component inventory, bindings and mutated registration snapshots',
     'verify-package-stage': 'staged ownership, layout, recovered leases and simulated process occupancy',
     'verify-publication': 'manifest and image validation, independent publication transactions and rollback',
