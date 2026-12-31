@@ -23,12 +23,13 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S14 | Closed P7. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | Closed P4. L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Closed P1. [Dynamic Large](../evidence/t519-s16.md) qualified in 427.932 s including build and publication. |
-| S17 | Paused after P37. Rebuild L4 with six DOS journeys, verified install reuse, actual Win3 modes and dual editors. Hot active ≤30 s. Measure cold independently. |
+| S17 | [Closed after P37](../evidence/t519-s17.md#historical-closure) by owner direction. Six DOS journeys, verified install reuse, real Windows 3.x modes and dual editors. |
 | S18 | Closed P36. L0 active ≤10 s. [Evidence](../evidence/t519-s18.md). |
 | S19 | Closed P5. [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
 | S20 | Closed [P22](../evidence/t519-s20.md). L0–L2 jointly qualified at 10 s active each. |
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
 | S22 | Closed after P16 by owner direction with [open debt](../evidence/t519-s22.md#owner-directed-closure). [Ownership and validation](../evidence/t519-s22.md). Reconcile L0–L4 responsibility, session sharing and assertion ownership. P2 unit boundaries, P3 checkpoint, P4 DOS, P5 WOW recovery, P6 controls/media/messages, P7 setup, P8 grid, P9 editor protocol, P10 image and modes, P11 joint review. P12 native execution. P13 fixed editor controllers and shared infrastructure. P14 reconcile historical diagnostics and live contracts. P15 review L0–L5. P16 simplify editor dispatch. Report cold and hot timings, advisory for this packet only. |
+| S23 | Proposed L5 review. [Readiness and inherited risks](#s23-readiness). Await admission. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
@@ -444,3 +445,59 @@ observed filesystem activity. P2 supersedes the filesystem exception.
 Keep every separable assertion in L0 with memory inputs or mocks. L1
 owns basic DOS, text Win32 and actual basic tool integration. Verify
 L0 only for this packet. See [measurements](../evidence/t519-s18.md).
+
+## S23 readiness
+
+The owner closed historical S17 after S22. This is an intermission review
+of 6cd67d3822, with no implementation or fresh performance sample.
+Use the [S22 Large receipt](../evidence/t519-s22.md#owner-directed-closure)
+and the P1–P16 ownership ledger. L0–L4 passed 18 of 18 groups in that run.
+Functional coverage does not certify every quality target.
+
+| Direct JS scope | Files | Lines | Peak function lines / CC / nesting | Active s / hot target s |
+| --- | ---: | ---: | --- | --- |
+| L0 support/unit | 19 | 4677 | 178 / 34 / 5 | 8.878 / 10 |
+| L1 dos | 5 | 723 | 82 / 12 / 3 | 7.267 / 10 |
+| L2 win16 | 15 | 1499 | 166 / 18 / 4 | 10.252 / 10 |
+| L3 early-windows | 6 | 722 | 115 / 13 / 4 | 21.556 / 20 |
+| L4 l4 | 11 | 1348 | 95 / 22 / 4 | 42.336 / 35 |
+| Shared ntvdm64-386 | 8 | 838 | 112 / 35 / 5 | Included in the consuming tiers |
+
+1. Direction. Following literal JS imports, exports and dynamic imports
+   recursively from each directory found no imports of another integration
+   tier's private scripts. The L1 catalog uses tool-proof and then
+   support/unit/proof.mjs. This shared proof API requires no L0 execution
+   but belongs in shared support. Review its fingerprint inputs with any move.
+   This check cannot see arbitrary subprocess arguments or native linkage.
+2. Responsibility and lifetime. L0 still exercises real RPC cancellation,
+   pipe EOF and process death in selected component cases (A01, A06 and
+   service reservation). Retain their fault coverage until equivalent
+   substitutes are verified. A08 directory completion is build qualification.
+   L1 owns native carriers. L2 checks WOW recovery and its surviving peer.
+   L3 uses installed WIN.CMD. L4 uses separate DOS disks and verified setup reuse.
+3. Duplication. All 22 registered names are distinct. L0 selected 1620,
+   including 44 proof hits. Preserve distinct fault checks per S22.
+   Unique names alone do not prove semantic independence.
+4. Complexity. P11 JS method, independent maxima above. Review checkpoint
+   orchestration, WOW recovery and the shared frame matcher before extending
+   them. Counts cover direct mjs files, not every product test or fixture.
+5. Defensive behavior. Preserve cleanup joins, owner checks, ordered
+   input acknowledgements, DOS receipts, repaint and text checks. A visible
+   status line alone did not establish document identity in the 98 failure.
+6. Organization. Keep setup script contracts in L3, disk lifecycle in L4,
+   and the six fixed controller images on their shared binding path. No
+   historical diagnostic entry is required to execute these groups.
+7. Size. Across the six listed directories against aa48a61c84, excluding
+   Markdown, 35 files changed +1145/-2226, net -1081. No new product
+   images, ABI, resident memory or runtime changes in this review.
+8. Performance. Joint misses L2 +0.252, L3 +1.556 and L4 +7.336 seconds.
+   Check the earliest miss first. No independent speed claim from one run.
+
+Before L5 implementation, reconcile the above exceptions and preserve the
+failed-test-sErp4u evidence until diagnosed. Proposed S23 starts with
+Windows 98 request 53, first fullscreen document, comparing focus, menu
+dismissal and seedB visibility. Keep separate 95, 98, Me and relocation
+verdicts, startup and MCI audio, dual VM isolation and shutdown.
+Maintain four slots, dependency ordering and isolated desktops.
+L5 targets are 180 cold and 100 warm seconds. Large remains 480 seconds
+on one shared graph. No relaxation or new admission follows from this review.

@@ -4,7 +4,7 @@
 
 **No active M/T/S packet.** T519 S22 is closed.
 T519 remains open.
-S17 is paused after P37. See the [work plan](../etc/operations/t519-integration-suites.md).
+S17 is also closed. [S23 preparation](../etc/operations/t519-integration-suites.md#s23-readiness) is pending admission.
 
 ## S22 Closure Record
 
@@ -34,7 +34,7 @@ L0 8.463 and 9.306 s. Cold margin 3 ms.
 
 ## S17 Closure Record
 
-[Paused after P37](../etc/evidence/t519-s17.md) for S18 and S19. Final L4 acceptance remains open.
+[Owner closure after P37](../etc/evidence/t519-s17.md#historical-closure). Keep the later joint L4 timing miss open.
 
 ## S16 Closure Record
 
@@ -239,7 +239,7 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 ### S17 Closure Record
 
-[Paused after P37](../etc/evidence/t519-s17.md) for S18 and S19. Final L4 acceptance remains open.
+[Owner closure after P37](../etc/evidence/t519-s17.md#historical-closure). Keep the later joint L4 timing miss open.
 
 ## S16 Closure Record
 
