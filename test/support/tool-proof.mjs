@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { guestMedia, testMedia } from './test-media.mjs';
 import { cmake, ctest } from './cmake.mjs';
-import { fingerprint, invalidateProof, ninja, inputProofKey, loadProof, saveProof } from './unit/proof.mjs';
+import { fingerprint, invalidateProof, ninja, inputProofKey, loadProof, saveProof } from './proof.mjs';
 
 // Opt in only audited infrastructure self-checks. The tests own their
 // fixtures; no live guest, application, real batch or lock is certified.
@@ -49,7 +49,7 @@ function dependencies() {
         'tools/build/select-cmake.cmd', 'tools/build/guest-media.json', 'tools/build/TempPolicy.mjs', 'tools/build/TempPolicy.cmake',
         'tools/build/OutputPath.cmake', 'test/support/tool-catalog.mjs', import.meta.filename,
         'test/support/fixture-process.mjs', 'test/support/test-media.mjs', 'test/support/cmake.mjs',
-        'test/support/unit/proof.mjs', 'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs',
+        'test/support/proof.mjs', 'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs',
         'test/support/gate-budget.mjs', 'test/support/output-path.mjs'];
     const environment = Object.fromEntries(Object.keys(env).sort().filter(key =>
         /^(PATH|PATHEXT|SystemRoot|TEMP|TMP|TMPDIR|ComSpec|LIB|LIBPATH|INCLUDE|USERNAME|USERDOMAIN|PROCESSOR_ARCHITECTURE|VCToolsInstallDir|WindowsSdkDir|NODE_.*|VSCMD_.*|NTVDM_(ACTIVE_VS|TEST_COMPILER|TEST_TOOLCHAINS|UNIT_CPU_PROFILE|CMAKE_BIN|VSDEVCMD|HEADLESS_RUN|GATE_LIMIT)|CMAKE_.*|NINJA_.*)$/i.test(key)

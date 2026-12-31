@@ -1,6 +1,6 @@
 import { isRuntimeSlot } from '../integration/observation/runtime-package.mjs';
 import { workRoot } from './output-path.mjs';
-import { gateProgress, limitGates, runGatePlan } from './gate-budget.mjs';
+import { gateSlots, gateProgress, limitGates, runGatePlan } from './gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -106,8 +106,16 @@ test('topological readiness preserves registration order within a tier', async (
     await assert.rejects(runGatePlan([built, {...producer, dependsOn: ['built']}]), /cycle/);
 });
 
-test('ready children share the same four slots and inherit tier order', async () => {
-    await assert.rejects(runGatePlan([], 5));
+test('ready children share the same slot pool and inherit tier order', async () => {
+    for (const invalid of [0, 1.5, 9, NaN]) await assert.rejects(runGatePlan([], invalid));
+    let active=0, peak=0;
+    await runGatePlan(Array.from({length:17}, (_,i)=>({id:String(i),tier:'L0',async run(){
+        peak=Math.max(peak,++active);
+        await new Promise(resolve=>setImmediate(resolve));
+        active--;
+    }})),8);
+    assert.equal(peak,8);
+    assert.equal(gateSlots('8'),8);
     const order = [];
     const jobs = ['L5', 'L4', 'L3', 'L2', 'L1', 'L0'].map(tier => ({
         id: tier, tier, group: true, async run(submit) {
@@ -146,11 +154,11 @@ test('later tiers borrow only spare slots while earlier leases wait for width or
     } });
     await runGatePlan([
         task('spare', 'L2', 1),
-        task('owner', 'L1', 3, 'audio'),
+        task('owner', 'L1', 7, 'audio'),
         task('wide', 'L1', 2),
         task('next', 'L1', 1, 'audio'),
         task('later', 'L2', 1)
-    ]);
+    ], 8);
     assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'wide', 'next', 'later']);
 });
 
@@ -585,8 +593,8 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
 test('a waiting wide request cannot be starved by repeated backfill', async () => {
     const order = [];
     const task = (id, slots) => ({ id, tier: 'L2', slots, run() { order.push(id); } });
-    await runGatePlan([task('owner', 2), task('wide', 3), task('first', 1),
-        task('second', 1), task('third', 1)]);
+    await runGatePlan([task('owner', 6), task('wide', 3), task('first', 1),
+        task('second', 1), task('third', 1)], 8);
     assert.deepEqual(order, ['owner', 'first', 'wide', 'second', 'third']);
 });
 

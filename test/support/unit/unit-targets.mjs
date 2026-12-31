@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { hashBytes, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { backgroundFingerprint, fingerprint } from './proof.mjs';
+import { backgroundFingerprint, fingerprint } from '../proof.mjs';
 
 import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
 
@@ -87,7 +87,7 @@ function compilerHash(cache) {
             ...['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name)),
             ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
             ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name)),
-            'tools/build', 'test/support/build-targets.mjs', 'test/support/unit/proof.mjs', import.meta.filename,
+            'tools/build', 'test/support/build-targets.mjs', 'test/support/proof.mjs', import.meta.filename,
             'test/support/unit/verify-native-contracts.mjs', 'test/lib-win32/crt-compat/verify_crt_compat.mjs',
             'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
         compilerHashes.set(key, buildTestInputs ? fingerprint(roots, includes) : backgroundFingerprint(roots, includes));

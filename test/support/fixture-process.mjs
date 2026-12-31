@@ -2,7 +2,7 @@ import { execFile, spawn, spawnSync } from './integration-process.mjs';
 import { ensureDesktop } from './integration-desktop.mjs';
 export { capturedTool } from './integration-process.mjs';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import { limitGates } from './gate-budget.mjs';
+import { gateSlots, limitGates } from './gate-budget.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -173,8 +173,7 @@ if (inherited) {
 }
 
 export async function prepareSuiteDesktop() {
-    const limit = Number(process.env.NTVDM_GATE_LIMIT ?? 4);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 4) throw Error('Suite requires 1..4 slots');
+    const limit = gateSlots();
     process.env.CMAKE_BUILD_PARALLEL_LEVEL = '1';
     if (!process.env.NTVDM_SUITE_DESKTOP) {
         const start = performance.now();

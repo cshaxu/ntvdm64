@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { gateSlots } from './gate-budget.mjs';
 import { buildEnvironment, repo, runOwned, writeJson } from './fixture-process.mjs';
 
 export function unitCpuProfile() {
@@ -113,7 +114,7 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
     const ninja = /^CMAKE_MAKE_PROGRAM:[^=]+=(.+)$/m.exec(cache)?.[1];
     assert(ninja && path.isAbsolute(ninja) && path.basename(ninja).toLowerCase() === 'ninja.exe');
     const jobs = env.CMAKE_BUILD_PARALLEL_LEVEL || '1';
-    assert(/^[1-4]$/.test(jobs));
+    gateSlots(jobs);
     return invoke(['-C', directory, '-j', jobs, ...(expectedFailures ? ['-k', '0'] : []), ...targets],
         prefix, ninja);
 }

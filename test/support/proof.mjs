@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import { parentPort, workerData, Worker } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmake, ctest } from '../cmake.mjs';
-import { checkedPath } from '../output-path.mjs';
+import { cmake, ctest } from './cmake.mjs';
+import { checkedPath } from './output-path.mjs';
 
 // Only deterministic checks with a declared input closure may opt in.
 // Hash content and membership. Timestamps alone cannot qualify a hit.
-const repo = path.resolve(import.meta.dirname, '../../..');
+const repo = path.resolve(import.meta.dirname, '../..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = new Map();
 export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).split(path.delimiter)]

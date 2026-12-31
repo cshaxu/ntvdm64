@@ -2,15 +2,34 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T519 S22 is closed.
-T519 remains open.
-S17 is also closed. [S23 preparation](../etc/operations/t519-integration-suites.md#s23-readiness) is pending admission.
+**Active: M0 T519 S22** Reopened by owner after P16. S17 remains closed.
 
-## S22 Closure Record
+## Active Packet
 
-Owner-directed closure after P16 with [open Windows 98 and timing debt](../etc/evidence/t519-s22.md#owner-directed-closure).
-Large on 6cd67d3822 passed 21 of 22 groups. No successful Full qualification is claimed.
-No next stage admitted.
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T519 S22 P17, Ordinary |
+| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
+| Original Owner Request | Reopen S22 for the eight quality checks on L0–L4. Use eight slots going forward. |
+| Admission And Approval | Owner authorized more P deliveries, validation and push per P. |
+| Objective | Shared scheduling and proof ownership, focused units and simpler guest checks. |
+| Non-goals | No S23 admission, product change, relaxed assertion or new test tier. |
+| Reference Baseline | a8d660872a and the S22 P16 Large result. |
+| Files And ABI Surface | Test infrastructure, tests and rules. No ABI changes. |
+| Applicable Rules | Execution, coding, architecture and documentation. |
+| Verification | Build inputs, then affected tiers in dependency order on private desktops. |
+| Expected Markers | Selected identities, functional verdicts, measured timing and eight findings. |
+| Asset Needs | Existing fixtures, current release and guest assets. |
+| Reporting Requirements | Report each P, debt, timing and release status. |
+| Stop Conditions | Coverage loss, desktop leakage or unsafe sharing. |
+| Exit Criteria | Verify L0–L4 and audit remaining risks before handoff. |
+| Similar-Issue Sweep | Child budgets, proof invalidation, repeated assertions and cleanup. |
+| Evidence | [S22 review](../etc/evidence/t519-s22.md) |
+
+## Earlier S22 Closure Record
+
+Owner closed P16 with [Windows 98 and timing debt](../etc/evidence/t519-s22.md#owner-directed-closure).
+S23 remains pending.
 
 ## S21 Closure Record
 
@@ -34,7 +53,7 @@ L0 8.463 and 9.306 s. Cold margin 3 ms.
 
 ## S17 Closure Record
 
-[Owner closure after P37](../etc/evidence/t519-s17.md#historical-closure). Keep the later joint L4 timing miss open.
+[Owner closure after P37](../etc/evidence/t519-s17.md). Keep the later joint L4 timing miss open.
 
 ## S16 Closure Record
 
@@ -239,7 +258,7 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 ### S17 Closure Record
 
-[Owner closure after P37](../etc/evidence/t519-s17.md#historical-closure). Keep the later joint L4 timing miss open.
+[Owner closure after P37](../etc/evidence/t519-s17.md). Keep the later joint L4 timing miss open.
 
 ## S16 Closure Record
 

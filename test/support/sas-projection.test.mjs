@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { cmake } from './cmake.mjs';
-import { ninja as selectedNinja } from './unit/proof.mjs';
+import { ninja as selectedNinja } from './proof.mjs';
 import { capturedTool, scratchDirectory, repo } from './fixture-process.mjs';
 
 test('SAS test slices follow source edits without reconfiguring Ninja', t => {

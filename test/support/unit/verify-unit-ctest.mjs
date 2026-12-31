@@ -1,7 +1,7 @@
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
 import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './module-batch.mjs';
-import { loadProof, buildProofKey, saveProof } from './proof.mjs';
+import { loadProof, buildProofKey, saveProof } from '../proof.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,12 +10,12 @@ import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, writ
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { runGatePlan } from '../gate-budget.mjs';
+import { gateSlots, runGatePlan } from '../gate-budget.mjs';
 import { cmake } from '../cmake.mjs';
 
 const started = performance.now();
 const { OutputRoot, Jobs = '1' } = fixtureOptions(['OutputRoot'], ['Jobs']);
-assert(/^[1-4]$/.test(Jobs), 'Expected 1–4 parallel unit tests');
+gateSlots(Jobs);
 const output = checkedPath(OutputRoot, {buildOnly: true});
 assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
 const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';

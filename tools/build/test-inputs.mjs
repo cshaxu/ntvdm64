@@ -6,6 +6,7 @@ import { buildEnvironment, buildFixture, buildRunnerOptions, repo, runOwned } fr
 import { withScratchDirectory } from '../../test/support/output-path.mjs';
 import { includesOwner } from '../../test/support/unit/layers.mjs';
 import { workerCpuPlan } from '../../test/support/unit/unit-targets.mjs';
+import { gateSlots } from '../../test/support/gate-budget.mjs';
 import { dispatch, fixturePlan, gatePlan, testTiers } from '../audit/gate-plan.mjs';
 
 const started = performance.now();
@@ -15,8 +16,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-re
 const {planned} = gatePlan(manifest, 'Full', tiers, !!tiers && !tiers.includes('L0'), tiers ? 'large' : selection);
 const schedule = dispatch(planned, new Map());
 const {wants} = schedule;
-const limit = Number(process.env.NTVDM_GATE_LIMIT || 4);
-assert(Number.isInteger(limit) && limit >= 1 && limit <= 4);
+const limit = gateSlots();
 process.env.CMAKE_BUILD_PARALLEL_LEVEL = String(limit);
 const runner = await buildRunnerOptions(Math.min(2, limit));
 await withScratchDirectory('test-inputs', async out => {

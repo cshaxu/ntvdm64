@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
 import { createHash } from 'node:crypto';
-import { buildProofKey, loadProof, saveProof } from './proof.mjs';
+import { buildProofKey, loadProof, saveProof } from '../proof.mjs';
 import { toolCatalog } from '../tool-catalog.mjs';
 import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';

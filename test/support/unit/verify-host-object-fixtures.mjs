@@ -1,4 +1,4 @@
-import { inputProofKey, loadProof, saveProof } from './proof.mjs';
+import { inputProofKey, loadProof, saveProof } from '../proof.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { contract, registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';

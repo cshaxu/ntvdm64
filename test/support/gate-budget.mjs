@@ -12,9 +12,13 @@ export function gateProgress(marker, notify) {
     } };
 }
 
+export function gateSlots(value = process.env.NTVDM_GATE_LIMIT ?? 8) {
+    assert(/^[1-8]$/.test(String(value)), 'Gate limit must be 1..8');
+    return Number(value);
+}
+
 function pool(limit, planned, observe) {
-    const maximum = planned ? 4 : 8;
-    assert(Number.isInteger(limit) && limit >= 1 && limit <= maximum, `Gate limit must be 1..${maximum}`);
+    assert.equal(limit, gateSlots(limit));
     const waiting = [];
     const held = new Set();
     // A task may finish collecting input before its exclusive consumer exits.
@@ -87,7 +91,7 @@ function pool(limit, planned, observe) {
     };
 }
 
-export function limitGates(execute, limit = 4, width = () => 1) {
+export function limitGates(execute, limit = gateSlots(), width = () => 1) {
     const reserve = pool(limit, false);
     return (...args) => reserve({ slots: width(args[0]), run: () => execute(...args) });
 }
@@ -139,7 +143,7 @@ async function group(node, reserve) {
     }
 }
 
-export async function runGatePlan(jobs, limit = 4, observe) {
+export async function runGatePlan(jobs, limit = gateSlots(), observe) {
     if (process.env.NTVDM_TRACE_ENTRY) console.log('queue-ready', Date.now());
     const reserve = pool(limit, true, observe);
     return runGraph(jobs, node => node.group ? group(node, reserve) : reserve(node));

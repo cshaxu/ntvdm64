@@ -173,7 +173,7 @@ Use `tools\test.cmd small ID` or `tools\test.cmd L0 ID` for the selected unit sc
 For example, `from-F` selects only F units. It cannot remove integration
 cases from a tier or from Medium or Large. Standalone L1–L5 skip L0.
 Use `tools\test.cmd "L0,L1" ID` to select several tiers for diagnosis.
-The shared four-slot queue admits ready tasks in L0–L5 order, then shared
+The shared eight-slot queue admits ready tasks in L0–L5 order, then shared
 host checks. A blocked task holds no slot. Independent work may overlap.
 See `dependencies.json` for producers and `timings.json` for actual leases.
 Shared Lib/KVM have no standalone integration suite. The MSVC archive
@@ -451,11 +451,11 @@ The optional from-layer prefix still selects the component scope.
 L0 reserves two slots for CTest. Support, addon, primary build and CPU
 replay each take one slot. After the primary build, native checks keep its
 slot. Host objects and the independent port/shutdown queue each wait for
-another grant. The combined allocation cannot exceed four. Grants are
+another grant. The combined allocation cannot exceed eight. Grants are
 checkpoint-relative start times and last until primary cleanup. The two DOS state lanes share the integration budget and run
 serially with one slot. Full DOS retirement checks cover both peer failures
 and natural service exit. A competing suite must fail before launch.
-All lanes in one integration run share four gate slots by default.
+All lanes in one integration run share eight gate slots by default.
 NTVDM_GATE_LIMIT accepts an integer from 1 through 8. A slot is held
 through cleanup. Do not run simultaneous suites. A gate can require
 multiple cooperating guest processes.
