@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S22 P15, Ordinary |
+| Identifier Mode | Numeric T519 S22 P16, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Reconcile assertion ownership separately from process reuse and scheduling. |
 | Admission And Approval | Owner approved P2–P11 and follow-up L0–L5 simplification. Carry S21 timing misses. S17 remains paused. |

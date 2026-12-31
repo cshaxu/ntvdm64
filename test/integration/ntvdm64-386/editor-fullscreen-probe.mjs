@@ -1,6 +1,5 @@
-import { captureSurface, surfaceHash } from '../observation/surface.mjs';
+import { surfaceHash } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -10,7 +9,7 @@ import { processCommandRowsForImage, stageProcessRows } from '../observation/pin
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
 
-export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
+export async function verifyEditorFullscreen({ capture, frontend, prefix,
     binary, win3, send, readFrame, singleRound }) {
     const seed=/seedB/;
     async function key(scan,value,down,mods,console=false) {
@@ -36,23 +35,9 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         await key(scan,value,0,0);
         if(!win3)await delay(100);
     }
-    async function control(scan,value) {
-        await key(29,ctrl,1,1);
-        await key(scan,value,1,1);
-        await key(scan,value,0,1);
-        await key(29,ctrl,0,0);
-    }
-    async function click(x,y) {
-        // The frontend acknowledges injection before the DOS mouse polls the button.
-        const pause=win3?40:100;
-        return send('--mouse',-4096,-4096,0,pause,x,y,0,pause,0,0,1,win3?55:100,0,0,0,win3?0:100);
-    }
     async function captureFailure(base) {
-        const camera=path.join(probeRoot,'surface.exe');
-        if(fs.existsSync(camera)) {
-            const frame=await captureSurface(camera,frontend,desktop);
-            if(frame.length)console.error('Fullscreen surface',surfaceHash(frame));
-        }
+        const image=await capture('fullscreen',true);
+        if(image?.length)console.error('Fullscreen surface',surfaceHash(image));
         await withConsole(async io=>{
             const text=await io.screen(frontend,{optional:true});
             if(text) console.error('Fullscreen Console tail',text.slice(-200));
@@ -76,7 +61,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             if(result===71 && kind==='text' && !cai) {
                 // The Window can vanish before the new Console reader is ready.
                 // Wait for EDIT's actual text projection before requesting Window.
-                if (!win3 && !blockingEditor) await withConsole(async io=>{
+                if (!win3) await withConsole(async io=>{
                     while (performance.now()<until) {
                         const screen=await io.screen(frontend,{optional:true});
                         if(seed.test(screen) || /Enter=Display Menu|Save As|Press ALT to activate menus/i.test(screen))return;
@@ -96,29 +81,6 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     await frame('graphics','initial');
     const menu=/Save As|New File/i;
-    if(blockingEditor) {
-        const dos=blockingEditor==='Dos';
-        if(dos) await chord();
-        else await tap(28,enter);
-        await frame('text','blocking-editor',dos?/seedB/i:/seedA/i);
-        await tap(1,escape);
-        for(let index=0;index<3;index++) await tap(...(dos?[48,66]:[30,65]));
-        await click(40,4);
-        assert.match(await frame('text','blocking-menu'),menu,'Blocking editor File menu did not open');
-        if(dos) {
-            await tap(31,83);
-            await click(40,4);
-            await tap(45,88);
-            await frame('text','dos-prompt-return',/PATCH>/i);
-            await chord();
-        } else {
-            await tap(1,escape);
-            await control(31,83);
-            await control(16,81);
-        }
-        await frame('graphics','blocking-return');
-        return;
-    }
     for(const round of singleRound ? [singleRound] : [1,2]) {
         await chord();
         // Alt+Enter can leave EDIT tracking its menu bar. Dismiss that state
@@ -138,7 +100,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             // Keep the button down until the visible menu has stopped repainting.
             try {await frame('text','press'+round,open,deadline-performance.now(),true);}
             finally {await send('--mouse',0,0,0,0);}
-        } else await click(40,4);
+        } else await send('--mouse',-4096,-4096,0,100,40,4,0,100,0,0,1,100,0,0,0,100);
         // EDIT paints the labels before it accepts the mouse release. The New
         // item's help replaces "Enter=Display Menu" when selection is ready.
         // The help line and menu body can repaint in separate frames.

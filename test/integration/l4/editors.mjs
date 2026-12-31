@@ -49,11 +49,8 @@ function prompt(patch, id, executable) {
         }), ':closed');
     if (native && version === '32') edit.unshift('@echo ->A.REN');
     if (auto) edit.push('@exit');
-    if (direct) {
-        create(patch(file), edit);
-        return '/K ' + file;
-    }
     create(patch(file), edit);
+    if (direct) return '/K ' + file;
     const ready = 'R' + id + '.BAT';
     create(patch(ready), [...startup, '@echo READY>' + id + '.RDY']);
     return '/K ' + ready;
@@ -100,7 +97,7 @@ async function launch(session, play) {
         await runCheck(ui, version);
         assert(fs.statSync(swap).size > 0);
     }
-    const run=action=>play({ observe: context => observeWin3({ ...context, phase: 'desktop', action }) });
+    const run=action=>play({ observe: context => observeWin3({ ...context, action }) });
     if (PriorMode) {
         const logs=out('standard');
         fs.mkdirSync(logs);

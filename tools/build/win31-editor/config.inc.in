@@ -27,7 +27,6 @@
 %endif
 %define EDITOR_GUEST_ONLY @EDITOR_GUEST_ONLY@
 %define EDITOR_FULLSCREEN @EDITOR_FULLSCREEN@
-%define EDITOR_BLOCKING @EDITOR_BLOCKING@
 %define EDITOR_DOS_FIRST @EDITOR_DOS_FIRST@
 %define EDITOR_FRONTEND @EDITOR_FRONTEND@
 %define EDITOR_FRONTEND_KEYS @EDITOR_FRONTEND_KEYS@
@@ -39,5 +38,3 @@
 %define W31_EDITOR_FRONTEND '@editor@/frontend-mouse-request.inc'
 %define W31_EDITOR_WELCOME '@editor@/editor-welcome.inc'
 %define W31_EDITOR_GEOMETRY '@editor@/editor-text-child.inc'
-%define W31_EDITOR_BLOCKING_ACTIONS '@editor@/editor-blocking-actions.inc'
-%define W31_EDITOR_SHARED_ACTIONS '@editor@/editor-actions.inc'

@@ -54,13 +54,10 @@ inc word [frontend_request-data]
 %if EDITOR_CHECK_SCREEN
 cmp ax,0x3000
 jae .operation
-%endif
+%else
 cmp ax,0x8000
 je .operation
-cmp ax,0x2000
-je .operation
-cmp ax,0x2001
-je .operation
+%endif
 and ax,1
 .operation:
 mov [frontend_request-data+6],ax

@@ -10,9 +10,6 @@
 %ifndef EDITOR_FULLSCREEN
 %define EDITOR_FULLSCREEN 0
 %endif
-%ifndef EDITOR_BLOCKING
-%define EDITOR_BLOCKING 0
-%endif
 %ifndef EDITOR_DOS_FIRST
 %define EDITOR_DOS_FIRST 0
 %endif

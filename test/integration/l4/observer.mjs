@@ -71,11 +71,7 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
                 });
             }
             await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
-            if(exercise) await exercise(pid,input,async label=>{
-                const pixels=await shot();
-                assert(pixels.length,label);
-                return pixels;
-            },readFrame);
+            if(exercise) await exercise(pid,input,shot,readFrame);
         }));
     return pid;
 }
