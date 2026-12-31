@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { freshGuestProbePath, freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { freshEvidence, writeJson } from '../../support/fixture-process.mjs';
-import { runWin31Identity } from '../ntvdm64-386/verify-win31-identity.mjs';
 import { invokeRuntimeCmd } from './runtime-package.mjs';
 
 const task = freshEvidence('OutputRoot');
@@ -26,8 +25,7 @@ fs.mkdirSync(local);
 fs.writeFileSync(path.join(local, marker), task);
 assert.throws(() => removeGuestProbeCopy(local, task, source, { local: true }), /outside the owned guest copy/);
 assert(fs.existsSync(local));
-await assert.rejects(runWin31Identity({ LocalDirectoryControl: true }), /LocalDirectoryControl is disabled/);
-results.push('Physical system-drive probe creation, cleanup and Win31 control disabled');
+results.push('Physical system-drive probe creation and cleanup disabled');
 
 function create(destination) {
     const result = createProbe([destination, task]);

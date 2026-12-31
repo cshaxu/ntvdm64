@@ -322,50 +322,7 @@ Current runtime32 runs fail before BOP while querying the VxD API; this mode
 is not concurrent-native acceptance. Preserve the earlier passing DOS-only
 pair evidence separately.
 
-The established verify-win31-identity protocol accepts -GuestOrderedImage with
-an explicit guest drive path. -ProductionNative -DirectImageOnly limits this
-experiment to direct AH0 (one checked continuation per VM), keeping shell
-branches as separate tests. Supply the helper in the mapped folder explicitly.
-ordered-command confirms both native programs are live and orders their native
-exits; it does not wait for the first guest's restoration before the second
-native exit. The matrix now saves a supplied staged INI as effective-drives.ini.
-
-`node verify-win31-identity.mjs --production-native --direct-image-only --guest-resume-order`
-adds a strict guest-restoration gate to the ordered native test. Both helpers
-must be alive before the first exits. The second waits for the first process
-exit and then for its guest's one-byte role acknowledgment, written only after
-the continuation macro checks returned registers, flags and exit code. The
-acknowledgment wait is bounded at 60 seconds. Both acknowledgment files and
-existing VM result/frame checks are required. This is an authored test witness,
-not product media provisioning or a resident DOS agent. It covers direct AH0;
-COMSPEC and shell semantics are not inferred from it.
-
-`-NativeGuestDirectoryRoot C:\CWD1 -NativeHostDirectoryRoot <mapped-root>\CWD1`
-with GuestResumeOrder selects supplied VA/VB subdirectories for the two guests.
-The caller supplies fresh OWN.TXT files containing exactly A/B in the native
-backing directories. Each native helper must read the matching relative file,
-compare directory volume/file IDs against EXPECTED_CWD, create CWD.OK with its role, GetCurrentDirectory result and identity verdict, and still pass the
-strict restoration ordering. The runner checks the actual backing paths and
-copies CWD-A.OK/CWD-B.OK into the result directory. These are explicit test
-inputs, not automatic guest startup media or product directory compensation.
-
-The nested mapped-file witness uses `assets/test/dos/NESTCHK.COM` directly.
-The diagnostic identity runner accepts -NestedCommand -NestedMapImage <COM>
--NestedMapRoot <backing directory> with a vm-continuation diagnostic package.
-The caller supplies NESTED.TXT containing exactly NESTED-MAP and configures guest
-C to that backing directory. Host C:/NESTED.TXT and NESTA/B.OK must be absent.
-The injected host-shell command invokes DOS COMMAND /c NESTCHK with ROLE,
-then reports its errorlevel. Acceptance requires role-specific mapped writes,
-37/38 returned to the host shell, both outer guest frame checks and normal exit.
--NestedMapMissing instead requires51 and no success markers; use a separate
-no-map or missing-file input. These options do not provision product boot media.
-Input remains provider stimulus, not a physical keyboard claim.
-
--NestedMapDirect removes only the additional COMMAND /c in the diagnostic input line. It retains the inner DOS worker and expected37/38, allowing return propagation to be compared with the preserved wrapper case.
-
-node test/integration/private-drives/run-worker-pair.mjs --package-root <package> --output-root <fresh directory> runs two fresh UUID packages with SUBST gates. It requires simultaneous exact-stage worker handles, A completion while B remains held, then B completion, both mapped results and cleanup. Build guest fixtures first; runners use SkipBuild to avoid shared compiler outputs.
-
-The Win31 identity runner's -Reuse -ReuseMapRoot <backing root> additionally checks mapped read/write in the reused VM after old-generation rejection. Caller supplies REUSE.TXT=REUSE-MAP and fresh output; host C paths must be absent. Ordinary package suffices; no continuation input hook is used.
+The active dual-VM path is the [enhanced-mode editor gate](../ntvdm64-386/README.md).
 
 ### Win95 Setup stage 2 and Calculator input
 

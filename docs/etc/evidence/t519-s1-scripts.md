@@ -141,13 +141,13 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [editor-fullscreen-probe.mjs](../../../test/integration/ntvdm64-386/editor-fullscreen-probe.mjs) | 配套 |  |
 | [safe-power-off.mjs](../../../test/integration/ntvdm64-386/safe-power-off.mjs) | 配套 |  |
 | [verify-mouse-coordinates-guest.cjs](../../../test/integration/ntvdm64-386/verify-mouse-coordinates-guest.cjs) | 专项 |  |
-| [verify-win31-editors.mjs](../../../test/integration/ntvdm64-386/verify-win31-editors.mjs) | 中候选 |  |
-| [verify-win31-identity-receipts.mjs](../../../test/integration/ntvdm64-386/verify-win31-identity-receipts.mjs) | 对账 |  |
-| [verify-win31-identity.mjs](../../../test/integration/ntvdm64-386/verify-win31-identity.mjs) | 中候选 |  |
+| [verify-win31-editors.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/verify-win31-editors.mjs) | 中候选 |  |
+| [verify-win31-identity-receipts.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/verify-win31-identity-receipts.mjs) | 对账 |  |
+| [verify-win31-identity.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/verify-win31-identity.mjs) | 中候选 |  |
 | [verify-win95-editors.mjs](../../../test/integration/ntvdm64-386/windowed-editors.mjs) | 拆分 | 是 |
-| [verify-win95-identity.mjs](../../../test/integration/ntvdm64-386/verify-win95-identity.mjs) | 大增量 |  |
-| [vm-identity-receipts.mjs](../../../test/integration/ntvdm64-386/vm-identity-receipts.mjs) | 配套 |  |
-| [win31-lifecycle-watch.mjs](../../../test/integration/ntvdm64-386/win31-lifecycle-watch.mjs) | 配套 |  |
+| [verify-win95-identity.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/verify-win95-identity.mjs) | 大增量 |  |
+| [vm-identity-receipts.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/vm-identity-receipts.mjs) | 配套 |  |
+| [win31-lifecycle-watch.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/ntvdm64-386/win31-lifecycle-watch.mjs) | 配套 |  |
 | [windowed-editor-frame.mjs](../../../test/integration/ntvdm64-386/windowed-editor-frame.mjs) | 配套 |  |
 
 ## test/integration/observation
@@ -308,7 +308,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [build-dos-identity.cmd](../../../test/integration/setup/build-dos-identity.cmd) | 配套 |  |
 | `03b1253c4c:test/integration/setup/build-memory-probes.cmd` | 配套 |  |
 | [build-vm-identity.cmd](../../../test/integration/setup/build-vm-identity.cmd) | 配套 |  |
-| [build-win31-editor.cmd](../../../test/integration/setup/build-win31-editor.cmd) | 配套 |  |
+| [build-win31-editor.cmd](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/setup/build-win31-editor.cmd) | 配套 |  |
 | [build-win95-editor.cmd](../../../test/integration/setup/build-win95-editor.cmd) | 配套 |  |
 | `test/integration/setup/build-win95-machine-tests.cmd` (fe9c5acb871d) | 已合并 | [machine.mjs](../../../test/addon/machine/machine.mjs) 复用统一夹具图 |
 | `test/integration/setup/build-wow-app-probe.cmd` (fe9c5acb871d) | 已合并 | 由 `prepare-guest-probes.mjs` 复用统一夹具图 |
@@ -457,7 +457,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-frontend-restoration.mjs](../../../test/integration/verify-frontend-restoration.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-frontend-transport-contracts.mjs` | 拆分 | 是 |
 | `ed8cc08592:test/integration/verify-guest-audio-output.mjs` | 中候选 | 是 |
-| [verify-guest-desktop-startup.mjs](../../../test/integration/verify-guest-desktop-startup.mjs) | 拆分 | 是 |
+| [verify-guest-desktop-startup.mjs](https://github.com/cshaxu/ntvdm64/blob/5eb534b499/test/integration/verify-guest-desktop-startup.mjs) | 拆分 | 是 |
 | `ed8cc08592:test/integration/verify-guest-lfn.mjs` | 中候选 | 是 |
 | `verify-guest-windows-audio.mjs` (fe9c5acb87) | 拆分 | 是 |
 | `03b1253c4c:test/integration/verify-memory-transition-guest.mjs` | 中候选 |  |

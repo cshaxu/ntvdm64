@@ -33,11 +33,6 @@ function inventory(source) {
     });
 }
 
-export function verifyOriginal({Source, Original}) {
-    const hashes = rows => new Map(rows.map(row => [row.path, row.sha256]));
-    assert.deepEqual(hashes(inventory(Source)), hashes(Original), 'Original installation changed');
-}
-
 async function prepareCommand(task, log, name, args) {
     const image = path.join(repo, 'test/integration/setup', name + '.cmd');
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(image, args)],

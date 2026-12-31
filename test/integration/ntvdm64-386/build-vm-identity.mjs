@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { buildOwnedPath, cmdLine, fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildOwnedPath, cmdLine, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import inputs from '../../../src/addon/test/win16/ntvdm64-386/inputs.mjs';
-
-const required = ['DriverImage', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'];
-export function identityOptions(switches, values, argv = process.argv.slice(2)) {
-    const flags = {}, named = [];
-    for (let i = 0; i < argv.length; i++) {
-        const flag = switches.find(name => ['-' + name.toLowerCase(),
-            '--' + name.replace(/[A-Z]/g, (c, index) => (index ? '-' : '') + c.toLowerCase())].includes(argv[i].toLowerCase()));
-        if (flag) {
-            assert(!flags[flag], 'Duplicate switch: ' + argv[i]);
-            flags[flag] = true;
-        } else named.push(argv[i], argv[++i]);
-    }
-    return { ...fixtureOptions(required, values, named), ...flags };
-}
 
 // NASM flag order is immaterial for independent feature switches.
 function identityTemplate(kind, defines) {
