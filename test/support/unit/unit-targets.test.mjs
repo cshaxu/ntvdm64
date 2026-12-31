@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { comparableWorker, workerCpuPlan, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { comparableWorker, graphSession, workerCpuPlan, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { currentUnitGraph, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
@@ -18,6 +18,23 @@ test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () =
         if (previous === undefined) delete process.env.NTVDM_UNIT_CPU_PROFILE;
         else process.env.NTVDM_UNIT_CPU_PROFILE = previous;
     }
+});
+
+test('Graph readers share one sample and check changed and unchanged identities at release', () => {
+    let stamp = 1, value = 'ab', reads = 0;
+    const graphs = graphSession(() => [stamp], () => { ++reads; return Buffer.from(value); });
+    const file = 'build.ninja';
+    const first = graphs.view(file);
+    assert.equal(first.source, value);
+    assert.equal(graphs.view(file), first);
+    assert.equal(reads, 1);
+    ++stamp;
+    value = 'ba';
+    assert.throws(() => graphs.view(file), /Changed build graph/);
+    value = 'ab';
+    assert.equal(graphs.view(file).digest, first.digest);
+    value = 'ba';
+    assert.throws(() => graphs.finish(), /Changed build graph/);
 });
 
 test('CPU receipts reject stale opposite-profile objects and missing original CPU rules', () => {

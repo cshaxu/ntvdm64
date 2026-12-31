@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, ownedTimes, runnerTrace, writeJson } from '../fixture-process.mjs';
-import { buildTestInputs, buildUnitGroups, shareCpuUnits } from './unit-targets.mjs';
+import { buildTestInputs, buildUnitGroups, graphs, shareCpuUnits } from './unit-targets.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
@@ -80,7 +80,10 @@ try {
     if (buildTestInputs) {
         await native.verifyBuild();
         host.verifyBuild();
-    } else await execute();
+    } else {
+        await execute();
+        graphs.finish();
+    }
     passed = true;
 } finally {
     if (Suite === 'audited-units' && process.connected) process.disconnect();

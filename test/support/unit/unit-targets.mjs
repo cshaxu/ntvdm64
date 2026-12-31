@@ -3,13 +3,42 @@ import { execFileSync } from 'node:child_process';
 import { readPe } from '../pe-image.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { hashBytes, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
+import { hashBytes, hashFile, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { backgroundFingerprint, fingerprint, toolIdentity, sourceInput } from '../proof.mjs';
 
 import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
 
 export const buildTestInputs = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
+
+// One native runner owns both catalogs. Bind graph text and digest to
+// the same bytes. Recheck replacements at each lease and read the full
+// graph again after all readers retire, even with unchanged metadata.
+export function graphSession(identify, read) {
+    const inputs = new Map();
+    function view(file) {
+        const stamp = JSON.stringify(identify(file));
+        const prior = inputs.get(file);
+        if (prior?.stamp === stamp) return prior;
+        const bytes = read(file);
+        const digest = hashBytes(bytes).toLowerCase();
+        if (prior) assert.equal(digest, prior.digest, 'Changed build graph: ' + file);
+        const entry = {source:bytes.toString('utf8'), digest, stamp};
+        inputs.set(file, entry);
+        return entry;
+    }
+    function finish() {
+        for (const [file, {digest}] of inputs)
+            assert.equal(hashBytes(read(file)).toLowerCase(), digest, 'Changed build graph: ' + file);
+        inputs.clear();
+    }
+    return {view, finish};
+}
+
+export const graphs = graphSession(toolIdentity, fs.readFileSync);
+export function generatedDigest(file) {
+    return path.basename(file) === 'build.ninja' ? graphs.view(file).digest.toUpperCase() : hashFile(file);
+}
 
 export function graphTool(cache, name, text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8')) {
     const tool = new RegExp('^' + name + ':[^=]+=(.+)$', 'm').exec(text)?.[1];
@@ -104,7 +133,9 @@ export async function rejectionProof(cache, checks, build) {
         .map(key => [key, process.env[key]]);
     const [tools, inputs, libraries] = compilerHash(cache);
     const compiler = [tools, await inputs];
-    function signature(data, view) {
+    const graph = path.join(cache, 'build.ninja');
+    const graphView = () => new Map([[graph, graphs.view(graph)]]);
+    function signature(data, view = graphView()) {
         // Ninja's validated dependency records include the full source and
         // header closure. A PCH is a generated cache of those inputs.
         const files = [], generated = [];
@@ -136,7 +167,7 @@ export async function rejectionProof(cache, checks, build) {
                 if (previous.hash === signature(previous)) return writeJson(file, previous);
             } catch (error) { if (error.code !== 'ENOENT') throw error; }
         }
-        const view = new Map();
+        const view = graphView();
         const data = {files: rejectionInputs(cache, checks.map(check => check.input), view), checks};
         writeJson(file, {...data, hash: signature(data, view)});
     };

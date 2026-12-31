@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { hashBytes, hashFile, repo } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
-import { buildTestInputs, rejectionProof } from './unit-targets.mjs';
+import { buildTestInputs, generatedDigest, graphs, rejectionProof } from './unit-targets.mjs';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
@@ -100,7 +100,7 @@ const profiles = {
     'control-fnid-boundary':
         {...controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/), platform: true},
     'crt-runtime-unit': {
-        target: 'lib-win32-test-crt-compat-contracts', audit: verifyCrtCompat, inOutput: true,
+        target: 'lib-win32-test-crt-compat-contracts', audit: cache => verifyCrtCompat(cache, graphs.view), inOutput: true,
         component: 'lib-win32', cache: 'msvc-x86-release/wow32',
         cases: ['production', 'standalone'].map(provider => ({
             image: 'tests/crt/' + provider, name: provider === 'production' ? 'format-scan' : 'format-scan-standalone',
@@ -827,7 +827,7 @@ const profiles = {
     }
 };
 
-const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
+const snapshot = files => Object.fromEntries(files.map(file => [file, generatedDigest(file)]));
 
 function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
     const objects = fs.readFileSync(path.join(cache, 'native-query-objects.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
@@ -859,11 +859,8 @@ function generatedInputs(cache, profile) {
         const file = path.join(cache, name);
         files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
     }
-    if (!profile.graphAudit) return snapshot(files);
-    const graph = path.join(cache, 'build.ninja');
-    const bytes = fs.readFileSync(graph);
-    profile.graphAudit(bytes.toString());
-    return {...snapshot(files.filter(file => file !== graph)), [graph]: hashBytes(bytes)};
+    if (profile.graphAudit) profile.graphAudit(graphs.view(path.join(cache, 'build.ninja')).source);
+    return snapshot(files);
 }
 
 async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
@@ -1041,7 +1038,7 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
         const lastMatrix = batch && profile.matrix && --batch.matrices === 0;
         if (batch && !loaded && !lastMatrix && !profile.cases.some(item => item.separateProcess)) continue;
         for (const [file, hash] of Object.entries(frozenGenerated)) {
-            assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
+            assert.equal(generatedDigest(file), hash, 'Fixture input changed: ' + file);
         }
     }
     if (profile.report) evidence.registration = profile.report();
@@ -1186,7 +1183,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         assert(buildTestInputs);
         for (const batch of batches.values()) for (const [arch, group] of batch) {
             if (group.graphAudit)
-                group.graphAudit(fs.readFileSync(path.join(repo, unitProductRoot(arch), 'worker/build.ninja'), 'utf8'));
+                group.graphAudit(graphs.view(path.join(repo, unitProductRoot(arch), 'worker/build.ninja')).source);
         }
         for (const [name, spec] of runs) {
             if (!spec.profile.audit) continue;

@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashBytes, hashFile, repo } from '../fixture-process.mjs';
+import { hashFile, repo } from '../fixture-process.mjs';
 import { archiveReader } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
-import { buildTestInputs, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { buildTestInputs, generatedDigest, graphs, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
@@ -1161,7 +1161,7 @@ function hashes(files, cache) {
         ({path: file, sha256: digest(file, cache)}));
 }
 function checkFrozen(files) {
-    for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
+    for (const file of files) assert.equal(generatedDigest(file.path), file.sha256, 'Input drift: ' + file.path);
 }
 function suiteInputs({name, profile, arch, cache}, built) {
     const inputs = [runner, ...(profile.after ?? [])];
@@ -1278,9 +1278,8 @@ export function prepareHost({plan, cwd}) {
     async function execute(schedule) {
         try {
             const graph = path.resolve(repo, worker, 'build.ninja');
-            const ninja = fs.readFileSync(graph);
+            const {source:text, digest} = graphs.view(graph);
             // A linked worker can still use the process console instead of NTCON.
-            const text = ninja.toString();
             const rules = text.split(/^build /m);
             for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
                 ['nt_graph', 'MVDM_GRAPHICS_CONSOLE'], ['nt_mem', 'CCPU_HOST_ALLOCATOR']]) {
@@ -1289,7 +1288,7 @@ export function prepareHost({plan, cwd}) {
                 assert(flags?.split(' ').includes('/D' + define), name + ' missing /D' + define);
             }
             timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
-                ninjaSha256: hashBytes(ninja)};
+                ninjaSha256: digest.toUpperCase()};
             // Share the completed build's inputs across both architectures for this job only.
             const built = new Map([[graph, timings.cpuInputs.ninjaSha256]]), env = {...process.env};
             const runnerInputs = hashes([runner], built);

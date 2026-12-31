@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function verifyCrtCompat(wow) {
+export function verifyCrtCompat(wow, graphInput) {
     const worker = path.join(path.dirname(wow), 'worker');
     const read = file => fs.readFileSync(file, 'utf8');
     const native = path.join(wow, 'tests/crt');
@@ -16,7 +16,7 @@ export function verifyCrtCompat(wow) {
     assert.match(headers, /\(VALID\)/);
     assert.doesNotMatch(headers, /src[/\\](?:compat|mvdm-host|non-mvdm)[/\\]/i);
     for (const tree of [worker, wow]) {
-        const graph = read(path.join(tree, 'build.ninja')).replaceAll('\\', '/');
+        const graph = graphInput(path.join(tree, 'build.ninja')).source.replaceAll('\\', '/');
         assert.match(graph, /src\/lib-win32\/crt-compat\/crt_compat\.c/i);
         assert.doesNotMatch(graph, /src\/ntvdm-exe\/win32\/crt_compat\.c/i);
         if (tree === worker) assert.match(graph, /build ntvdm\.exe[^\r\n]*lib-crt-compat\.lib/i);
