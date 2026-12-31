@@ -779,18 +779,40 @@ result 0xf
 api 2,13
 mov [started-data],ax
 .wait_peer_exit:
+%ifdef CONSTRUCTION
+; WM_QUIT was requested, but only the receiver can confirm DestroyWindow.
+; Pump incoming sends and remove just the matching retirement receipt.
+peek 0x487,0x487,1
+test ax,ax
+jnz .retired
+%else
 push word [peer-data]
 api 2,47
 test ax,ax
 jz .peer_gone
-%ifdef CONSTRUCTION
-; Let USER dispatch incoming synchronous sends during peer destruction.
-; PM_NOREMOVE keeps posted messages for the explicit drain below.
-peek 0,0,0
 %endif
 call deadline
 api 1,29
 jmp .wait_peer_exit
+%ifdef CONSTRUCTION
+.retired:
+mov ax,[window-data]
+cmp [message-data],ax
+jne failed
+cmp word [message+2-data],0x487
+jne failed
+movzx eax,word [peer_task-data]
+cmp [message+6-data],eax
+jne failed
+mov ax,[peer-data]
+cmp [message+4-data],ax
+jne failed
+mov [retired_window-data],ax
+push ax
+api 2,47
+test ax,ax
+jnz failed
+%endif
 .peer_gone:
 send peer,0x460,0,0,0
 or ax,dx
@@ -840,6 +862,14 @@ call checkpoint
 push word [window-data]
 api 2,53
 require 20
+%ifdef CONSTRUCTION
+%ifdef RECEIVER
+mov ax,[window-data]
+mov [retired_window-data],ax
+post sender,0x487,ax,0,[task-data]
+require 56
+%endif
+%endif
 push32 procedure
 api 1,52
 push ds
@@ -1974,7 +2004,7 @@ data:
 times 32 db 0
 report:
 %ifdef CONSTRUCTION
-db 'MSG9'
+db 'MSGA'
 %else
 %ifdef PENDING_SEND
 db 'MSG8'
@@ -2057,6 +2087,7 @@ mdi_params: dw 0
 mdi_text: dw 0
 construction_help_calls: dw 0
 construction_help_freed: dw 0
+retired_window: dw 0
 %endif
 report_end:
 %ifdef CONSTRUCTION

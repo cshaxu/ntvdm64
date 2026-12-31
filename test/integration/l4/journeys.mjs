@@ -17,6 +17,7 @@ export const dosCases = {
     applications: familyMedia.map(([, label]) => label.slice(1)).filter(v => !remounts.includes(v)),
     ownership: ['622'],
     recovery: ['recovery'],
-    policy: ['policy']
+    policy: ['policy'],
+    dosonly: ['dosonly']
 };
 export const dosJourneys = Object.keys(dosCases);

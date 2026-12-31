@@ -113,7 +113,7 @@ export async function ownership(ctx, peer) {
 }
 
 export async function policy(ctx) {
-    const { home, launch, bin } = ctx;
+    const { home, launch } = ctx;
     const d = volume(ctx, 'DENY', 'E');
     home.com('POLICY', 'ZERO');
     home.copy(home.file('VDMBOOT.COM'), 'RENAMED.COM');
@@ -126,6 +126,13 @@ export async function policy(ctx) {
         ':end', 'ZERO.COM');
     await launch('nested', ['COMMAND.COM', '/c', home.file('DENY.BAT')], 0);
     assert.equal(home.read('DENIED'), 'PASS');
+}
+
+// DOSONLY is a private PIF configuration, independent of shared/nested startup.
+export async function dosOnly(ctx) {
+    const { home, launch, bin } = ctx;
+    const d = volume(ctx, 'DENY', 'E');
+    home.com('POLICY');
     executable(d);
     d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + home.file('HOST') + ' DENY 37',
         'if errorlevel 38 goto dos', 'if errorlevel 37 goto end', ':dos', 'echo DENY>RESULT', ':end', 'END.COM');

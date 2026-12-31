@@ -16,7 +16,7 @@ const variants = {
     external: { mask: 'EXTERNAL', provider: 'MSGHOST.DLL', signature: 'MSG6', words: 20, tail: 2 },
     cross: { mask: 70, provider: 'MSGHOSTCROSS.DLL', signature: 'MSG7', words: 23, tail: 1 },
     nonblock: { mask: 134, provider: 'MSGHOST_nonblock.DLL' }, // observer failure only
-    local: { mask: 'LOCAL', signature: 'MSG9', words: 36, tail: 6 },
+    local: { mask: 'LOCAL', signature: 'MSGA', words: 37, tail: 6 },
     loss: { mask: 1542, signature: 'MSG6', words: 30, tail: 5 }
 };
 
@@ -50,6 +50,11 @@ function task(file, receiver, {mask, signature, words: count}) {
         return row;
     });
     const last = rows.at(-1);
+    if (mask === 'LOCAL') {
+        const retired = last.at(-1);
+        assert(retired, 'Missing DestroyWindow receipt');
+        for (const row of rows) assert.equal(row.at(-1), row[1] === 6 || row[1] === 4 ? retired : 0);
+    }
     assert(last[3] && rows.every(row => row[3] === last[3]));
     assert(last[17] >= 12);
     assert.deepEqual(last.slice(18, 20), dual ? (receiver ? [5, 1] : [7, 2]) : [4, mask === 'LOCAL' && !receiver ? 3 : 1]);
@@ -138,7 +143,8 @@ async function exchange(run, bin, label, peer) {
         return;
     }
     assert.deepEqual(extra.slice(4), [1, 1]);
-    assert.deepEqual(s.extra.slice(7), [1, 0, 3, 3, 1, 1, 3, 1, 1]);
+    assert.equal(s.extra.at(-1), r.extra.at(-1), 'Retired HWND mismatch');
+    assert.deepEqual(s.extra.slice(7, -1), [1, 0, 3, 3, 1, 1, 3, 1, 1]);
     assert.deepEqual(r.extra.slice(7, 10), [0, 1, 0]);
     const wait = dwords(file('MSGWAIT.BIN'), 'WAIT', 14);
     assert.deepEqual(wait.slice(0, 6), [0, pid, tx, rx, thread, 0]);

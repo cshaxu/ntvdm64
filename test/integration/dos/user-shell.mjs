@@ -57,10 +57,11 @@ async function closeConsole(root, launcher, observer, banner) {
 if (import.meta.main) {
     const { PackageRoot, Observer, Surface, Monitor } =
         fixtureOptions(['PackageRoot', 'Observer', 'Surface'], ['Monitor']);
-    assert(['window', 'console', 'native'].includes(Surface));
+    assert(['window', 'console', 'native', 'streams'].includes(Surface));
     assert.equal(Surface === 'native', Boolean(Monitor));
     await withPhysicalRuntimeStage(PackageRoot, Observer,
         async (root, bin, retire, _, queryPid) => {
+            if (Surface === 'streams') return redirect(root, bin, Observer);
             if (Monitor) return runNative(root, bin, Observer, retire, Monitor);
             await runShellSession(root, bin, Observer, Surface, queryPid);
         },
@@ -373,10 +374,8 @@ async function observeCmd(cwd, bin, observer, monitor, run, wide) {
     }
 }
 
-async function runNative(root, bin, observer, retire, monitor) {
-    const launcher = path.join(bin, 'run16.exe');
+async function redirect(root, bin, observer) {
     const env = shellEnvironment(bin);
-    const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     // A redirected invocation from the outer CMD must not acquire a
     // console or expand the pipeline inside the child. Keep one shell.
     // VER and the first redirected line share stdout. Append and the pipe
@@ -399,6 +398,12 @@ async function runNative(root, bin, observer, retire, monitor) {
     assert.match(redirected, /REDIRECT-ONE\s+APPEND-TWO/);
     assert.equal(read(path.join(root, 'pipe.txt')).trim(), 'PIPE-THREE');
     assert.match(redirected, /Microsoft Windows \[Version/);
+}
+
+async function runNative(root, bin, observer, retire, monitor) {
+    const launcher = path.join(bin, 'run16.exe');
+    const env = shellEnvironment(bin);
+    const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     script(root, 'm.cmd', [
         'if "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wide',
         'call outer.cmd', 'if not "%errorlevel%"=="23" exit /b 92', 'goto memory',

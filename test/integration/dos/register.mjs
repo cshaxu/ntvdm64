@@ -40,6 +40,9 @@ export function register({ setupGate, node, join, report, integration, sourceArg
                 ...sourceArgs, '--output-root', path.join(out, 'bridge'),
                 '--full-deadlines', options.FullDeadlines ?? '0'
             ]), 'dos-bridge', null),
+            lease(() => node(integration + 'dos/user-shell.mjs', [
+                ...sourceArgs, '--surface', 'streams'
+            ]), 'dos-streams', null),
             ...['vt', 'presentation', 'return'].map(name =>
                 lease(() => projectTerminal(observer, out, name), 'dos-' + name, null))]);
         checkPair(starts);

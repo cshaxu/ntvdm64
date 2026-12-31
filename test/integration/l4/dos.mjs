@@ -10,7 +10,7 @@ import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/
 import { testMedia } from '../../support/test-media.mjs';
 import { dosCases, kernels } from './journeys.mjs';
 import { applications } from './dos-user.mjs';
-import { ownership, policy, recovery } from './dos-lifecycle.mjs';
+import { ownership, policy, dosOnly, recovery } from './dos-lifecycle.mjs';
 
 const input = fixtureOptions(['System32Root', 'Observer', 'WindowReader', 'BootRoot',
     'Journey', 'RunRoot']);
@@ -108,6 +108,7 @@ async function run(id, stage, bin, _, empty, processPid) {
         worker: () => processPid('worker'), reader: input.WindowReader, evidence: input.RunRoot };
     try {
         if (id === 'policy') await policy(session);
+        else if (id === 'dosonly') await dosOnly(session);
         else if (id === 'recovery') await recovery(session);
         else if (id === '622') await ownership(session, sub => applications(session, id, sub));
         else await applications(session, id);
