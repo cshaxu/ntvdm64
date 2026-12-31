@@ -118,8 +118,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         // loss itself must retire both workers and the native process tree.
         client.done = runConsole(observer, [image('run16'), cwd, '-', ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
-            ...options, env, timeout: 36000,
-            onSpawn: resolve
+            ...options, env, timeout: 36000, onSpawn: resolve
         }).then(receipt => ({receipt}), error => ({error})).finally(() => { client.ended = true; resolve(0); });
         launches.push(client.done);
         return client;
@@ -128,15 +127,16 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     async function tree(client, native) {
         const pid = await client.started;
         assert(pid, client.name);
-        return observeTree(observer, cwd, bin, pid, controller.signal, native);
+        const rows = await observeTree(observer, cwd, bin, pid, controller.signal, native);
+        return {...rows, desktop: 'NTVDMConsoleTest-' + pid};
     }
 
-    async function manage(id, command, args = []) {
+    async function manage(command, id = instance, ...args) {
         const result = await runOwned(monitor, [command, ...args.map(String), '--id=' + id], {...options, timeout: 18000});
         assert.equal(result.exit, 0, command + ' ' + result.stderr + result.stdout);
         return result.stdout;
     }
-    const snapshot = async (id = instance) => JSON.parse(await manage(id, '--tree-json'));
+    const snapshot = async id => JSON.parse(await manage('--tree-json', id));
 
     // Closing the DOS root must not retire the same service's live WOW worker.
     async function replacePeer(wow) {
@@ -156,7 +156,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         const codes = await withPins(observer, [{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
             assert(!dos.ended, 'DOS peer exited before close');
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
-            assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
+            assert.match(await manage('--close-node', instance, 1, root.pid), /accepted selected live node close/);
         });
         assert.deepEqual(codes, [0, 255]);
         await returned(dos, 0);
@@ -166,17 +166,10 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         return {closedRoot: root.key, native, live: await tree(wow, true)};
     }
 
-    async function drive(client, worker, restart) {
-        const desktop = 'NTVDMConsoleTest-' + (await client.started);
-        const id = String(worker.pid);
-        const result = restart
-            ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', '1', desktop, '--keep-open'],
-                {...options, timeout: 60000})
-            : await runOwned(tool('wow-mine-host.exe'), [id, desktop, out('loss-board'), '0', '--ready-only'],
-                {...options, timeout: 12000});
-        assert.equal(result.exit, 0, client.name + ' ' + result.stderr);
-        if (restart) assert.match(result.stdout, /^PASS menu dialog and parent recovery\r?$/m);
-        else assert.match(result.stdout, /^PASS owned private-desktop game ready;/m);
+    async function drive(exe, args, timeout, expected) {
+        const result = await runOwned(tool(exe), args, {...options, timeout});
+        assert.equal(result.exit, 0, exe + ' ' + result.stderr);
+        assert.match(result.stdout, expected);
     }
 
     async function restart(send, survivorPid) {
@@ -186,11 +179,14 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         const next = launch('restart');
         const fresh = await tree(next);
         assert.notEqual(fresh.worker.pid, survivorPid);
-        await drive(next, fresh.worker, true);
-        mark = timed(mark, 'restart menu');
-        await send('R', 'restored', 12000);
-        mark = timed(mark, 'monitor restored');
-        assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
+        // R waits for the live WIN16 row. The game menu has no dependency
+        // on that repaint. Both must succeed before closing the new task.
+        const menu = drive('wow-multi-dialog.exe',
+            [String(fresh.worker.pid), 'winmine', '1', fresh.desktop, '--keep-open'],
+            60000, /^PASS menu dialog and parent recovery\r?$/m);
+        await join([menu, send('R', 'restored', 12000)]);
+        mark = timed(mark, 'restart menu and monitor restored');
+        assert.match(await manage('--close-wow-task'), /accepted selected live node close/);
         await returned(next, 0);
         timed(mark, 'close WOW task');
         return fresh.worker.pid;
@@ -199,9 +195,10 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     try {
         const wow = launch('wow');
         const initial = await tree(wow);
-        const [{closedRoot, native, live}, , survivorPid] = await join([
-            replacePeer(wow), drive(wow, initial.worker, false), primaryWorker
-        ]);
+        const board = drive('wow-mine-host.exe',
+            [String(initial.worker.pid), initial.desktop, out('loss-board'), '0', '--ready-only'],
+            12000, /^PASS owned private-desktop game ready;/m);
+        const [{closedRoot, native, live}, , survivorPid] = await join([replacePeer(wow), board, primaryWorker]);
         assert.notEqual(initial.worker.pid, survivorPid);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);

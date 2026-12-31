@@ -1,6 +1,6 @@
 import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
-import { withSurface } from '../observation/surface.mjs';
+import { withSurface, surfaceHash } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -138,6 +138,8 @@ async function paintedFrame(kind,label,dx,dy,paintTimeout,capture,win3,before) {
         } else if(verifyWindowedText(frame,null,kind))break;
         // No further input until the requested client has actually painted.
         if(performance.now()>=until){
+            console.error('Editor paint samples',sample+1,'before',before&&surfaceHash(before.file),
+                'last',surfaceHash(frame.file));
             assert.fail('Missing editor paint at '+label+' at '+dx+','+dy+' '+reason);
         }
         await delay(win3 && sample<2 ? 24 : 80);
@@ -274,7 +276,7 @@ async function play(disk,{observe,safePowerOff}) {
     const inputTimings=[];
     Object.assign(disk,{frames:[],roundtrips:[],inputTimings,output});
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
-    let last=performance.now(),wake,sequence=0;
+    let last=performance.now(),wake,sequence=0,active;
     // Notifications can coalesce while the guest is still writing the packet.
     function waitRequest() {
         if(!win3)return delay(20);
@@ -320,12 +322,14 @@ async function play(disk,{observe,safePowerOff}) {
         }
         const io={frontend,send,capture,readFrame,keyEdges:keyboard(),audio};
         for(let packet=first??await nextRequest(io);packet;packet=await nextRequest(io)){
+            active=packet;
             const received=performance.now(), {buttons,next,batch,dx}=packet;
             if(!win3 && ((buttons>=0x3000 && buttons<0x4000)||buttons===0x8000))await checkOwner(frontend);
             await dispatch(disk,io,packet);
             if(!win3 && buttons===0x8000)await checkOwner(frontend);
             await acknowledge(patch,next,deadline);
             sequence=next;
+            active=undefined;
             const now=performance.now();
             inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
                 requestGapMs:Math.round(received-last),serviceMs:Math.round(now-received)});
@@ -350,6 +354,14 @@ async function play(disk,{observe,safePowerOff}) {
                 return exercise(pid,send,shot,readFrame,first);
             }));
         return {audioError:await audio};
+    } catch(error) {
+        // A controller can exit before its current request has an ACK.
+        // Completed timings alone would incorrectly implicate the prior key.
+        console.error('Win'+disk.version+' editor progress',{observerPid,done,
+            acknowledged:sequence,operation:active?.buttons.toString(16),
+            packet:active?.request.toString('hex'),frames:disk.frames.length,
+            fullscreen:disk.roundtrips.length,msSinceAck:Math.round(performance.now()-last)});
+        throw error;
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);

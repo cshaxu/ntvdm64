@@ -50,14 +50,14 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
     }
     async function frame(kind,suffix,pattern,timeout=10000,stable=false) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
-        let previous, cai=false, last='no frame', pause=16;
+        let previous, status, cai=false, pause=16;
         do {
             const {status:result,text}=await readFrame();
+            status=result;
             if(result===0) {
-                last=text.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text)) && (!stable || text===previous)) return text;
                 previous=text;
-            }
+            } else if(stable) previous=undefined;
             if(result===71 && kind==='text' && !cai) {
                 // The Window can vanish before the new Console reader is ready.
                 // Wait for EDIT's actual text projection before requesting Window.
@@ -76,21 +76,31 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
             await delay(pause);
             pause=Math.min(50,pause*2);
         } while(performance.now()<until);
-        await captureFailure(base);
-        assert.fail('Expected '+kind+' frame at '+suffix+' last '+last);
+        // Summarize only the final in-memory response. The Console and
+        // surface can already have disappeared while changing readers.
+        if(previous) console.error(base, {menu:menu.test(previous),
+            help:/Removes currently loaded file from memory/i.test(previous),
+            tracking:/Enter=Display Menu/i.test(previous), document:seed.test(previous)});
+        try { await captureFailure(base); }
+        catch(error) { console.error('Fullscreen diagnostics unavailable',error); }
+        const last=previous?.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
+        assert.fail('Expected '+kind+' frame at '+suffix+' status '+status+' cai='+cai+' last '+(last??'no frame'));
     }
-    await frame('graphics','initial');
     const menu=/Save As|New File/i;
+    await frame('graphics','initial');
     for(const round of singleRound ? [singleRound] : [1,2]) {
         await chord();
         // Alt+Enter can leave EDIT tracking its menu bar. Dismiss that state
         // before checking the document, even when the menu obscures the seed.
         const stop=performance.now()+10000;
-        const initial=await frame('text','full'+round,win3 ? seed : /Enter=Display Menu|seedB/);
+        // Alt-up can reach EDIT after its first text paint. The seed is also
+        // visible behind a menu. Check the reader state before the click.
+        const documentReady=/Press ALT to activate menus/i;
+        const initial=await frame('text','full'+round,win3 ? seed : /Enter=Display Menu|seedB/,10000,win3);
         const tracking=/Enter=Display Menu/i.test(initial);
         if (tracking) await tap(1,escape);
-        if (tracking || (win3 && !/Press ALT to activate menus/i.test(initial))) {
-            const text=await frame('text','document'+round,win3?/Press ALT to activate menus/i:seed,stop-performance.now());
+        if (tracking || (win3 && !documentReady.test(initial))) {
+            const text=await frame('text','document'+round,win3?documentReady:seed,stop-performance.now(),win3);
             assert.match(text,seed);
         } else assert.match(initial,seed);
         const deadline=performance.now()+5000;

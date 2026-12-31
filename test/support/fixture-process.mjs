@@ -303,28 +303,69 @@ export async function buildFixture(args, options) {
 // Per-runner totals, including simultaneous launches. Neither command lines
 // nor environment values belong in the timing receipt.
 export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
-export async function runOwned(file, args, {
-    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput, progress, leafProcess = false
-}) {
-    signal?.throwIfAborted();
-    if (stdout === undefined && stderr === undefined) capture ??= {};
+
+function instanceArguments(file, args) {
     // Select only the observed root launch, never rewrite nested command tails.
     const leaf = path.basename(file).toLowerCase();
-    const instance = '--id=' + process.pid;
+    const withId = at => args[at]?.startsWith('--id=') ? args : args.toSpliced(at, 0, '--id=' + process.pid);
     if (leaf === 'console-startup-observer.exe' && args.length >= 4 &&
         !args[0].startsWith('--') && !args.includes('--observe-run16-id')) {
         const child = path.basename(args[0]).toLowerCase();
         if (child === 'run16.exe' && !args[3].startsWith('--id=')) {
             const at = args.at(-1) === '--observer-own-job' ? args.length - 1 : args.length;
-            args = [...args.slice(0, at), '--observe-run16-id', String(process.pid), ...args.slice(at)];
+            return args.toSpliced(at, 0, '--observe-run16-id', String(process.pid));
         }
         if (child === 'cmd.exe' && args[5]?.toLowerCase() === 'call' &&
-            /[\\/]run16\.exe$/i.test(args[6]) && !args[7]?.startsWith('--id='))
-            args = [...args.slice(0, 7), instance, ...args.slice(7)];
+            /[\\/]run16\.exe$/i.test(args[6])) return withId(7);
     }
-    if (leaf === 'monitor-rpc-test.exe' && !args.at(-1)?.startsWith('--id=')) args = [...args, instance];
-    if (['run16.exe', 'ntmon.exe', 'ntsrv.exe'].includes(leaf) && !args[0]?.startsWith('--id='))
-        args = [instance, ...args];
+    if (leaf === 'monitor-rpc-test.exe' && !args.at(-1)?.startsWith('--id=')) return withId(args.length);
+    return ['run16.exe', 'ntmon.exe', 'ntsrv.exe'].includes(leaf) ? withId(0) : args;
+}
+
+function launchOwned(file, args, options, { stdin, stdout, stderr, capture, overwrite, onMessage }) {
+    if (!capture) {
+        checkedPath(stdout, { cache: true });
+        if (stderr !== undefined) checkedPath(stderr, { cache: true });
+    }
+    const opened = [];
+    function open(file, mode = overwrite ? 'w' : 'wx') {
+        const fd = fs.openSync(file, mode);
+        opened.push(fd);
+        return fd;
+    }
+    try {
+        const output = capture ? 'pipe' : open(stdout);
+        const error = capture || stderr === undefined ? output : open(stderr);
+        // The suite supplies null stdin. Reuse it for captured streams.
+        let input = capture ? 0 : 'ignore';
+        if (stdin !== undefined) input = Buffer.isBuffer(stdin) ? 'pipe' : open(stdin, 'r');
+        const stdio = [input, output, error];
+        if (onMessage) stdio.push('ipc');
+        const begin = performance.now();
+        const child = spawn(file, args, { ...options, stdio });
+        const spawned = performance.now();
+        ++ownedTimes.starts;
+        if (process.env.NTVDM_TRACE_ENTRY === 'images')
+            (ownedTimes.images ??= []).push([child.pid, path.basename(file)]);
+        ownedTimes.spawnMs += spawned - begin;
+        child.once('exit', () => {
+            const exited = performance.now();
+            ownedTimes.lifetimeMs += exited - spawned;
+            child.once('close', () => { ownedTimes.drainMs += performance.now() - exited; });
+        });
+        return child;
+    } finally {
+        for (const fd of opened) fs.closeSync(fd);
+    }
+}
+
+export async function runOwned(file, args, {
+    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo,
+    windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput, progress, leafProcess = false
+}) {
+    signal?.throwIfAborted();
+    if (stdout === undefined && stderr === undefined) capture ??= {};
+    args = instanceArguments(file, args);
     // Pass the inactive handoff through nested test runners only. Keep
     // explicit environments, native observers and guest processes untouched.
     if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
@@ -334,40 +375,10 @@ export async function runOwned(file, args, {
             NTVDM_TEST_LOGON: testLogon, NTVDM_TEST_DESKTOP: desktopReport };
     }
     const started = new Date().toISOString();
-    const flags = overwrite ? 'w' : 'wx';
-    if (!capture) {
-        checkedPath(stdout, { cache: true });
-        if (stderr !== undefined) checkedPath(stderr, { cache: true });
-    }
-    const output = capture ? 'pipe' : fs.openSync(stdout, flags);
-    let errorOutput;
-    let input;
-    let child;
-    let spawned, exited;
-    try {
-        if (capture) errorOutput = 'pipe';
-        else if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
-        if (stdin !== undefined) input = Buffer.isBuffer(stdin) ? 'pipe' : fs.openSync(stdin, 'r');
-        if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
-            env = { ...env, ...tempPaths(env) };
-        const begin = performance.now();
-        child = spawn(file, args, {
-            cwd, env, windowsVerbatimArguments,
-            // The L0 parent supplies a null stdin. Reuse the descriptor when
-            // capturing both streams so Windows need not create a new console.
-            stdio: [input ?? (capture ? 0 : 'ignore'), output, errorOutput ?? output, ...(onMessage ? ['ipc'] : [])]
-        });
-        spawned = performance.now();
-        ++ownedTimes.starts;
-        if (process.env.NTVDM_TRACE_ENTRY === 'images')
-            (ownedTimes.images ??= []).push([child.pid, path.basename(file)]);
-        ownedTimes.spawnMs += spawned - begin;
-        child.once('exit', () => { exited = performance.now(); });
-    } finally {
-        if (typeof input === 'number') fs.closeSync(input);
-        if (!capture) fs.closeSync(output);
-        if (!capture && errorOutput !== undefined) fs.closeSync(errorOutput);
-    }
+    if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
+        env = { ...env, ...tempPaths(env) };
+    const child = launchOwned(file, args, {cwd, env, windowsVerbatimArguments},
+        {stdin, stdout, stderr, capture, overwrite, onMessage});
     let timer, expire;
     if (capture) {
         for (const stream of ['stdout', 'stderr']) {
@@ -416,10 +427,6 @@ export async function runOwned(file, args, {
             reject(error);
         });
         child.once('close', (exit, exitSignal) => {
-            if (exited) {
-                ownedTimes.lifetimeMs += exited - spawned;
-                ownedTimes.drainMs += performance.now() - exited;
-            }
             clear();
             if (failure || exitSignal || exit === null) {
                 reject(failure ?? new Error('Owned process interrupted: ' + file));

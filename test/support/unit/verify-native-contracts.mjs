@@ -997,16 +997,26 @@ async function runCase(verify, context) {
     delete timings.evidence.pending;
 }
 
-async function runProfile(name, profile, destination, frozen, timings) {
+function inspectMap(cache, {file:leaf, required = [], reject}) {
+    const file = path.join(cache, leaf);
+    const bytes = fs.readFileSync(file);
+    const map = bytes.toString('utf8');
+    for (const marker of required) assert.match(map, marker);
+    if (reject) assert.doesNotMatch(map, reject);
+    return {file, sha256:hashBytes(bytes)};
+}
+
+async function runProfile(name, {profile, frozen, executions}, destination, timings) {
     const {evidence} = timings;
     const architectures = profile.architectures;
     const shared = new Set(timings.shared?.filter(row => row.profile === name).map(row => row.case));
+    const separate = architectures.length > 1 && profile.cases.length > 1;
+    const dual = architectures.length > 1 && !separate;
+    const graph = buildGraph(profile);
+    const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
     for (const arch of architectures) {
-        const separate = architectures.length > 1 && profile.cases.length > 1;
         const out = separate ? path.join(destination, arch) : destination;
         if (timings.buildOnly) checkedPath(out, {buildOnly:true, mkdir:true});
-        const dual = architectures.length > 1 && !separate;
-        const graph = buildGraph(profile);
         const cache = path.join(repo, graph === 'worker' || graph === 'wow32'
             ? unitProductRoot(arch) + '/' + graph
             : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
@@ -1015,14 +1025,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
         if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
         if (timings.buildOnly) continue;
         const report = evidence[arch] = {};
-        if (profile.map) {
-            const file = path.join(cache, profile.map.file);
-            const bytes = fs.readFileSync(file);
-            const map = bytes.toString('utf8');
-            for (const marker of profile.map.required ?? []) assert.match(map, marker);
-            if (profile.map.reject) assert.doesNotMatch(map, profile.map.reject);
-            report.map = {file, sha256: hashBytes(bytes)};
-        }
+        if (profile.map) report.map = inspectMap(cache, profile.map);
         // A module batch runs once for all its profiles. Freeze its complete
         // generated input set before the first load, including locator targets.
         const batch = timings.batch?.get(arch);
@@ -1036,10 +1039,9 @@ async function runProfile(name, profile, destination, frozen, timings) {
             };
         }
         const cwd = batch || profile.inOutput ? timings.cwd : repo;
-        const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
         if (loaded) await loadModules(batch, cache, arch, cwd, timings);
         const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd};
-        for (const item of profile.executions?.(profile.cases) ?? profile.cases) await runCase(item, context);
+        for (const item of executions) await runCase(item, context);
         // Subsequent module receipts only consume captured streams.
         if (batch && !loaded && !profile.matrix && !profile.cases.some(item => item.separateProcess)) continue;
         for (const [file, hash] of Object.entries(frozenGenerated)) {
@@ -1110,6 +1112,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         const layer = profile.cases.length
             ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
             : unitLayer(profile.component);
+        const executions = profile.executions?.(profile.cases) ?? profile.cases;
         let batch;
         if (moduleProfiles.has(name)) {
             if (profile.worker && profile.map) {
@@ -1126,7 +1129,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             if (!batches.has(key)) batches.set(key, new Map());
             batch = batches.get(key);
             // A private desktop or process-lifetime assertion needs a separate process.
-            const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
+            const items = executions.filter(item => !item.separateProcess);
             for (const arch of profile.architectures) {
                 if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set()});
                 const group = batch.get(arch);
@@ -1135,7 +1138,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                 group.items.push(...items.map(item => ({...item, profile:name, timeout:item.timeout ?? profile.timeout ?? 30000})));
             }
         }
-        runs.set(name, {profile, frozen: prebuildInputs(profile), layer, batch});
+        runs.set(name, {profile, executions, frozen: prebuildInputs(profile), layer, batch});
         const buildTargets = batch ? [...new Set(profile.cases.map(item => item.separateProcess ? item.unitTarget : 'unit-' + path.basename(item.image)))]
             : profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
@@ -1180,13 +1183,13 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
 
     async function verifyBuild() {
         assert(buildTestInputs);
-        for (const [name, {profile, frozen}] of runs) {
-            if (!profile.audit) continue;
+        for (const [name, spec] of runs) {
+            if (!spec.profile.audit) continue;
             const destination = path.join(output, name);
             fs.mkdirSync(destination, {recursive:true});
             timings.evidence ??= {};
             const evidence = timings.evidence[name] = {};
-            await runProfile(name, profile, destination, frozen, {
+            await runProfile(name, spec, destination, {
                 buildOnly: true, rejections: timings.rejections, evidence
             });
         }
@@ -1198,11 +1201,11 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         const env = {...process.env};
         await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
             const destination = names.length > 1 ? path.join(output, name) : output;
-            const {profile, frozen, batch} = runs.get(name);
-            const local = {batch, cases, cwd, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
+            const spec = runs.get(name);
+            const local = {batch:spec.batch, cases, cwd, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
             timings.evidence ??= {};
             local.evidence = timings.evidence[name] = {};
-            await runProfile(name, profile, destination, frozen, local);
+            await runProfile(name, spec, destination, local);
             timings.processes += local.processes;
         }, schedule, name => {
             const {profile, layer} = runs.get(name);

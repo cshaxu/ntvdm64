@@ -61,11 +61,13 @@ function prompt(patch, id, executable) {
 async function menu({ buttons, dx, dy, next, capture, send, document }) {
     const target = buttons === 0x3005 ? 'item' : 'closed';
     const deadline = performance.now() + 3000;
-    let dismissed = false, last;
+    let dismissed = false, last, first, changes = 0;
     for (let sample = 0; performance.now() < deadline; sample++) {
         const image = await capture('menu-' + next + '-' + sample);
         const state = fileMenuState({ file: image, x: dx, y: dy }, document);
         if (state === target) return;
+        first ??= state;
+        if (last && last !== state) changes++;
         last = state;
         if (target === 'closed' && state === 'heading' && !dismissed) {
             await send('--key', 1, 196609, 1, 0, 1, 196609, 0, 0);
@@ -73,7 +75,8 @@ async function menu({ buttons, dx, dy, next, capture, send, document }) {
         }
         await sleep(80);
     }
-    assert.fail('File menu did not reach ' + target + ' from ' + last + ' at ' + dx + ',' + dy + ' dismissed=' + dismissed);
+    assert.fail('File menu did not reach ' + target + ' at ' + dx + ',' + dy +
+        ' first=' + first + ' last=' + last + ' changes=' + changes + ' dismissed=' + dismissed);
 }
 
 async function launch(session, play) {
