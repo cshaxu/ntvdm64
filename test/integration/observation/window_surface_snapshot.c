@@ -47,7 +47,8 @@ done:
 }
 
 // One S request, one length-prefixed frame. Preserve the exact top-down
-// byte representation used by the desktop signatures. Zero means no surface.
+// bytes used by desktop signatures. Zero clears the baseline. One means
+// a fresh read matched the last valid frame, including its dimensions.
 static BOOL send_bytes(const void *data,DWORD count) {
     DWORD written;
     return WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),data,count,&written,NULL)&&written==count;
@@ -58,6 +59,8 @@ int main(int argc,char **argv) {
     HDESK desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE);
     if(!desktop)return 65;
     int request;
+    void *previous=NULL;
+    BITMAPINFOHEADER prior={0};
     while((request=getchar())=='S') {
         EnumDesktopWindows(desktop,visit,0);
         BITMAPFILEHEADER header={0};
@@ -65,12 +68,22 @@ int main(int argc,char **argv) {
         header.bfOffBits=sizeof(header)+sizeof(info);
         DWORD length=pixels?header.bfOffBits+size:0;
         header.bfSize=length;
+        if(pixels && previous && !memcmp(&prior,&info,sizeof(info)) && !memcmp(previous,pixels,size)) {
+            DWORD repeat=1;
+            free(pixels);
+            pixels=NULL;
+            if(!send_bytes(&repeat,sizeof(repeat)))break;
+            continue;
+        }
         BOOL sent=send_bytes(&length,sizeof(length)) &&
             (!pixels || (send_bytes(&header,sizeof(header)) && send_bytes(&info,sizeof(info)) && send_bytes(pixels,size)));
-        free(pixels);
+        free(previous);
+        previous=pixels;
+        prior=info;
         pixels=NULL;
         if(!sent)break;
     }
+    free(previous);
     CloseDesktop(desktop);
     return request==EOF && !ferror(stdin)?0:64;
 }

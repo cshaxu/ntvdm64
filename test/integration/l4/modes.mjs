@@ -175,12 +175,12 @@ export async function modes(options) {
     const { version, addon, chain, boot } = options;
     const { disk, win, profiles, paired, selector, prelude } = prepareModes(options);
     const start = Date.now();
-    const trace = profiles && process.env.NTVDM_TRACE_ENTRY;
+    const trace = process.env.NTVDM_TRACE_ENTRY;
     let last = start;
     function checkpoint(label) {
         if (!trace) return;
         const now = Date.now();
-        console.log('Win31 desktop ' + label + ' ms ' + (now - last));
+        console.log('Win' + version + ' desktop ' + label + ' ms ' + (now - last));
         last = now;
     }
     await boot(async ui => {
@@ -188,11 +188,11 @@ export async function modes(options) {
         await ui.send('run.bat\r');
         if (prelude) {
             await runCheck(ui, version, profiles);
-            checkpoint('mini File Run');
+            checkpoint(prelude + ' File Run');
             const marker = prelude + '-EXIT';
             const groups = disk(prelude + '.INI');
             await ui.until(marker, async () => fs.existsSync(groups) && (await ui.screen()).includes(marker));
-            checkpoint('mini return');
+            checkpoint(prelude + ' return');
             if (profiles) {
                 // Keep the same Window across the four subsequent boots.
                 await ui.selectWindow(frame => frame.includes(marker));

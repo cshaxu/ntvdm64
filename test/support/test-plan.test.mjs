@@ -643,7 +643,16 @@ test('surface pipe preserves fragmented frames, crops and unavailable windows', 
     assert(matchesSurface(image, 2, 1, rgb => rgb(1, 0) === 0x1a0a0d));
     assert.equal(surfaceHash(image, '1,0,2,1'), surfaceHash(frame.subarray(58)));
     assert.throws(() => surfaceHash(image, '0,0,3,1'));
-    assert.equal((await readSurface(input)).length, 0);
+    const repeat = Buffer.from([1,0,0,0]);
+    assert.equal(await readSurface(stream(repeat.subarray(0,2),repeat.subarray(2)), image), image);
+    const absent = await readSurface(input, image);
+    assert.equal(absent.length, 0);
+    for (const prior of [undefined, absent])
+        await assert.rejects(readSurface(stream(repeat), prior), /Invalid repeated/);
+    await assert.rejects(readSurface(stream(Buffer.from([1,0,0,0,1])), image), /Invalid repeated/);
+    const changed = Buffer.from(record);
+    changed[changed.length - 1] ^= 1;
+    assert.deepEqual(await readSurface(stream(changed), image), changed.subarray(4));
     await assert.rejects(readSurface(stream(record.subarray(0, 8))), /Truncated/);
     await assert.rejects(readSurface(stream(Buffer.concat([record, Buffer.alloc(1)]))), /Oversized/);
     await assert.rejects(readSurface(stream(Buffer.alloc(4, 255))));

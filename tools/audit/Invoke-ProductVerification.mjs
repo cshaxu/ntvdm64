@@ -93,7 +93,7 @@ async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbati
         });
         if (process.env.NTVDM_TRACE_ENTRY && supervise)
             for (const row of capture.stdout.split(/\r?\n/))
-                if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {')) console.log(row);
+                if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {') || row.startsWith('surface pid ')) console.log(row);
         if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file));
         if (result.exit !== 0) throw Error('Command failed: ' + path.basename(file) + ' exit ' + result.exit);
         return capture.stdout;

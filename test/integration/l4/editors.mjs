@@ -83,7 +83,13 @@ async function launch(session, play) {
     const { c, win, patch, PriorMode } = session;
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
-    let checkGrid;
+    let checkGrid, last;
+    function mark(label) {
+        if (!process.env.NTVDM_TRACE_ENTRY) return;
+        const now = performance.now();
+        if (last) console.log('Win' + version, label, 'ms', Math.round(now - last));
+        last = now;
+    }
     if (multimedia) {
         checkGrid = await prepareEditorGrid(session);
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
@@ -95,11 +101,19 @@ async function launch(session, play) {
     async function start(ui) {
         await ui.selectWindow(frame => frame.trimEnd().endsWith('C:\\>'));
         await ui.type('EDITORS.BAT');
+        mark('enhanced command');
         if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
         await runCheck(ui, version);
         assert(fs.statSync(swap).size > 0);
     }
-    const run=action=>play({ observe: context => observeWin3({ ...context, action }) });
+    const run = action => {
+        mark('start');
+        return play({ observe: context => observeWin3({ ...context, async action(ui) {
+            mark('DOS ready');
+            await action(ui);
+            mark('desktop dispatch');
+        } }) });
+    };
     if (PriorMode) {
         await modes({c,version,mode:PriorMode,chain:true,
             boot:exercise=>run(async ui=>{
@@ -109,6 +123,7 @@ async function launch(session, play) {
                     const screen=await ui.screen();
                     return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
                 });
+                mark('prior modes');
                 await start(ui);
             })});
     } else await run(start);

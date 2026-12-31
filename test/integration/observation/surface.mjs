@@ -32,7 +32,7 @@ export function surfaceHash(frame, region) {
 
 // One request at a time. A pipe chunk can split the length or contain
 // both the length and the first pixels. Do not decode binary data as text.
-export async function readSurface(input) {
+export async function readSurface(input, previous) {
     let frame, used = 0;
     const prefix = Buffer.alloc(4);
     for (;;) {
@@ -44,6 +44,10 @@ export async function readSurface(input) {
             used += took;
             if (used < 4) continue;
             const length = prefix.readUInt32LE();
+            if (length === 1) {
+                assert(previous?.length && chunk.length === took, 'Invalid repeated surface');
+                return previous;
+            }
             assert(length === 0 || (length >= header && length <= header + limit * limit * 4));
             frame = Buffer.allocUnsafe(length);
             chunk = chunk.subarray(took);
@@ -61,13 +65,21 @@ export async function readSurface(input) {
 export function withSurface(exe, pid, desktop, run) {
     return withObserverProcess(exe, [String(pid), desktop], async child => {
         const input = child.stdout[Symbol.asyncIterator]();
-        return run(async () => {
+        // Consumers only inspect the returned frame. Keep history local to this pipe.
+        let previous, shots = 0, saved = 0;
+        const result = await run(async () => {
             const timer = setTimeout(() => child.kill(), 10000);
             try {
                 child.stdin.write('S');
-                return await readSurface(input);
+                const image = await readSurface(input, previous);
+                shots++;
+                if (image === previous) saved += image.length;
+                previous = image;
+                return image;
             } finally { clearTimeout(timer); }
         });
+        if (process.env.NTVDM_TRACE_ENTRY) console.log('surface pid', pid, 'samples', shots, 'saved bytes', saved);
+        return result;
     });
 }
 
