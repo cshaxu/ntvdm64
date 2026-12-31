@@ -53,17 +53,18 @@ if (import.meta.main) {
 }
 
 export async function checkTools(lease, join, products) {
-    const { infrastructure } = await import('./tool-proof.mjs');
+    const { infrastructure, certify } = await import('./tool-proof.mjs');
     const batches = new Map();
-    let certify;
     await lease(async () => {
-        certify = infrastructure(products);
+        const pending = infrastructure(products);
         for (const group of ['support','tools']) for (const {file, shared} of toolCatalog(process.cwd(), group).physical) {
+            const input = pending(file);
+            if (!input) continue;
             const key = shared ? 'shared' : file;
             if (!batches.has(key)) batches.set(key, []);
-            batches.get(key).push(file);
+            batches.get(key).push(input);
         }
     }, 'tool-inputs');
-    await join([...batches.values()].map(files =>
-        lease(() => certify(files, execute), files.map(file => path.basename(file)).join('+'))));
+    await join([...batches.values()].map(work =>
+        lease(() => certify(work, execute), work.map(({file}) => path.basename(file)).join('+'))));
 }

@@ -17,27 +17,30 @@ export function moduleBatchArgs(cases) {
 // cannot stand in for the final per-case receipt.
 export function moduleBatchReceipts(stdout, cases, onReceipt) {
     const elapsed = [];
-    for (const line of stdout.split(/\r?\n/)) {
-        if (!line.startsWith('CTEST_RESULT ')) continue;
+    let start = 0;
+    for (const marker of stdout.matchAll(/^CTEST_RESULT [^\n]*(?:\n|$)/gm)) {
         const index = elapsed.length, item = cases[index];
-        const match = /^CTEST_RESULT (\d+) (-?\d+) (\d+)$/.exec(line);
+        const match = /^CTEST_RESULT (\d+) (-?\d+) (\d+)\r?\n?$/.exec(marker[0]);
         assert(item && match && Number(match[1]) === index, 'Invalid module receipt at ' + (item?.name ?? index));
         assert.equal(Number(match[2]), 0, item.name + ' exited ' + match[2]);
         const ms = Number(match[3]);
         assert(Number.isSafeInteger(ms), 'Invalid duration: ' + item.name);
         elapsed.push(ms);
-        onReceipt?.(index, ms);
+        const next = marker.index + marker[0].length;
+        onReceipt?.(index, ms, start, marker.index, next);
+        start = next;
     }
     assert.equal(elapsed.length, cases.length, 'Missing module receipt: ' + cases[elapsed.length]?.name);
     return elapsed;
 }
 
-export function moduleOutputs(stdout, cases) {
-    const times = moduleBatchReceipts(stdout, cases);
-    const parts = stdout.split(/^CTEST_RESULT .+\r?\n/m);
-    assert.equal(parts.length, cases.length + 1);
-    assert.equal(parts.pop(), '');
-    return parts.map((text, i) => ({stdout:text, elapsedMs:times[i]}));
+function moduleOutputs(stdout, cases) {
+    const rows = [];
+    moduleBatchReceipts(stdout, cases, (i, elapsedMs, start, end, next) => {
+        if (i === cases.length - 1) assert(next === stdout.length && stdout.endsWith('\n'));
+        rows.push({stdout:stdout.slice(start, end), elapsedMs});
+    });
+    return rows;
 }
 
 // Only an ordered, successful unload earns the next case its own deadline.

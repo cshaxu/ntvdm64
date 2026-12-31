@@ -8,7 +8,7 @@ import { format } from 'node:util';
 import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, prepareSuiteDesktop, repo, runOwned, runnerTrace, writeJson } from '../fixture-process.mjs';
 import { unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
 import { prepareNativeUnits } from './verify-native-host.mjs';
@@ -195,6 +195,7 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
         infrastructure: {selected: support.length, reused: proved}
     }}));
     if (process.env.NTVDM_TRACE_ENTRY) {
+        log(JSON.stringify({unitRunner: runnerTrace()}));
         for (const row of slowest(cases))
             log('unit latency', unitIdentity(row), row.elapsedMs);
     }
@@ -216,8 +217,9 @@ function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared,
                 .slice(0, 10).map(({architecture, name, elapsedMs}) => [architecture, name, elapsedMs]);
             log(JSON.stringify({ctestCosts: report.components, slow}));
         }
+        const witnesses = new Map(report.cases.filter(row => row.architecture === 'x86').map(row => [row.name, row]));
         for (const name of report.shared) {
-            const original = report.cases.find(row => row.name === name && row.architecture === 'x86');
+            const original = witnesses.get(name);
             assert(original, 'Missing source check receipt: ' + name);
             shared.push({name, component: original.component, architecture: 'x64', coveredBy: 'x86', cpuProfile: 'shared'});
         }

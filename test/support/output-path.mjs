@@ -182,7 +182,7 @@ if (process.argv[1] && !path.relative(process.argv[1], fileURLToPath(import.meta
     }
 }
 
-export function checkGuestDirectory(root) {
+function checkGuestDirectory(root) {
     const install = path.basename(root).toLowerCase() === 'patch' ? path.dirname(root) : root;
     checkedPath(root);
     assert(path.dirname(install).toLowerCase() === short.toLowerCase() ||

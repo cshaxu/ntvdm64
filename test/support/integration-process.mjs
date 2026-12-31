@@ -17,4 +17,3 @@ export const execFileSync = hidden(child.execFileSync);
 export const privateDesktop = Object.freeze({ MVDM_OBSERVER_PRIVATE_DESKTOP: '1' });
 export const observerJob = Object.freeze({ MVDM_OBSERVER_OWN_JOB: '1' });
 export const ownedDesktop = Object.freeze({ ...privateDesktop, ...observerJob });
-export const hiddenStartup = Object.freeze({ MVDM_OBSERVER_STARTUP_SHOW: 'hidden' });

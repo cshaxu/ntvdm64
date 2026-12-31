@@ -10,6 +10,7 @@ export function media(wants) {
 }
 
 export function prepare(wants, graph) {
+    if (!wants('dos-shell')) return;
     graph('x64', 'monitor', 'monitor-rpc-test.exe');
     graph('x86', 'worker', 'native-gui-startup-probe.exe', 'broker-frontend-bootstrap-test.exe');
     graph('x64', 'frontend', 'native-vt-fidelity.exe');

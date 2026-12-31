@@ -230,6 +230,14 @@ test('startup gate accepts gain, rejects gaps, early cutoff, silence and a diffe
 });
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../environment-requirements.json', import.meta.url)));
+const expectedTiers = {
+    L0: ["unit-tests"],
+    L1: ["dos-shell","basic-tools"],
+    L2: ["win16-desktop","win16-interop","win16-media","win16-lfn","win16-documents","win16-idle","win16-messages","win16-controls"],
+    L3: ["win101-ntdos","win203-ntdos"],
+    L4: ["dos-vdmboot","win3-vdmboot-modes","win30-vdmboot-windowed-editors","win31-vdmboot-windowed-editors","win32-vdmboot-windowed-editors","patch-relocation"],
+    L5: ["win95-vdmboot-windowed-editors","win98-vdmboot-windowed-editors","winme-vdmboot-windowed-editors","patch-relocation-95"]
+};
 const plan = (only, suite = 'Full', skip = false, level = 'large') =>
     gatePlan(manifest, suite, only, skip, level);
 const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
@@ -237,16 +245,20 @@ const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
 test('small, medium and large are nested and only large needs installed 9x data', () => {
     const select = (level, only) => plan(only, 'Full', false, level).planned;
     const medium = select('medium'), large = select('large');
+    assert.deepEqual(plan().tiers, expectedTiers);
+    const control = [...expectedTiers.L0, ...expectedTiers.L2];
+    assert.deepEqual([...plan(undefined, 'Control').planned], control);
+    assert.deepEqual([...plan(undefined, 'Product').planned], [...control, ...expectedTiers.L1]);
     assert.deepEqual(select('small'), new Set(['unit-tests']));
     assert.deepEqual(large, new Set(Object.keys(manifest.gates)));
-    assert.deepEqual(new Set(manifest.suites.win9x), new Set([
+    assert.deepEqual(new Set(expectedTiers.L5), new Set([
         'win95-vdmboot-windowed-editors', 'win98-vdmboot-windowed-editors',
         'winme-vdmboot-windowed-editors', 'patch-relocation-95'
     ]));
-    assert.deepEqual(medium, new Set([...large].filter(name => !manifest.suites.win9x.includes(name))));
+    assert.deepEqual(medium, new Set([...large].filter(name => !expectedTiers.L5.includes(name))));
     const tiers = ['L1','L2','L3','L4','L5'].map(t => {
         const selected = plan(t, 'Full', true);
-        assert.deepEqual(selected.requested, manifest.tiers[t] ?? manifest.suites.win9x);
+        assert.deepEqual(selected.requested, expectedTiers[t]);
         return selected.planned;
     });
     assert.deepEqual(plan('L1,L0').requested, ['unit-tests', ...tiers[0]]);
@@ -255,33 +267,34 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert.throws(() => plan('L1,L1', 'Full', true));
     assert.throws(() => plan('L1,dos-shell'));
     assert(tiers[0].has('dos-shell') && tiers[0].has('basic-tools'));
-    assert.deepEqual(manifest.gates['basic-tools'], ['private-desktop']);
+    assert.deepEqual(manifest.gates['basic-tools'].requires, ['private-desktop']);
     for (const outer of tiers.slice(1)) assert(!outer.has('basic-tools'));
     for (const mutate of [
-        m => m.tiers.L1.push(m.tiers.L2[0]),
-        m => m.tiers.L2.pop(),
-        m => m.tiers.L2.push(...m.tiers.L1.splice(0)),
-        m => { m.gates['DOS-SHELL'] = []; m.tiers.L1.push('DOS-SHELL'); }
+        m => { m.gates['dos-shell'].tier = ['L1', 'L2']; },
+        m => { delete m.gates['win16-controls'].tier; },
+        m => { for (const name of expectedTiers.L1) m.gates[name].tier = 'L2'; },
+        m => { m.gates['DOS-SHELL'] = m.gates['dos-shell']; },
+        m => { delete m.gates['dos-shell'].requires; }
     ]) {
         const invalid = structuredClone(manifest);
         mutate(invalid);
         assert.throws(() => gatePlan(invalid, 'Full', 'L1', true));
     }
-    assert(!Object.hasOwn(manifest.tiers, 'Host'));
+    assert(!Object.hasOwn(plan().tiers, 'Host'));
     assert.deepEqual(plan('L0,L1,L2,L3,L4,L5').planned, large);
     assert.deepEqual(plan('L0,L1,L2,L3,L4').planned, medium);
     assert(tiers[3].has('dos-vdmboot'));
-    assert.deepEqual(tiers[4], new Set(manifest.suites.win9x));
+    assert.deepEqual(tiers[4], new Set(expectedTiers.L5));
     assert.deepEqual(new Set(['unit-tests', ...tiers.slice(0, 4).flatMap(t => [...t])]), medium);
     assert.throws(() => plan('L6', 'Full', true));
     assert.deepEqual(new Set(['unit-tests', ...tiers.flatMap(t => [...t])]), large);
 
     const timed = (Gate, StartMs, PassedIn) => ({ Gate, StartMs, ElapsedMs: 8, CleanupMs: 2, PassedIn });
-    assert.deepEqual(tierTimes(manifest, [timed('dos-shell', 6), timed('win101-ntdos', 0),
+    assert.deepEqual(tierTimes(plan().tiers, [timed('dos-shell', 6), timed('win101-ntdos', 0),
         timed('win203-ntdos', 20), timed('win16-desktop', 100, 'attempt-1')]),
         { L1: { Groups: 1, ActiveMs: 10, SpanMs: 10 }, L3: { Groups: 2, ActiveMs: 20, SpanMs: 30 } });
     // Count the prerequisite and the two leaves, never their waiting parent.
-    assert.deepEqual(tierTimes(manifest, [timed('win3-vdmboot-modes', 0)], [
+    assert.deepEqual(tierTimes(plan().tiers, [timed('win3-vdmboot-modes', 0)], [
         { Tier: 'L4', ReadyMs: 1, StartMs: 2, ReleasedMs: 5, Slots: 1 },
         { Tier: 'L4', ReadyMs: 5, StartMs: 10, ReleasedMs: 15, Slots: 1 },
         { Tier: 'L4', ReadyMs: 10, StartMs: 10, ReleasedMs: 15, Slots: 1 },
@@ -291,13 +304,13 @@ test('small, medium and large are nested and only large needs installed 9x data'
         'dos-vdmboot', 'win3-vdmboot-modes', 'win101-ntdos']) assert(medium.has(name));
     for (const name of ['win101-ntdos', 'win203-ntdos']) {
         assert(medium.has(name));
-        assert.deepEqual(manifest.gates[name], ['private-desktop']);
+        assert.deepEqual(manifest.gates[name].requires, ['private-desktop']);
     }
-    for (const name of manifest.suites.win9x) {
+    for (const name of expectedTiers.L5) {
         assert(!medium.has(name) && large.has(name));
         assert.throws(() => select('medium', name));
     }
-    assert.deepEqual(new Set([...medium, ...manifest.suites.win9x]), large);
+    assert.deepEqual(new Set([...medium, ...expectedTiers.L5]), large);
     assert(!medium.has('library-boundary'));
     assert.throws(() => select('small', 'dos-shell'));
     assert.throws(() => select('unknown'));
@@ -313,9 +326,9 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
     for (const name of names) {
         assert(full.has(name), name);
         const expected = ['private-desktop'];
-        if (name.startsWith('win31-') || manifest.suites.win9x.includes(name)) expected.push('wave-output');
+        if (name.startsWith('win31-') || expectedTiers.L5.includes(name)) expected.push('wave-output');
         if (name.startsWith('win31-') || name.startsWith('win95-')) expected.push('midi-output');
-        assert.deepEqual(manifest.gates[name], expected, name);
+        assert.deepEqual(manifest.gates[name].requires, expected, name);
         assert.deepEqual([...plan(name, 'Full', true).planned], [name]);
     }
 });

@@ -86,7 +86,7 @@ export function generatedDigest(file) {
     return path.basename(file) === 'build.ninja' ? graphs.view(file).digest.toUpperCase() : hashFile(file);
 }
 
-export function graphTool(cache, name, text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8')) {
+function graphTool(cache, name, text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8')) {
     const tool = new RegExp('^' + name + ':[^=]+=(.+)$', 'm').exec(text)?.[1];
     assert(tool && path.isAbsolute(tool), 'Missing ' + name + ' in ' + cache);
     return tool;

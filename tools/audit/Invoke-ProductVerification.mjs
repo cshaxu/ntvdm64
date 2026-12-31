@@ -6,7 +6,7 @@ import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-medi
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
-import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
+import { gatePlan, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from '../../test/support/integration-process.mjs';
@@ -27,15 +27,14 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
 const { Suite = 'Full', Level = 'large', Node = process.execPath,
     TerminalObserver, NativeHook64 } = options;
 const WindowObserver = path.join(repo, 'assets/test/host/worker-window-snapshot.exe');
-assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
 for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
 const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const leases = [];
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8'));
-const requirementsByGate = manifest.gates;
-const { requested, planned } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, Level);
+const { gates } = manifest;
+const { requested, planned, tiers } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, Level);
 const start = performance.now();
 const ms = since => Math.round(performance.now() - since);
 let sourceRuntime = fs.realpathSync(options.RuntimeRoot);
@@ -143,7 +142,6 @@ async function preflight(requirements) {
     return result.stdout;
 }
 
-const tiers = testTiers(manifest);
 const active = Object.keys(tiers).filter(tier => wants(...tiers[tier]));
 const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =>
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
@@ -305,8 +303,6 @@ try {
     const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
     console.log('Batch package', sourceRuntime, 'one candidate, no runtime copies');
 
-    const owners = new Map(Object.entries(testTiers(manifest)).flatMap(([tier, names]) =>
-        names.map(name => [name, tier])));
     const jobs = [];
     function observe(job, phase) {
         if (phase === 'ready') job.ready = ms(start);
@@ -327,12 +323,11 @@ try {
         const { dependsOn = [], group } = options;
         assert(options.width === undefined, 'Test width is fixed');
         // DOS, WOW and Win9x capture only their worker's process tree.
-        const required = requirementsByGate[name];
+        const { tier, requires: required } = gates[name];
         const exclusive = required.includes('midi-output') ||
-            (required.includes('wave-output') && !['L2', 'L5'].includes(owners.get(name)));
+            (required.includes('wave-output') && !['L2', 'L5'].includes(tier));
         const lifetimeResource = exclusive && options.resource ? 'playback' : undefined;
         const resource = options.resource ?? (exclusive ? 'playback' : undefined);
-        const tier = owners.get(name);
         jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : 1, resource, lifetimeResource, run(token) {
             if (!group) return executeGate(name, () => perform(token), 1);
             const lease = (run, id = name, lock = resource) => {
@@ -345,7 +340,7 @@ try {
 
     async function executeGate(name, perform, slots, lease = run => run()) {
         console.log((slots ? 'RUN ' : 'QUEUE ') + name);
-        const requirements = [...requirementsByGate[name]];
+        const requirements = [...gates[name].requires];
         const begin = performance.now();
         let status = 'failed', failure = null, environmentFailure = null, entered = false, preflightMs = 0;
         try {
@@ -392,9 +387,9 @@ try {
     for (const layer of layers) await layer.register(context);
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
         new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
-    if (requirementsByGate['unit-tests'].length && jobs.some(({id}) => id === 'unit-tests'))
-        await preflight(requirementsByGate['unit-tests']);
-    if (jobs.some(({id}) => requirementsByGate[id]?.includes('private-desktop')))
+    if (gates['unit-tests'].requires.length && jobs.some(({id}) => id === 'unit-tests'))
+        await preflight(gates['unit-tests'].requires);
+    if (jobs.some(({id}) => gates[id]?.requires.includes('private-desktop')))
         sharedDesktop = await preflight(['private-desktop']);
     // A transient product belongs to its producer and direct readers only.
     // Failed producers or readers leave the tree with the failure evidence.
@@ -434,7 +429,7 @@ try {
         }
         const summary = { ...contract, Units: units?.summary, Previous: previous, QueueReadyMs: queueReadyMs, ElapsedMs: ms(start),
             PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
-            Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings };
+            Tiers: tierTimes(tiers, timings, leases), Leases: leases, Launches: launches, Gates: timings };
         for (const tier of coldTiers) if (summary.Tiers[tier]) summary.Tiers[tier].Cold = true;
         if (!standalone || timings.some(row => !row.Passed)) writeJson(report('timings.json'), summary);
         if (standalone) {

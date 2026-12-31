@@ -73,21 +73,19 @@ test('a changed or missing prepared output cannot silently cause a rebuild', () 
         assert.throws(() => verifyFixtureReceipt('test', prior, {hashes}), /Prepared fixture changed/);
 });
 
-for (const probe of ['nested-broker-lifecycle']) {
-    test(probe + ' resolves the current x64 observer before staging', async t => {
-        const args = process.argv, resolve = fs.realpathSync;
-        const stop = new Error('observer selected');
-        t.after(() => { process.argv = args; });
-        const output = path.join(process.env.NTVDM_TEMP, 'current');
-        process.argv = [...args.slice(0, 2), '--package-root', output, '--output-root', output];
-        t.mock.method(fs, 'realpathSync', (file, ...options) => {
-            if (!String(file).endsWith('console-startup-observer.exe')) return resolve(file, ...options);
-            assert.equal(file, path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
-            throw stop;
-        });
-        await assert.rejects(import('../integration/verify-' + probe + '.mjs'), error => error === stop);
+test('nested-broker-lifecycle resolves the current x64 observer before staging', async t => {
+    const args = process.argv, resolve = fs.realpathSync;
+    const stop = new Error('observer selected');
+    t.after(() => { process.argv = args; });
+    const output = path.join(process.env.NTVDM_TEMP, 'current');
+    process.argv = [...args.slice(0, 2), '--package-root', output, '--output-root', output];
+    t.mock.method(fs, 'realpathSync', (file, ...options) => {
+        if (!String(file).endsWith('console-startup-observer.exe')) return resolve(file, ...options);
+        assert.equal(file, path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
+        throw stop;
     });
-}
+    await assert.rejects(import('../integration/verify-nested-broker-lifecycle.mjs'), error => error === stop);
+});
 
 test('fixed payload inventory is complete and absent from the fixture build graph', async () => {
     const { inputs, imagePath } = await import('../../src/addon/test/catalog.mjs');

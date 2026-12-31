@@ -97,15 +97,15 @@ export function infrastructure(products) {
         invalidateProof('infrastructure/' + name);
         return {file, name, key};
     }
-    return async (files, execute) => {
-        const work = files.map(pending).filter(Boolean);
-        if (!work.length) return;
-        const counts = await execute(work.map(row => row.file));
-        for (const {file, name, key} of work) {
-            const checks = counts[file];
-            assert(Number.isSafeInteger(checks) && checks > 0, 'Incomplete tool contract: ' + file);
-            if (key) saveProof(key, {name, checks});
-            console.log('EXECUTE', name ?? file, checks);
-        }
-    };
+    return pending;
+}
+
+export async function certify(work, execute) {
+    const counts = await execute(work.map(row => row.file));
+    for (const {file, name, key} of work) {
+        const checks = counts[file];
+        assert(Number.isSafeInteger(checks) && checks > 0, 'Incomplete tool contract: ' + file);
+        if (key) saveProof(key, {name, checks});
+        console.log('EXECUTE', name ?? file, checks);
+    }
 }

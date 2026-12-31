@@ -134,14 +134,6 @@ static int run_survival_control(PCWSTR option)
 static int run_probe(PWSTR command)
 {
     if(__argc==4 && (!wcscmp(__wargv[1],L"--survival") || !wcscmp(__wargv[1],L"--survival-full")))return run_survival_control(__wargv[1]);
-    if(command && !wcsncmp(command,L"--mark ",7)) {
-        static const char marker[]="S9-GUI-TARGET-EXECUTED";
-        HANDLE file=CreateFileW(command+7,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-        DWORD written=0;BOOL ok;
-        if(file==INVALID_HANDLE_VALUE)return 101;
-        ok=WriteFile(file,marker,sizeof(marker)-1,&written,NULL) && written==sizeof(marker)-1;
-        CloseHandle(file);return ok ? 37 : 102;
-    }
     if(__argc==3 && !lstrcmpW(__wargv[1],L"--spawn-text")) {
         WCHAR line[MAX_PATH+100];
         STARTUPINFOW startup={.cb=sizeof(startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};PROCESS_INFORMATION process={0};

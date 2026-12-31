@@ -1,20 +1,8 @@
 import assert from 'node:assert/strict';
 
-export function testTiers({ gates, suites, tiers }) {
-    assert.deepEqual(Object.keys(tiers).sort(), ['L0','L1','L2','L3','L4']);
-    assert.deepEqual(tiers.L0, ['unit-tests']);
-    const groups = { ...tiers, L5: suites.win9x };
-    for (const [tier, names] of Object.entries(groups))
-        assert(Array.isArray(names) && names.length, 'Empty tier: ' + tier);
-    assert.equal(new Set(Object.keys(gates).map(name => name.toLowerCase())).size,
-        Object.keys(gates).length, 'Ambiguous gate spelling');
-    assert.deepEqual(Object.values(groups).flat().sort(), Object.keys(gates).sort(), 'Each gate needs exactly one tier');
-    return groups;
-}
-
-export function tierTimes(manifest, rows, leases) {
+export function tierTimes(tiers, rows, leases) {
     const result = {};
-    for (const [tier, names] of Object.entries(testTiers(manifest))) {
+    for (const [tier, names] of Object.entries(tiers)) {
         const groups = rows.filter(r => names.includes(r.Gate) && !r.PassedIn);
         if (!groups.length) continue;
         const jobs = leases ? leases.filter(job => job.Tier === tier) : groups.map(row => ({
@@ -39,14 +27,21 @@ export function tierTimes(manifest, rows, leases) {
 export function gatePlan(manifest, suite, only, skipUnits, level = 'large') {
     assert(['small', 'medium', 'large'].includes(level), 'Unknown test level');
     assert(level !== 'small' || (!skipUnits && only === undefined), 'Small requires the unit checkpoint alone');
-    const { gates, suites } = manifest;
-    const tiers = testTiers(manifest);
-    const names = Object.keys(gates);
-    const canonical = new Map(names.map(name => [name.toLowerCase(), name]));
-    assert.equal(canonical.size, names.length, 'Duplicate gate registration');
-    const available = new Set(level === 'small' ? ['unit-tests'] :
-        suite === 'Full' ? names : suites.shared.concat(suites[suite]));
-    if (level === 'medium') for (const name of suites.win9x) available.delete(name);
+    assert(['Full', 'Product', 'Control'].includes(suite), 'Invalid verification suite');
+    const tiers = { L0: [], L1: [], L2: [], L3: [], L4: [], L5: [] };
+    const canonical = new Map();
+    for (const [name, { tier, requires }] of Object.entries(manifest.gates)) {
+        assert(typeof tier === 'string' && Object.hasOwn(tiers, tier) && Array.isArray(requires), name);
+        tiers[tier].push(name);
+        canonical.set(name.toLowerCase(), name);
+    }
+    assert.equal(canonical.size, Object.keys(manifest.gates).length, 'Ambiguous gate spelling');
+    assert.deepEqual(tiers.L0, ['unit-tests']);
+    for (const [tier, names] of Object.entries(tiers)) assert(names.length, 'Empty tier: ' + tier);
+    const available = new Set(level === 'small' ? tiers.L0 :
+        suite === 'Full' ? canonical.values() : suite === 'Control' ? [...tiers.L0, ...tiers.L2] :
+            [...tiers.L0, ...tiers.L2, ...tiers.L1]);
+    if (level === 'medium') for (const name of tiers.L5) available.delete(name);
     if (skipUnits) available.delete('unit-tests');
     if (/^L[0-5](,L[0-5])*$/.test(only)) {
         const selected = only.split(',').sort();
@@ -58,7 +53,7 @@ export function gatePlan(manifest, suite, only, skipUnits, level = 'large') {
         'Unknown or repeated test gate or outside the selected suite');
     const planned = requested.length ? new Set(requested) : available;
     if (!skipUnits) planned.add('unit-tests');
-    return { requested, planned };
+    return { requested, planned, tiers };
 }
 
 export function dispatch(planned, retained) {

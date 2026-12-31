@@ -26,10 +26,6 @@ export function sourceInput(file, view) {
 
 // Follow static ESM references without executing the test. Callers list
 // conditional imports, non-JS assets and launched programs separately.
-export function moduleInputs(...entries) {
-    return moduleClosure(entries);
-}
-
 export function moduleClosure(entries, excluded, view) {
     const files = new Set(entries.map(file => path.resolve(repo, file)));
     for (const file of files) {

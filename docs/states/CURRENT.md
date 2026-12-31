@@ -2,29 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T519 S23** L5 user paths and verification cost. S17 and S22 are closed.
+**Active: M0 T519 S24** Test consumer and assertion review.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S23 P6, Ordinary |
+| Identifier Mode | Numeric T519 S24 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Implement the L5 audit findings and improve the real 9x tests against all eight rules. |
-| Admission And Approval | Owner approved parallel implementation of all findings after P1. P2–P5 share one controller, image and build contract. |
-| Objective | Map each guard to its failure and owner. Minimize real work while preserving all distinct observations. |
-| Non-goals | No new suite, product changes, threshold changes or cached live sessions. |
-| Reference Baseline | abb3cc6506 and the P68 hot L5 receipt. |
-| Files And ABI Surface | Test entry, fixture build, Win16 test controller and assets, 386 observer and offline tools. No product ABI change. |
-| Applicable Rules | Execution, coding, architecture and documentation. |
-| Verification | [Large and standalone results](../etc/evidence/t519-s23.md#p6-large-verification). 23 functional passes. Time failed on L0, L1, L2 and L5. Resume at L0 before further L5 tuning. |
-| Expected Markers | Separate 95, 98, Me and relocation results, captured audio, dual editors and safe shutdown. |
-| Asset Needs | Existing private installations, tool fixtures and retained sErp4u failure. |
-| Reporting Requirements | Distinguish queue, work and wall time. Preserve separate functional and performance verdicts. |
-| Stop Conditions | Unowned process, desktop leak, source mutation or loss of effective coverage. |
-| Exit Criteria | Reconcile eight findings, historical 98 failure, independent cold and hot L5 and Large. |
-| Similar-Issue Sweep | Cross-check 386 consumers, proof inputs, redundant reads, wrappers, timers and ownership. |
-| Evidence | [S23 review](../etc/evidence/t519-s23.md) |
+| Original Owner Request | Execute the approved build, gate and test audit plan. |
+| Admission And Approval | Owner approved S23 disposition and S24–S29 sequence. Only S24 active. |
+| Objective | Trace consumers and independent faults. Remove proven duplication. |
+| Non-goals | No product, shared source, coverage or budget changes. |
+| Reference Baseline | ffbaeb3d30, 1603 units and 23 groups. |
+| Files And ABI Surface | Build and test scripts, fixtures, governance and evidence. No product ABI. |
+| Applicable Rules | Execution, architecture, coding and documentation. |
+| Verification | Check L0 first. One isolated four-slot graph, one slot per test. |
+| Expected Markers | Same effective coverage, complete receipts and owned cleanup. |
+| Asset Needs | Existing private installations and original kits. |
+| Reporting Requirements | Record assertion owners, size, profiles, functional and timing outcomes. |
+| Stop Conditions | Lost coverage, unsafe cleanup or isolation breach. |
+| Exit Criteria | [Approved plan](../etc/operations/t519-integration-suites.md#s24-assertion-review). Reconcile active coverage and historical consumers. |
+| Similar-Issue Sweep | Build targets, fixture callers, tier registration, manual paths and evidence. |
+| Evidence | [S24 work](../etc/evidence/t519-s24.md) |
+
+## S23 Closure Record
+
+Owner accepted the [bounded result](../etc/evidence/t519-s23.md).
+All 23 groups passed functionally. No timing qualification. Carry L0, L1, L2 and L5 debt.
 
 ## S22 Closure Record
 

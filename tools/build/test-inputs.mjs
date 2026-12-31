@@ -10,13 +10,13 @@ import { withScratchDirectory } from '../../test/support/output-path.mjs';
 import { includesOwner } from '../../test/support/unit/layers.mjs';
 import { workerCpuPlan } from '../../test/support/unit/unit-targets.mjs';
 import { gateSlots } from '../../test/support/gate-budget.mjs';
-import { dispatch, fixturePlan, gatePlan, testTiers } from '../audit/gate-plan.mjs';
+import { dispatch, fixturePlan, gatePlan } from '../audit/gate-plan.mjs';
 
 const started = performance.now();
 const selection = process.argv[2] || 'large';
 const tiers = /^L[0-5](,L[0-5])*$/.test(selection) ? selection : undefined;
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json')));
-const {planned} = gatePlan(manifest, 'Full', tiers, !!tiers && !tiers.includes('L0'), tiers ? 'large' : selection);
+const {planned, tiers: groupsByTier} = gatePlan(manifest, 'Full', tiers, !!tiers && !tiers.includes('L0'), tiers ? 'large' : selection);
 const schedule = dispatch(planned, new Map());
 const {wants} = schedule;
 const limit = gateSlots();
@@ -98,17 +98,23 @@ await withScratchDirectory('test-inputs', async out => {
             [process.execPath,'test/addon/verify-units.mjs','--mode','qualify','--image-root',path.join(out,'driver-images')],
             {capture,timeout:120000});
         assert.equal(result.exit,0,'Driver qualification failed: ' + capture.stdout + capture.stderr);
-    } else if (wants('patch-relocation-95')) await run('win9x', 'addon/verify-units', ['--mode','win9x']);
-    else if (wants('basic-tools')) await run('tools', 'addon/verify-units', ['--mode','tools']);
-    if (wants('basic-tools')) {
+    } else {
+        const targets = [];
+        if (wants('basic-tools')) targets.push('basic-tools');
+        if (wants('patch-relocation-95')) targets.push('win9x-test-inputs');
+        if (targets.length) await fixtures('addon', targets);
+    }
+    if (wants('basic-tools')) await fixtures('build-tools', ['ntvdm-stage']);
+    async function fixtures(directory, targets) {
         const env = await buildEnvironment('x64'), capture = {};
         const r = await runOwned(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
-            ['-DFIXTURE_BUILD=' + path.join(repo,'build/.ninja/build-tools'), '-DFIXTURE_TARGET=ntvdm-stage',
+            ['-DFIXTURE_BUILD=' + path.join(repo,'build/.ninja',directory), '-DFIXTURE_TARGET=' + targets.join(';'),
+             ...(directory === 'addon' ? ['-DADDON_GRAPH=ON'] : []),
              '-P','tools/build/BuildFixtureGraph.cmake'], {env,capture,timeout:180000});
-        assert.equal(r.exit,0,'Stage fixture build failed: ' + capture.stdout + capture.stderr);
+        assert.equal(r.exit,0,directory + ' fixture build failed: ' + capture.stdout + capture.stderr);
     }
     const jobs = new Map();
-    for (const [tier,names] of Object.entries(testTiers(manifest))) {
+    for (const [tier,names] of Object.entries(groupsByTier)) {
         if (tier === 'L0' || !wants(...names)) continue;
         const layer = await import('../../test/integration/' + manifest.entries[tier] + '.mjs');
         layer.prepare?.(wants, (arch,kind,...targets) => {
@@ -122,11 +128,6 @@ await withScratchDirectory('test-inputs', async out => {
         await graph(arch,kind,[...targets]);
     }
     if (wants('patch-relocation-95')) (await import('../../test/addon/win9x-drv/verify-baseline.mjs')).requireBaseline(true);
-    if (wants(...manifest.suites.win9x)) {
-        const result = await runOwned(process.env.ComSpec, ['/d','/c','tools\\build\\bootstrap.cmd'],
-            {env: await buildEnvironment('x64'), stdout:path.join(out,'bootstrap.log'), timeout:300000});
-        assert.equal(result.exit, 0, 'Windows 9x tools failed');
-    }
     if (wants('win16-controls')) {
         const provider = path.join(repo,'build/.ninja/msvc-x86-release/wow32');
         const result = await buildFixture(['x86','win16-ole-peer',provider], {stdout:path.join(out,'ole.log')});

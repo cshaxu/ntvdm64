@@ -1,11 +1,5 @@
 {
-  "schema": 2,
-  "suites": {
-    "shared": ["unit-tests"],
-    "Product": ["win16-desktop", "win16-interop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls", "dos-shell", "basic-tools"],
-    "Control": ["win16-desktop", "win16-interop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls"],
-    "win9x": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"]
-  },
+  "schema": 3,
   "fixtures": {
     "x86": {
       "wow-desktop": ["win16-desktop"]
@@ -23,37 +17,30 @@
     "L4": "l4/register",
     "L5": "vdmboot/register-win9x"
   },
-  "tiers": {
-    "L0": ["unit-tests"],
-    "L1": ["dos-shell", "basic-tools"],
-    "L2": ["win16-desktop", "win16-interop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls"],
-    "L3": ["win101-ntdos", "win203-ntdos"],
-    "L4": ["dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "patch-relocation"]
-  },
   "gates": {
-    "basic-tools": ["private-desktop"],
-    "dos-shell": ["private-desktop"],
-    "dos-vdmboot": ["private-desktop"],
-    "win101-ntdos": ["private-desktop"],
-    "win203-ntdos": ["private-desktop"],
-    "win3-vdmboot-modes": ["private-desktop"],
-    "win30-vdmboot-windowed-editors": ["private-desktop"],
-    "win31-vdmboot-windowed-editors": ["private-desktop", "wave-output", "midi-output"],
-    "win32-vdmboot-windowed-editors": ["private-desktop"],
-    "win95-vdmboot-windowed-editors": ["private-desktop", "wave-output", "midi-output"],
-    "win98-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
-    "winme-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
-    "unit-tests": [],
-    "patch-relocation": [],
-    "patch-relocation-95": [],
-    "win16-messages": ["private-desktop"],
-    "win16-controls": ["private-desktop"],
-    "win16-media": ["private-desktop", "wave-output"],
-    "win16-lfn": ["private-desktop"],
-    "win16-documents": ["private-desktop"],
-    "win16-idle": ["private-desktop"],
-    "win16-interop": ["private-desktop"],
-    "win16-desktop": ["private-desktop"]
+    "unit-tests": {"tier": "L0", "requires": []},
+    "dos-shell": {"tier": "L1", "requires": ["private-desktop"]},
+    "basic-tools": {"tier": "L1", "requires": ["private-desktop"]},
+    "win16-desktop": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-interop": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-media": {"tier": "L2", "requires": ["private-desktop","wave-output"]},
+    "win16-lfn": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-documents": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-idle": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-messages": {"tier": "L2", "requires": ["private-desktop"]},
+    "win16-controls": {"tier": "L2", "requires": ["private-desktop"]},
+    "win101-ntdos": {"tier": "L3", "requires": ["private-desktop"]},
+    "win203-ntdos": {"tier": "L3", "requires": ["private-desktop"]},
+    "dos-vdmboot": {"tier": "L4", "requires": ["private-desktop"]},
+    "win3-vdmboot-modes": {"tier": "L4", "requires": ["private-desktop"]},
+    "win30-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
+    "win31-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop","wave-output","midi-output"]},
+    "win32-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
+    "patch-relocation": {"tier": "L4", "requires": []},
+    "win95-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output","midi-output"]},
+    "win98-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},
+    "winme-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},
+    "patch-relocation-95": {"tier": "L5", "requires": []}
   },
   "capabilityExamples": [
     {

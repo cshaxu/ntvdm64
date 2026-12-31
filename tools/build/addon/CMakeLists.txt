@@ -148,10 +148,12 @@ foreach(id IN LISTS tool_ids)
       target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
     endif()
   endif()
-  add_dependencies(addon-cli-driver ${target})
+  list(APPEND tool_vectors ${target})
 endforeach()
-add_custom_target(addon-cli-units DEPENDS addon-cli-driver)
-add_custom_target(win9x-test-inputs DEPENDS addon-cli-units basic-tools w9xlfn w9xlfn-vdd w9xtimer w9xtimer-vdd)
+add_custom_target(addon-cli-units DEPENDS addon-cli-driver ${tool_vectors})
+# Real media transactions use release tools. Only hive and link samples use vectors.
+add_custom_target(win9x-test-inputs DEPENDS addon-cli-driver reg-vector lnk-vector
+  w9xlfn w9xlfn-vdd w9xtimer w9xtimer-vdd)
 
 function(guest_assembly source)
   if(source MATCHES "/src/addon/")

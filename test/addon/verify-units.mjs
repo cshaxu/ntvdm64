@@ -32,14 +32,7 @@ async function checkExit(file, args, timeout, label, env, signal) {
     assert.equal(result.exit, 0, label + '\n' + capture.stdout + capture.stderr);
 }
 
-async function buildInputs(output, mode) {
-    if (mode === 'tools' || mode === 'win9x') {
-        const target = mode === 'tools' ? 'basic-tools' : 'win9x-test-inputs';
-        const env = await buildEnvironment('x64');
-        return checkExit(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
-            ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/addon'), '-DFIXTURE_TARGET=' + target,
-             '-DADDON_GRAPH=ON', '-P', 'tools/build/BuildFixtureGraph.cmake'], 180000, 'Tool fixture build failed', env);
-    }
+async function buildInputs(output) {
     const machineArchive = process.env.NTVDM_UNIT_UNICORN_ARCHIVE ??
         path.join(repo, 'assets/toolchains/unicorn/unicorn-2.1.4-cp37-abi3-win_amd64.whl');
     assert(fs.existsSync(machineArchive),
@@ -272,7 +265,7 @@ if (import.meta.main) {
         await verifyDriverImages(checkedPath(ImageRoot, {buildOnly:true}));
     } else if (process.env.NTVDM_BUILD_TEST_INPUTS === '1') {
         assert(OutputRoot);
-        await buildInputs(OutputRoot, Mode);
+        await buildInputs(OutputRoot);
     } else {
         assert(OutputRoot);
         const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';

@@ -1,4 +1,4 @@
-import { beginPublication, publishUnits, publishedProof, toolIdentity, moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
+import { beginPublication, publishUnits, publishedProof, toolIdentity, moduleClosure, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -215,7 +215,7 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
         return fingerprint(moduleClosure([guest], undefined, view), [], view);
     };
     const before = key();
-    assert.equal(before, fingerprint(moduleInputs(guest)));
+    assert.equal(before, fingerprint(moduleClosure([guest])));
     const reads = fs.readFileSync.mock;
     const priorReads = reads.callCount();
     assert.equal(key(), before);
