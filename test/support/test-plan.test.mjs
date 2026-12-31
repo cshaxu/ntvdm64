@@ -69,6 +69,11 @@ test('ready readers of independent leases interleave without a barrier', async (
     await runGatePlan([task('a'),task('b'),task('a1','a'),task('a2','a'),
         task('b1','b'),task('b2','b')],1);
     assert.deepEqual(order,['a','b','a1','b1','a2','b2']);
+    order.length = 0;
+    const input = (name, pendingBytes) => ({...task(name), pendingBytes});
+    await runGatePlan([input('small',1), input('large',9), input('equal',9),
+        {...task('independent'), dispose:undefined}, {...task('earlier'), tier:'L3'}],1);
+    assert.deepEqual(order,['earlier','large','independent','equal','small']);
 });
 
 test('ready children share the same slot pool and inherit tier order', async () => {

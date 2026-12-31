@@ -321,8 +321,8 @@ try {
         });
         if (phase === 'resize') job.ready = job.start = end;
     }
-    function prepareTask(tier, id, run, dependsOn = [], dispose) {
-        jobs.push({tier, id, run, dependsOn, dispose});
+    function prepareTask(tier, id, run, dependsOn = [], dispose, pendingBytes) {
+        jobs.push({tier, id, run, dependsOn, dispose, pendingBytes});
         return id;
     }
     function setupGate(name, perform, options = {}) {

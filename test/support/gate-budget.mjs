@@ -59,7 +59,7 @@ function pool(limit, planned, observe) {
         // Unit priorities express component layers. Among integration groups
         // admit wide children first, then interleave equal-width submissions.
         const rank = level === 0 ? job.priority ?? 0 : index == null ? -1 : -slots;
-        const round = level === 0 ? 0 : index ?? job.readerRound ?? 0;
+        const round = level === 0 ? 0 : index ?? job.round ?? 0;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
         assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');
@@ -132,9 +132,18 @@ function topology(jobs) {
         if (node.dependencies.length !== 1) continue;
         const [source] = node.dependencies;
         if (source.dispose) {
-            node.readerRound = source.readers ?? 0;
-            source.readers = node.readerRound + 1;
+            node.round = source.readers ?? 0;
+            source.readers = node.round + 1;
         }
+    }
+    // Interleave independent materializations with other groups. Within a
+    // tier give the largest pending input a head start. Cached inputs need
+    // no estimate and retain their registration order.
+    const rounds = new Map();
+    for (const job of ordered.filter(n => n.dispose && n.pendingBytes > 0)
+        .sort((a,b) => b.pendingBytes - a.pendingBytes)) {
+        job.round = rounds.get(job.tier) ?? 0;
+        rounds.set(job.tier, job.round + 1);
     }
     return ordered;
 }

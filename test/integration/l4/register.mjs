@@ -44,7 +44,7 @@ export function register(context) {
             '--version',v,'--run-root',report(id),...args],{timeout:600000});
         runtime ??= fs.readdirSync(context.sourceRuntime,{recursive:true}).sort();
         const image=prepareImage(context,v,guest,relocate,{runtime,initial});
-        const dependency=prepareTask('L4','install-'+v,image.ensure,[],()=>{ image.check(); retire(); });
+        const dependency=prepareTask('L4','install-'+v,image.ensure,[],()=>{ image.check(); retire(); },image.pendingBytes);
         images.push({v,mode,edit,guest,image,dependency,migration});
     }
     // Each reader is independent. Only retiring the proofs needs a

@@ -119,5 +119,6 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
         const elapsed=Math.round(performance.now()-started);
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
     }
-    return {disk,ensure,check,migrate,verify,publish};
+    const pendingBytes = fs.existsSync(disk) ? 0 : fs.statSync(win3Archive(v)).size;
+    return {disk,ensure,check,migrate,verify,publish,pendingBytes};
 }
