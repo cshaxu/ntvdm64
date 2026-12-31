@@ -692,6 +692,25 @@ static void compat_vm_test_input_bop(compat_vm_rundown *queue, compat_vm_io *io,
     compat_worker_exit_rundown = NULL;
 }
 
+static DWORD compat_vm_test_modal(struct compat_console_endpoint *target, BOOL mode, DWORD count)
+{
+    COMPAT_VM_TEST_CHECK(target==(struct compat_console_endpoint *)&compat_vm_test_cpu);
+    COMPAT_VM_TEST_CHECK(mode==TRUE && count==7);
+    return ERROR_CANCELLED;
+}
+
+static void compat_vm_test_modal_route(compat_vm_io *io, compat_vm_io *peer)
+{
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL};
+    q.state.mode=TRUE;
+    q.state.count=7;
+    compat_vm_io_bind_modal(io,compat_vm_test_modal,(struct compat_console_endpoint *)&compat_vm_test_cpu);
+    compat_vm_test_dispatch(io,&q,NULL,ERROR_CANCELLED);
+    compat_vm_test_dispatch(peer,&q,NULL,ERROR_NOT_SUPPORTED);
+    compat_vm_io_bind_modal(io,NULL,NULL);
+    compat_vm_test_dispatch(io,&q,NULL,ERROR_NOT_SUPPORTED);
+}
+
 static void compat_vm_test_input_routes(compat_vm_continuation *a, compat_vm_continuation *b,
     uint64_t one, uint64_t two)
 {
@@ -707,6 +726,7 @@ static void compat_vm_test_input_routes(compat_vm_continuation *a, compat_vm_con
     COMPAT_VM_TEST_CHECK(!compat_vm_io_create(text, b, "VM B", &peer));
     COMPAT_VM_TEST_CHECK(compat_vm_io_ready(io) == compat_vm_io_input(io)->ready);
     COMPAT_VM_TEST_CHECK(compat_vm_io_ready(peer) == compat_vm_io_input(peer)->ready);
+    compat_vm_test_modal_route(io,peer);
     InitializeSRWLock(&queue.lock);
     InitializeConditionVariable(&queue.changed);
     queue.jobs = jobs;
@@ -870,6 +890,14 @@ static void compat_vm_test_returned_input_tests(void)
     COMPAT_VM_TEST_CHECK(!compat_vm_notification_open(&irq));
     COMPAT_VM_TEST_CHECK(!compat_vm_wake_register(1, 301));
     COMPAT_VM_TEST_CHECK(!compat_vm_wake_register(2, 302));
+    compat_vm_rundown group={0};
+    compat_vm_continuation *pending;
+    uint64_t token;
+    COMPAT_VM_TEST_CHECK(!compat_vm_continuation_begin(1,&token,&pending));
+    COMPAT_VM_TEST_CHECK(!compat_vm_rundown_close(&group) && group.closing);
+    COMPAT_VM_TEST_CHECK(WaitForSingleObject(compat_vm_continuation_invalidated(pending),0)==WAIT_OBJECT_0);
+    compat_vm_continuation_release(pending);
+
     for (i = 0; i < 40; ++i) {
         keys[i].type = KEY_EVENT; keys[i].event.key.key_down = !(i & 1);
         keys[i].event.key.repeat = (WORD)(i + 1); keys[i].event.key.character = (WORD)('a' + i);

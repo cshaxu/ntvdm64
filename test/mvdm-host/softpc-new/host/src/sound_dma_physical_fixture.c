@@ -1,7 +1,6 @@
 /* Real DSP command/DMA/completion code; external sinks are deterministic. */
 #include <stdio.h>
 #include <windows.h>
-#include "compat/include/sb_pcm.h"
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
@@ -367,48 +366,9 @@ static int mvdm_host_host_test_check_midi_isolation(void)
     bDevicesActive=FALSE;
     return 0;
 }
-/* Use a two-slot ring to force wrap, backpressure and out-of-order returns. */
-static MMRESULT WINAPI mvdm_host_host_test_accept_pcm(HWAVEOUT device, LPWAVEHDR header, UINT size)
-{
-    header->dwFlags=WHDR_INQUEUE;
-    return MMSYSERR_NOERROR;
-}
-static MMRESULT WINAPI mvdm_host_host_test_reject_pcm(HWAVEOUT device, LPWAVEHDR header, UINT size)
-{
-    return MMSYSERR_NOMEM;
-}
-static int mvdm_host_host_test_pcm_returns(void)
-{
-    sb_pcm_queue q;
-    WAVEHDR headers[2]={0};
-    SHORT data[2][3];
-    BYTE samples[]={0,128,255};
-    ULONG n;
-    headers[0].lpData=(LPSTR)data[0];headers[1].lpData=(LPSTR)data[1];
-    sb_pcm_reset(&q,headers,2);
-    if(sb_pcm_write(&q,NULL,mvdm_host_host_test_reject_pcm,samples,3,65535,&n)!=MMSYSERR_NOMEM ||
-       n || !sb_pcm_ready(&q,0))return 133;
-    if(sb_pcm_write(&q,NULL,mvdm_host_host_test_accept_pcm,samples,3,65535,&n) || n!=3 ||
-       data[0][0]!=-32768 || data[0][1] || data[0][2]!=32512)return 134;
-    if(!sb_pcm_ready(&q,3) || sb_pcm_ready(&q,3))return 135;
-    if(sb_pcm_write(&q,NULL,mvdm_host_host_test_accept_pcm,samples,1,0,&n) || n!=1 || data[1][0])return 136;
-    headers[1].dwFlags=WHDR_DONE;
-    sb_pcm_progress(&q);
-    if(sb_pcm_write(&q,NULL,mvdm_host_host_test_accept_pcm,samples,2,0,&n) || n || sb_pcm_ready(&q,4))return 137;
-    headers[0].dwFlags=WHDR_DONE;
-    sb_pcm_progress(&q);
-    if(!sb_pcm_ready(&q,0))return 138;
-    if(sb_pcm_write(&q,NULL,mvdm_host_host_test_accept_pcm,samples,2,0,&n) || n!=2 ||
-       headers[0].dwBufferLength!=4 || sb_pcm_ready(&q,1) || !sb_pcm_ready(&q,2))return 139;
-    sb_pcm_reset(&q,headers,2);
-    if(!sb_pcm_ready(&q,0))return 140;
-    return 0;
-}
 
 int main(void)
 {
-    int pcm_result=mvdm_host_host_test_pcm_returns();
-    if(pcm_result)return pcm_result;
     ntvdm_exe_session owner;unsigned pg,reverse,k,i,cases=0;
     const WORD starts[]={0x0ff8,0xfff8,7};
     OpenProc=mvdm_host_host_test_wave_open;

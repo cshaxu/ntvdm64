@@ -5,13 +5,71 @@ static unsigned compat_server_test_errors;
 static DWORD WINAPI compat_server_test_independent_thread(void *unused)
 {
     (void)unused;
-    return compat_server_base_bind_resources(NULL)!=NULL;
+    return compat_server_base_bind_resources(NULL)!=NULL ||
+           compat_server_base_server_request_thread()!=NULL ||
+           compat_base_bind_interactive_scope(NULL)!=NULL ||
+           compat_base_bind_process_registry(NULL)!=NULL;
 }
+
+static void compat_server_test_registry(compat_base_process_registry *registry)
+{
+    CSR_PROCESS first={0},second={0};
+    HANDLE held=NULL,stale=GetCurrentProcess();
+    DWORD pid=GetCurrentProcessId();
+    COMPAT_SERVER_TEST_CHECK(compat_base_register_process(registry,&first,GetCurrentProcess()));
+    COMPAT_SERVER_TEST_CHECK(first.SequenceNumber==1 && compat_server_process(ULongToHandle(pid))==&first);
+    COMPAT_SERVER_TEST_CHECK(!compat_base_register_process(registry,&second,GetCurrentProcess()) &&
+                             GetLastError()==ERROR_ALREADY_EXISTS);
+    COMPAT_SERVER_TEST_CHECK(compat_base_retain_registered_process(registry,pid,1,&held));
+    COMPAT_SERVER_TEST_CHECK(compat_base_remove_process(registry,&first) && !first.ProcessHandle);
+    COMPAT_SERVER_TEST_CHECK(held && GetProcessId(held)==pid && CloseHandle(held));
+
+    /* Reusing the PID must not authorize the previous record or generation. */
+    COMPAT_SERVER_TEST_CHECK(compat_base_register_process(registry,&second,GetCurrentProcess()));
+    COMPAT_SERVER_TEST_CHECK(second.SequenceNumber==2);
+    COMPAT_SERVER_TEST_CHECK(!compat_base_remove_process(registry,&first) && GetLastError()==ERROR_NOT_FOUND);
+    COMPAT_SERVER_TEST_CHECK(!compat_base_retain_registered_process(registry,pid,1,&stale) &&
+                             GetLastError()==ERROR_ACCESS_DENIED && !stale);
+    COMPAT_SERVER_TEST_CHECK(compat_server_process(ULongToHandle(pid))==&second);
+    COMPAT_SERVER_TEST_CHECK(compat_base_remove_process(registry,&second));
+    COMPAT_SERVER_TEST_CHECK(!compat_server_process(ULongToHandle(pid)));
+    registry->next=MAXDWORD;
+    COMPAT_SERVER_TEST_CHECK(!compat_base_register_process(registry,&first,GetCurrentProcess()) &&
+                             GetLastError()==ERROR_ARITHMETIC_OVERFLOW);
+    COMPAT_SERVER_TEST_CHECK(compat_base_process_registry_is_empty(registry));
+}
+static void compat_server_test_bindings(void)
+{
+    HANDLE thread;
+    DWORD code=99;
+    compat_base_process_registry registry;
+    CSR_THREAD caller={0},peer={0};
+    compat_base_interactive_scope user={0},other={0};
+    if(!compat_base_initialize_process_registry(&registry)){++compat_server_test_errors;return;}
+    COMPAT_SERVER_TEST_CHECK(!compat_base_bind_process_registry(&registry));
+    COMPAT_SERVER_TEST_CHECK(!compat_server_base_bind_server_request_thread(&caller));
+    COMPAT_SERVER_TEST_CHECK(!compat_base_bind_interactive_scope(&user));
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_server_request_thread(&peer)==&caller);
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_server_request_thread()==&peer);
+    COMPAT_SERVER_TEST_CHECK(compat_base_bind_interactive_scope(&other)==&user);
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_server_request_thread(&caller)==&peer);
+    COMPAT_SERVER_TEST_CHECK(compat_base_bind_interactive_scope(&user)==&other);
+    compat_server_test_registry(&registry);
+    thread=CreateThread(NULL,0,compat_server_test_independent_thread,NULL,0,NULL);
+    COMPAT_SERVER_TEST_CHECK(thread && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
+    COMPAT_SERVER_TEST_CHECK(GetExitCodeThread(thread,&code) && !code);
+    if(thread)COMPAT_SERVER_TEST_CHECK(CloseHandle(thread));
+    COMPAT_SERVER_TEST_CHECK(compat_base_bind_process_registry(NULL)==&registry);
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_server_request_thread(NULL)==&caller);
+    COMPAT_SERVER_TEST_CHECK(compat_base_bind_interactive_scope(NULL)==&user);
+    COMPAT_SERVER_TEST_CHECK(compat_base_destroy_process_registry(&registry));
+}
+
 int main(void)
 {
     compat_server_base_resource_scope scope,nested={0};
     compat_base_broker_vdm_receipts streams;
-    HANDLE event=CreateEventW(NULL,TRUE,FALSE,NULL),copy=NULL,thread,rejected;
+    HANDLE event=CreateEventW(NULL,TRUE,FALSE,NULL),copy=NULL,rejected;
     DWORD code=99,next=0;
     uint32_t id=0;
     COMPAT_SERVER_TEST_CHECK(event!=NULL);
@@ -36,11 +94,9 @@ int main(void)
     scope.generation=2;
     COMPAT_SERVER_TEST_CHECK(compat_server_base_deliver_scoped_wait(&scope,event,&id)==STATUS_INVALID_HANDLE);
     COMPAT_SERVER_TEST_CHECK(WaitForSingleObject(event,0)==WAIT_OBJECT_0);
-    thread=CreateThread(NULL,0,compat_server_test_independent_thread,NULL,0,NULL);
-    COMPAT_SERVER_TEST_CHECK(thread && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
-    COMPAT_SERVER_TEST_CHECK(GetExitCodeThread(thread,&code) && !code);
+    compat_server_test_bindings();
     COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_resources(NULL)==&scope);
-    COMPAT_SERVER_TEST_CHECK(CloseHandle(thread) && CloseHandle(event));
+    COMPAT_SERVER_TEST_CHECK(CloseHandle(event));
     compat_base_broker_vdm_receipts_drain(&streams);
     printf("BASE_RESOURCE errors=%u duplicates=1 closes=1\n",compat_server_test_errors);
     return compat_server_test_errors?1:0;

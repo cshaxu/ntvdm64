@@ -112,6 +112,10 @@ int main(void)
     compat_vm_test_ready = 1;
     COMPAT_VM_TEST_CHECK(!compat_vm_wake_register(1, 11));
     COMPAT_VM_TEST_CHECK(!compat_vm_wake_register(2, 12));
+    compat_vm_test_lock();
+    COMPAT_VM_TEST_CHECK(!compat_vm_wake_generation(1, &latest) && latest == 11);
+    COMPAT_VM_TEST_CHECK(compat_vm_wake_generation(3, &latest) == ERROR_NOT_FOUND);
+    compat_vm_test_unlock();
     COMPAT_VM_TEST_CHECK(compat_vm_wake_register(1, 99) == ERROR_ALREADY_EXISTS);
     COMPAT_VM_TEST_CHECK(compat_vm_test_publish(1, 99, &latest) == ERROR_NOT_FOUND && !latest);
     COMPAT_VM_TEST_CHECK(!compat_vm_test_publish(1, 11, &first));

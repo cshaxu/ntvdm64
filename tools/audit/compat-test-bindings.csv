@@ -77,3 +77,4 @@ test/compat/wow/wow_dll_loader_provider.c,test_set_event,test/compat/wow/wow_dll
 test/compat/guest-fs/package_load_test.c,LoadLibraryA LoadLibraryW compat_base_image_path lib_win32_process_image_match_version,src/compat/guest-fs/package_load.c,package path and version routing doubles
 test/compat/wow/entry_binding_fixture.h,W32DllInitialize wow_original_thunk_capture wow_original_thunk_restore wow_original_thunk_frame,src/compat/wow/dispatch.c,WOW attach callback doubles
 test/compat/runtime/rtl_status_test.c,NTSYSAPI RtlNtStatusToDosErrorNoTeb RtlNtStatusToDosError,src/compat/runtime/rtl_status.c,redirect SDK imports to the guest TEB fixture
+test/compat/worker/control_wait_test.c,CreateEventW SetEvent WaitForSingleObject CloseHandle WaitForMultipleObjects,src/compat/worker/wait.c,controlled worker wait and terminal event doubles

@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "conapi.h"
+#include "compat/console/console_endpoint_interface.h"
+#include "compat/console/console_file_interface.h"
+#include "compat/console/console_win32_interface.h"
 #include "compat/console/input_readiness_interface.h"
 #include "compat/include/host_context.h"
 #include "compat/console/console_mouse_interface.h"
@@ -28,6 +31,70 @@ static BOOL compat_console_test_batch_read(HANDLE h,PINPUT_RECORD out,DWORD capa
 DWORD compat_console_test_batch_mouse_capacity(mvdm_mouse_bridge *state)
 { (void)state;return compat_console_test_mouse_capacity; }
 #define COMPAT_CONSOLE_TEST_CHECK(x) do { if(!(x)) { printf("FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1; } } while(0)
+static int compat_console_test_handoff(HANDLE output, BYTE *video)
+{
+    DWORD count;
+    CONSOLE_CURSOR_INFO cursor = {32, TRUE};
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    CONSOLE_FONT_INFO font;
+    SMALL_RECT area = {1, 1, 3, 2};
+    CHAR_INFO cells[3] = {0};
+    COMPAT_CONSOLE_TEST_CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==936);
+    COMPAT_CONSOLE_TEST_CHECK(GetCurrentConsoleFont(output,FALSE,&font) && font.dwFontSize.X==8 &&
+        GetConsoleFontSize(output,font.nFont).Y==16);
+    COMPAT_CONSOLE_TEST_CHECK(SetConsoleCursorInfo(output,&cursor));
+    cursor = (CONSOLE_CURSOR_INFO){0};
+    COMPAT_CONSOLE_TEST_CHECK(GetConsoleCursorInfo(output,&cursor) && cursor.dwSize==32 && cursor.bVisible);
+    COMPAT_CONSOLE_TEST_CHECK(SetConsoleWindowInfo(output,TRUE,&area));
+    COMPAT_CONSOLE_TEST_CHECK(SetConsoleCursorPosition(output,(COORD){3,2}));
+    COMPAT_CONSOLE_TEST_CHECK(SetConsoleScreenBufferSize(output,(COORD){2,1}));
+    COMPAT_CONSOLE_TEST_CHECK(!SetConsoleCursorPosition(output,(COORD){2,0}) && GetLastError()==ERROR_INVALID_PARAMETER);
+    COMPAT_CONSOLE_TEST_CHECK(GetConsoleScreenBufferInfo(output,&info) && !info.dwCursorPosition.X &&
+        !info.dwCursorPosition.Y && info.srWindow.Left==1 && info.srWindow.Right==1 &&
+        !info.srWindow.Top && !info.srWindow.Bottom);
+
+    /* The live VGA fill must not alter the inherited row selected by the shrink. */
+    COMPAT_CONSOLE_TEST_CHECK(FillConsoleOutputCharacterA(output,'V',3,(COORD){1,0},&count) && count==1);
+    COMPAT_CONSOLE_TEST_CHECK(FillConsoleOutputAttribute(output,7,2,(COORD){0,0},&count) && count==2);
+    COMPAT_CONSOLE_TEST_CHECK(video[0]=='K' && video[1]==7 && video[4]=='V' && video[5]==7);
+    area = (SMALL_RECT){0,0,3,1};
+    COMPAT_CONSOLE_TEST_CHECK(ReadConsoleOutputA(output,cells,(COORD){3,1},(COORD){1,0},&area));
+    COMPAT_CONSOLE_TEST_CHECK(area.Right==1 && !area.Bottom && !cells[0].Attributes &&
+        cells[1].Char.AsciiChar=='H' && cells[1].Attributes==12 && cells[2].Char.AsciiChar=='I');
+    return 0;
+}
+static int compat_console_test_devices(compat_host_context *context, HANDLE event, BYTE *video)
+{
+    compat_console_endpoint ep = {.input_identity=event, .inherited_rows=3,
+        .dos={.width=4,.height=3,.count=437,.mode=936,.pointer_y=16}};
+    SECURITY_ATTRIBUTES attrs = {sizeof(attrs),NULL,TRUE};
+    DWORD flags, mode;
+    COMPAT_CONSOLE_TEST_CHECK(MvdmCreateFileA("CON",GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL)==INVALID_HANDLE_VALUE &&
+        GetLastError()==ERROR_INVALID_HANDLE);
+    ep.output_identity=CreateEventW(NULL,TRUE,FALSE,NULL);
+    COMPAT_CONSOLE_TEST_CHECK(ep.output_identity);
+    ep.inherited.cells[160]=(compat_console_io_cell){'H',12};
+    ep.inherited.cells[161]=(compat_console_io_cell){'I',13};
+    context->console_endpoint=&ep;
+    COMPAT_CONSOLE_TEST_CHECK(MvdmCreateFileW(L"con",GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL)==INVALID_HANDLE_VALUE &&
+        GetLastError()==ERROR_INVALID_PARAMETER);
+    HANDLE input=MvdmCreateFileA("Con",GENERIC_READ|GENERIC_WRITE,0,&attrs,OPEN_EXISTING,0,NULL);
+    HANDLE output=MvdmCreateFileW(L"CON",GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
+    COMPAT_CONSOLE_TEST_CHECK(GetHandleInformation(input,&flags) && (flags&HANDLE_FLAG_INHERIT));
+    COMPAT_CONSOLE_TEST_CHECK(GetHandleInformation(output,&flags) && !(flags&HANDLE_FLAG_INHERIT));
+    COMPAT_CONSOLE_TEST_CHECK(SetConsoleMode(input,5) && SetConsoleMode(output,3));
+    COMPAT_CONSOLE_TEST_CHECK(CloseHandle(input) && CloseHandle(output));
+    input=MvdmCreateFileW(L"conin$",GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
+    output=MvdmCreateFileA("conout$",GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
+    COMPAT_CONSOLE_TEST_CHECK(GetConsoleMode(input,&mode) && mode==5 && ep.dos.input==5);
+    COMPAT_CONSOLE_TEST_CHECK(GetConsoleMode(output,&mode) && mode==3 && ep.dos.character==3);
+    if (compat_console_test_handoff(output,video)) return 1;
+    ep.channel.failure=ERROR_BROKEN_PIPE;
+    COMPAT_CONSOLE_TEST_CHECK(!SetConsoleMode(input,9) && GetLastError()==ERROR_BROKEN_PIPE && ep.dos.input==5);
+    context->console_endpoint=NULL;
+    COMPAT_CONSOLE_TEST_CHECK(CloseHandle(input) && CloseHandle(output) && CloseHandle(ep.output_identity));
+    return 0;
+}
 static int compat_console_test_verify_registration(void)
 {
     compat_host_context context = {0};
@@ -58,7 +125,6 @@ static int compat_console_test_verify_registration(void)
     COMPAT_CONSOLE_TEST_CHECK(ResetEvent(error_event));
     registered = RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, error_event, 0,
         &bytes, &state, NULL, 0, extent, &buffer);
-    COMPAT_CONSOLE_TEST_CHECK(CloseHandle(error_event));
     COMPAT_CONSOLE_TEST_CHECK(registered);
     COMPAT_CONSOLE_TEST_CHECK(bytes == 0 && state == NULL && buffer != NULL);
     original = buffer;
@@ -68,6 +134,8 @@ static int compat_console_test_verify_registration(void)
     COMPAT_CONSOLE_TEST_CHECK(RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0,
         &bytes, &state, NULL, 0, extent, &buffer));
     COMPAT_CONSOLE_TEST_CHECK(buffer == original && ((BYTE *)buffer)[0] == 'K');
+    if (compat_console_test_devices(&context,error_event,buffer)) return 1;
+    COMPAT_CONSOLE_TEST_CHECK(CloseHandle(error_event));
 
     COMPAT_CONSOLE_TEST_CHECK(!InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect));
     COMPAT_CONSOLE_TEST_CHECK(GetLastError() == ERROR_CALL_NOT_IMPLEMENTED);

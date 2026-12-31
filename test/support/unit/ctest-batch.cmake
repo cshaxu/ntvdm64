@@ -90,7 +90,7 @@ set_property(TEST ntvwm-exe.native.text DIRECTORY test/ntvwm-exe PROPERTY NTVDM_
 set_property(TEST run16-exe.image.admission DIRECTORY test/run16-exe PROPERTY NTVDM_UNIT_MODULE ON)
 set_property(TEST ntvdm-exe.command.capture DIRECTORY test/ntvdm-exe/command PROPERTY NTVDM_UNIT_MODULE ON)
 
-foreach(role IN ITEMS worker.termination worker.debug_registers vm.provider vm.text vm.ingress vm.wake vm.notification
+foreach(role IN ITEMS worker.termination worker.control_wait worker.pcm worker.debug_registers vm.provider vm.text vm.ingress vm.wake vm.notification
     guest-fs.package_load runtime.rtl_status console.video_buffer console.text_video_binding console.relative_mouse_bridge)
   string(REGEX REPLACE "[._]" "-" stem "${role}")
   unit_module(compat-module-tests compat-${stem}-test void)
