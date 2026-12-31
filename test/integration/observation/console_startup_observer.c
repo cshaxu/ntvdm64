@@ -2342,34 +2342,57 @@ enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE
 
 /* Read one test launcher's tree without serial WMI queries.  Only open
  * descendants. The caller still pins each exact image before fault injection. */
-static int report_test_children(DWORD parent, HANDLE list, unsigned depth, const char *target, BOOL *ready)
+typedef struct { DWORD pid, parent; } test_process;
+
+static int report_test_children(DWORD parent, const test_process *rows, size_t size,
+                                unsigned depth, const char *target, BOOL *ready)
 {
-    PROCESSENTRY32W row = {0};
-    DWORD children[32], count = 0;
-    row.dwSize = sizeof(row);
-    if (!parent || depth > 12 || !Process32FirstW(list, &row)) return 1;
-    do {
-        if (row.th32ParentProcessID == parent && row.th32ProcessID != GetCurrentProcessId()) {
-            if (count == ARRAYSIZE(children)) return 1;
-            children[count++] = row.th32ProcessID;
-        }
-    } while (Process32NextW(list, &row));
-    if (GetLastError() != ERROR_NO_MORE_FILES) return 1;
-    for (DWORD i = 0; i < count; ++i) {
+    unsigned count = 0;
+    if (!parent || depth > 12) return 1;
+    for (size_t i = 0; i < size; ++i) {
+        if (rows[i].parent != parent) continue;
+        if (++count > 32) return 1;
         WCHAR file[MAX_PATH];
         char utf8[MAX_PATH * 4];
         DWORD length = ARRAYSIZE(file);
-        HANDLE child = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, children[i]);
+        HANDLE child = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, rows[i].pid);
         if (!child) continue;
         if (QueryFullProcessImageNameW(child, 0, file, &length) &&
             WideCharToMultiByte(CP_UTF8, 0, file, -1, utf8, sizeof(utf8), NULL, NULL)) {
-            printf("%lu %lu %s\n", children[i], parent, utf8);
+            printf("%lu %lu %s\n", rows[i].pid, parent, utf8);
             if (!_stricmp(utf8, target)) *ready = TRUE;
         }
         CloseHandle(child);
-        if (report_test_children(children[i], list, depth + 1, target, ready)) return 1;
+        if (report_test_children(rows[i].pid, rows, size, depth + 1, target, ready)) return 1;
     }
     return 0;
+}
+
+/* Enumerate each fresh Toolhelp snapshot once, including on retries. */
+static int report_test_tree(DWORD root, HANDLE list, const char *target, BOOL *ready)
+{
+    PROCESSENTRY32W row = {sizeof(row)};
+    test_process *rows = NULL;
+    size_t size = 0, capacity = 0;
+    int result = 1;
+    const DWORD self = GetCurrentProcessId();
+    if (!Process32FirstW(list, &row)) return 1;
+    do {
+        if (row.th32ProcessID == self) continue;
+        if (size == capacity) {
+            capacity = capacity ? 2 * capacity : 256;
+            test_process *next = realloc(rows, capacity * sizeof(*rows));
+            if (!next) goto done;
+            rows = next;
+        }
+        rows[size].pid = row.th32ProcessID;
+        rows[size++].parent = row.th32ParentProcessID;
+    } while (Process32NextW(list, &row));
+    if (GetLastError() == ERROR_NO_MORE_FILES)
+        result = report_test_children(root, rows, size, 0, target, ready);
+done:
+    free(rows);
+    return result;
 }
 
 static void report_package_user(DWORD pid, const WCHAR *image)
@@ -3345,7 +3368,7 @@ int main(int argc, char **argv)
             HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
             if (list == INVALID_HANDLE_VALUE) return 1;
             puts("snapshot");
-            int status = report_test_children(root, list, 0, argv[3], &ready);
+            int status = report_test_tree(root, list, argv[3], &ready);
             CloseHandle(list);
             if (status || ready) return status;
             Sleep(30);

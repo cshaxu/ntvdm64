@@ -87,7 +87,6 @@ function registration(cache, tree, dir, command, fields) {
         assert(/^[a-z0-9_-]+\.exe$/i.test(image), 'Unexpected case module: ' + image);
         module = 'ctest-' + image.slice(0, -4) + '.dll';
         requireInput(path.join(cache, module));
-        requireInput(path.join(cache, 'ctest-batch.exe'));
     }
     const folders = [];
     const mapped = args.map(arg => {
@@ -149,6 +148,7 @@ export function readCTest(cache, tree) {
         assert(!pending, 'Incomplete CTest registration: ' + file);
     }
     visit(cache);
+    if (tests.some(test => test.module)) requireInput(path.join(cache, 'ctest-batch.exe'));
     return { tests };
 }
 

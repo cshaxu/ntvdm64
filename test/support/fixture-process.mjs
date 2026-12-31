@@ -308,7 +308,9 @@ export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
 export function runnerTrace() {
     if (!process.env.NTVDM_TRACE_ENTRY) return;
     const {user, system} = process.cpuUsage();
-    return {runnerCpuMs: Math.round((user + system) / 1000), ...ownedTimes};
+    const {active, idle} = performance.eventLoopUtilization();
+    return {runnerCpuMs: Math.round((user + system) / 1000),
+        loopActiveMs: Math.round(active), loopIdleMs: Math.round(idle), ...ownedTimes};
 }
 
 function instanceArguments(file, args) {
@@ -357,7 +359,11 @@ function launchOwned(file, args, options, { stdin, stdout, stderr, capture, over
         ownedTimes.spawnMs += spawned - begin;
         child.once('exit', () => {
             const exited = performance.now();
-            ownedTimes.lifetimeMs += exited - spawned;
+            const ms = exited - spawned;
+            ownedTimes.lifetimeMs += ms;
+            if (process.env.NTVDM_TRACE_ENTRY && ms > (ownedTimes.longest?.ms ?? 0))
+                ownedTimes.longest = {image:path.basename(file), pid:child.pid,
+                    start:Math.round(performance.timeOrigin + spawned), ms:Math.round(ms)};
             child.once('close', () => { ownedTimes.drainMs += performance.now() - exited; });
         });
         return child;

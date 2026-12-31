@@ -153,6 +153,8 @@ export async function documents({stage, bin, observer, out, tool, profile, query
             }
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
+        // The first menu confirms CALC can process USER messages. A worker
+        // PID alone did not establish readiness for the idle registrar.
         await menu('calc', true);
         await application('PROGMAN');
         await devices(worker);
