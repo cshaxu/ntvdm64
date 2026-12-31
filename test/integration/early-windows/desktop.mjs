@@ -77,8 +77,9 @@ async function exercise(frontendPid,bin,deny,profile) {
     async function until(label, ready, interval=40) {
         const deadline=Date.now()+24000;
         while (!done && Date.now()<deadline) {
+            const next = performance.now()+interval;
             if (await ready()) return;
-            await delay(interval);
+            await delay(Math.max(1,next-performance.now()));
         }
         if (done) {
             await task;

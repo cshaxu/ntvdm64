@@ -371,7 +371,8 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
     assert.deepEqual(all, new Set(Object.keys(manifest.gates)));
-    assert(all.has('win16-desktop'));
+    assert(all.has('win16-desktop') && all.has('win16-interop'));
+    assert.deepEqual([...plan('win16-interop', 'Control').planned], ['win16-interop', 'unit-tests']);
     assert(plan(undefined, 'Control').planned.has('win16-desktop'));
     for (const name of ['wow-frontiers', 'wow-guest-controls', 'native-worker', 'native-monitor'])
         assert.throws(() => plan(name));

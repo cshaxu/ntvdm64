@@ -52,6 +52,7 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
         let previous, status, cai=false, pause=16;
         do {
+            const next=performance.now()+pause;
             const {status:result,text}=await readFrame();
             status=result;
             if(result===0) {
@@ -73,7 +74,7 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
                 await key(23,73,0,0,true);
                 cai=true;
             }
-            await delay(pause);
+            await delay(win3 ? Math.max(1,next-performance.now()) : pause);
             pause=Math.min(50,pause*2);
         } while(performance.now()<until);
         // Summarize only the final in-memory response. The Console and

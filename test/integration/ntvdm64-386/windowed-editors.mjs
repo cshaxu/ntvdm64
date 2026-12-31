@@ -132,6 +132,7 @@ async function paintedFrame(kind,label,dx,dy,paintTimeout,capture,win3,before) {
     const frame={x:dx,y:dy}, until=performance.now()+paintTimeout;
     let reason='no reference glyphs';
     for(let sample=0;;sample++){
+        const next=performance.now()+(win3 && sample<2 ? 24 : 80);
         frame.file=await capture(label+'-'+sample);
         if(before){
             try {frame.match=verifyWindowedText(before,frame,kind);break;}
@@ -143,7 +144,7 @@ async function paintedFrame(kind,label,dx,dy,paintTimeout,capture,win3,before) {
                 'last',surfaceHash(frame.file));
             assert.fail('Missing editor paint at '+label+' at '+dx+','+dy+' '+reason);
         }
-        await delay(win3 && sample<2 ? 24 : 80);
+        await delay(win3 ? Math.max(1,next-performance.now()) : 80);
     }
     return frame;
 }

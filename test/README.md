@@ -512,7 +512,8 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
 | dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit. Separate NTVWM terminal, GUI, x86 and x64 carrier checks |
-| win16-desktop | Native WOW application scenarios under reconstruction in L2 |
+| win16-desktop | Shared WOW desktop and recovery during service loss |
+| win16-interop | WINOLDAP, x86 and x64 command batches, DOS stub and WOW callbacks |
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 
