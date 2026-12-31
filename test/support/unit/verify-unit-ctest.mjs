@@ -13,22 +13,9 @@ import { checkedPath } from '../output-path.mjs';
 import { gateSlots, runGatePlan } from '../gate-budget.mjs';
 import { cmake } from '../cmake.mjs';
 
-const started = performance.now();
-const { OutputRoot, Jobs = '1' } = fixtureOptions(['OutputRoot'], ['Jobs']);
-gateSlots(Jobs);
-const output = checkedPath(OutputRoot, {buildOnly: true});
-assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
-const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
 const architectures = ['x86', 'x64'];
-const phases = [];
-const cases = [];
-const slotUsage = [];
-let shared = [];
-let discoveryMs = 0, executionStart;
-let preparationMs = 0;
-let buildMs = 0;
 
-function componentTimings() {
+function componentTimings(cases) {
     const groups = new Map();
     for (const {component, architecture, elapsedMs, passed} of cases) {
         const key = component + '/' + architecture;
@@ -41,16 +28,6 @@ function componentTimings() {
     return [...groups.values()];
 }
 
-const report = () => ({
-    preparationMs,
-    buildMs,
-    discoveryMs,
-    executionMs: executionStart === undefined ? 0 : Math.round(performance.now() - executionStart),
-    elapsedMs: Math.round(performance.now() - started),
-    trace: runnerTrace(), shared, jobs: Number(Jobs), components: componentTimings(), slotUsage, cases, phases
-});
-
-const plans = [];
 function testFault(name, command) {
     const contract = name.replaceAll('_', ' ');
     const count = command.find(arg => arg.startsWith('-DFAULT_COUNT='));
@@ -64,8 +41,8 @@ function testFault(name, command) {
 }
 // Both graphs are independent. Keep one Ninja job per reserved slot and
 // drain both children before reporting a failure. Source sharing needs x86 first.
-async function eachArchitecture(task) {
-    if (Number(Jobs) === 1) {
+async function eachArchitecture(jobs, task) {
+    if (jobs === 1) {
         const rows = [];
         for (const arch of architectures) rows.push(await task(arch));
         return rows;
@@ -75,24 +52,25 @@ async function eachArchitecture(task) {
     if (errors.length) throw new AggregateError(errors, 'CTest ' + task.name + ' failed');
     return results.map(row => row.value);
 }
-async function buildFixtures() {
+async function buildFixtures(state) {
+    const {jobs, output, phases, started} = state;
     fs.mkdirSync(output, {recursive: true});
-    await prepareBuildEnvironments(architectures, Math.min(architectures.length, Number(Jobs)));
-    preparationMs = Math.round(performance.now() - started);
+    await prepareBuildEnvironments(architectures, Math.min(architectures.length, jobs));
+    state.preparationMs = Math.round(performance.now() - started);
     const buildStart = performance.now();
     const targets = [scope === 'all' ? 'unit-test-binaries' : 'unit-test-from-' + scope];
     if (includesOwner('lib-win32')) targets.push('lib-win32-matrix');
-    await eachArchitecture(async function build(architecture) {
+    await eachArchitecture(jobs, async function build(architecture) {
         const begin = performance.now();
         const result = await buildUnitTargets(architecture, 'ctest', targets,
             path.join(output, architecture + '-build'), false, 1);
         phases.push({architecture, phase: 'build', elapsedMs: Math.round(performance.now() - begin), ...result});
         assert.equal(result.exit, 0, 'CTest fixture build failed: ' + architecture);
     });
-    buildMs = Math.round(performance.now() - buildStart);
+    state.buildMs = Math.round(performance.now() - buildStart);
 }
 
-function discover(architecture) {
+function discover({output, phases}, architecture) {
     const begin = performance.now();
     const tree = path.join(output, architecture + '-ctest');
     const cache = path.join(repo, unitProductRoot(architecture));
@@ -130,10 +108,10 @@ function batches(selected, registrations) {
     return jobs;
 }
 
-async function execute({architecture, tree, tests, cache}, registrations, submit, suffix = '') {
+async function execute(state, {architecture, tree, tests, cache}, registrations, submit, suffix = '') {
     if (!registrations.size) return;
     const begin = performance.now();
-    const jobs = Number(Jobs);
+    const {jobs, buildOnly, cases, phases, slotUsage, signal} = state;
     let serialRuns = 0, multiSlotRuns = 0, occupiedMs = 0;
     const selected = tests.filter(test => registrations.has(test.name)).map(test => {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
@@ -153,7 +131,7 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
             ...moduleBatchArgs(batch)];
         const cwd = props.WORKING_DIRECTORY ?? current;
-        const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
+        const env = {...process.env, CMAKE_BUILD_PARALLEL_LEVEL:String(jobs), CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');
             assert(split > 0, 'Invalid CTest environment: ' + entry);
@@ -165,7 +143,7 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
         const watchdog = batch.length > 1 ? moduleWatchdog(batch, batch[0].timeout) : null;
         let pid, index = 0, exit, failure;
         try {
-            const result = await runOwned(file, args, {cwd, env, capture, timeout: batch[0].timeout, progress: watchdog?.progress,
+            const result = await runOwned(file, args, {cwd, env, capture, signal, timeout: batch[0].timeout, progress: watchdog?.progress,
                 onSpawn: id => { pid = id; }});
             exit = result.exit;
             if (batch.length > 1) {
@@ -205,25 +183,25 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
     assert(!failed, 'CTest unit cases failed: ' + architecture);
 }
 
-let digest;
-async function runTests(submit) {
+async function runTests(state, submit) {
+    const {jobs, plans, shared, cases, buildOnly} = state;
     const discoveryStart = performance.now();
-    plans.push(...architectures.map(discover));
-    shared = shareSourceChecks(...plans);
+    plans.push(...architectures.map(arch => discover(state, arch)));
+    shared.push(...shareSourceChecks(...plans));
     const inputs = sourceProofInputs(plans[0], shared, cmake);
-    digest = inputs && buildProofKey('ctest-shared-source', {generator: 'Ninja', inputs},
+    const digest = state.digest = inputs && buildProofKey('ctest-shared-source', {generator: 'Ninja', inputs},
         [...sourceTrees, import.meta.filename, 'test/support/unit/ctest-plan.mjs', 'test/support/unit/ctest-registration.mjs']);
     assert(!shared.length || digest, 'Incomplete shared CTest source dependencies');
     const reused = reuseSourceProof(plans[0], shared, digest, loadProof(digest));
     cases.push(...reused);
-    discoveryMs = Math.round(performance.now() - discoveryStart);
-    executionStart = performance.now();
+    state.discoveryMs = Math.round(performance.now() - discoveryStart);
+    state.executionStart = performance.now();
     if (buildOnly) {
         // Generated CMake fixtures belong to input verification. Never
         // recreate them while consuming the registered unit binaries.
         if (shared.length && !reused.length) {
             const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
-            await execute(plans[0], selected, submit, '-source');
+            await execute(state, plans[0], selected, submit, '-source');
             saveProof(digest, {proofKey: digest, names: shared});
         }
         return;
@@ -231,21 +209,13 @@ async function runTests(submit) {
     assert.equal(reused.length, shared.length, 'Missing or stale CTest source proof. Build test inputs before L0.');
     // Both registration trees are ready. RUN_SERIAL takes the full lease,
     // PROCESSORS takes its declared width. Never partition slots by bitness.
-    await eachArchitecture(arch => {
+    await eachArchitecture(jobs, arch => {
         const plan = plans.find(p => p.architecture === arch);
-        return execute(plan, plan.registrations, submit);
+        return execute(state, plan, plan.registrations, submit);
     });
 }
 
-let passed = false;
-try {
-    if (buildOnly) await buildFixtures();
-    await runGatePlan([{id:'ctest', tier:'L0', group:true, run:runTests}], Number(Jobs));
-    passed = true;
-} catch (error) {
-    phases.push({phase: 'failure', error: error.stack});
-    throw error;
-} finally {
+function report({cases, plans, shared, digest, started, preparationMs, buildMs, discoveryMs, executionStart, jobs, phases, slotUsage}) {
     for (const row of cases) {
         const plan = plans.find(p => p.architecture === row.architecture);
         const {command} = plan.tests.find(t => t.name === row.name);
@@ -254,9 +224,41 @@ try {
         if (digest && shared.includes(row.name)) row.proofKey = digest;
     }
     cases.sort((a, b) => architectures.indexOf(a.architecture) - architectures.indexOf(b.architecture));
-    if (passed && process.env.NTVDM_UNIT_REPORT === 'stdout') console.log(JSON.stringify(report()));
-    else if (!passed || !buildOnly) {
-        fs.mkdirSync(output, {recursive: true});
-        writeJson(path.join(output, 'result.json'), report());
+    return {
+        preparationMs, buildMs, discoveryMs,
+        executionMs: executionStart === undefined ? 0 : Math.round(performance.now() - executionStart),
+        elapsedMs: Math.round(performance.now() - started),
+        trace: import.meta.main ? runnerTrace() : undefined, shared, jobs, components: componentTimings(cases), slotUsage, cases, phases
+    };
+}
+
+export async function verifyCTest(root, slots, buildOnly = false) {
+    const output = checkedPath(root, {buildOnly:true});
+    assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
+    const state = {
+        started: performance.now(), jobs: gateSlots(slots), output, buildOnly, signal: AbortSignal.timeout(600000),
+        phases: [], plans: [], cases: [], slotUsage: [], shared: [], preparationMs: 0, buildMs: 0, discoveryMs: 0
+    };
+    try {
+        if (buildOnly) await buildFixtures(state);
+        await runGatePlan([{id:'ctest', tier:'L0', group:true, run: submit => runTests(state, submit)}], state.jobs);
+        state.signal.throwIfAborted();
+        return report(state);
+    } catch (error) {
+        state.phases.push({phase:'failure', error:error.stack});
+        fs.mkdirSync(output, {recursive:true});
+        writeJson(path.join(output, 'result.json'), report(state));
+        throw error;
+    }
+}
+
+if (import.meta.main) {
+    const { OutputRoot, Jobs = '1' } = fixtureOptions(['OutputRoot'], ['Jobs']);
+    const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
+    const result = await verifyCTest(OutputRoot, Jobs, buildOnly);
+    if (process.env.NTVDM_UNIT_REPORT === 'stdout') console.log(JSON.stringify(result));
+    else if (!buildOnly) {
+        fs.mkdirSync(OutputRoot, {recursive:true});
+        writeJson(path.join(OutputRoot, 'result.json'), result);
     }
 }

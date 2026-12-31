@@ -119,6 +119,10 @@ function(check_temp_budgets)
   check_temp_usage("${NTVDM_WORK}" "${_max_mb}")
 endfunction()
 
+# Pass the validated, checkout-bound policy through the suite desktop.
+# A vertical bar cannot occur in a valid path or budget field.
+string(REPLACE "\n" "|" _policy_wire "${_config}")
+set(ENV{NTVDM_TEST_POLICY} "${_policy_wire}")
 set(ENV{NTVDM_TEMP} "${NTVDM_WORK}")
 foreach(name IN ITEMS TMP TEMP TMPDIR)
   file(TO_NATIVE_PATH "${NTVDM_WORK}/current" _tmp_native)

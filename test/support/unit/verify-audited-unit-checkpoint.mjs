@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fixtureOptions, hashFile, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { productionPaths, unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
+import { verifyMatrix } from '../../lib-win32/verify_matrix.mjs';
+import { verifyCTest } from './verify-unit-ctest.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
@@ -49,7 +51,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const host = {name:'native-host', script:'test/support/unit/verify-native-host.mjs', args:['--suite','audited-units']};
     const replay = {...host, primary:host.name, name:'cpu-worker-' + otherCpu, priority:unitLayer('mvdm-host'),
         args:['--suite','cpu-units'], cpuProfile:otherCpu};
-    const ctest = {name:'ctest', slots:ctestSlots, script:'test/support/unit/verify-unit-ctest.mjs', args:[]};
+    const ctest = {name:'ctest', slots:ctestSlots, run:verifyCTest};
     const lanes = [
         ...scope === 'all' ? ['support','tools'].map(group => ({
             name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
@@ -264,12 +266,11 @@ function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, s
 }
 
 async function runLane(context, lane, onMessage, plan) {
-    const {out, start, log, ctest, cpuProfile, retain} = context;
+    const {out, start, log, cpuProfile, retain} = context;
     const status = lane.receipt;
     const root = path.join(out, lane.name);
     const executable = process.execPath;
-    const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
-    if (lane === ctest) args.push('--jobs', String(lane.slots));
+    const args = lane.script && [path.join(repo, lane.script), ...lane.args, '--output-root', root];
     if (lane.primary && !Object.keys(plan).length) {
         Object.assign(status, {status:'passed', runs:0, reason:'No profile-dependent images in this layer'});
         return;
@@ -280,6 +281,7 @@ async function runLane(context, lane, onMessage, plan) {
     let pid;
     const capture = {};
     try {
+        if (lane.run) return accept(lane, plan, await lane.run(root, status.slots), context);
         const processResult = await runOwned(executable, args, {
             capture, timeout: 600000,
             env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
@@ -296,7 +298,7 @@ async function runLane(context, lane, onMessage, plan) {
     } catch (error) {
         status.status = 'failed';
         status.error = error.message;
-        retain(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
+        if (!lane.run) retain(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
         throw error;
     } finally {
         status.elapsedMs = Math.round(performance.now() - start) - status.startMs;
@@ -333,20 +335,19 @@ async function dispatch(context) {
     add(ctest.name, [], () => schedule(ctest));
     if (matrix) add('library-matrix', [ctest.name], () =>
         reserve('library-matrix', 1, async () => {
-            const prefix = path.join(out, 'library-matrix');
-            const capture = {};
             matrix.startMs = Math.round(performance.now() - start);
-            const result = await runOwned(process.execPath, [
-                'test/lib-win32/verify_matrix.mjs',
-                '--x86', path.join(repo, unitProductRoot('x86'), 'shared-tests'),
-                '--x64', path.join(repo, unitProductRoot('x64'), 'shared-tests'),
-                '--log-root', prefix, '--skip-unit-direct', '1'
-            ], { capture, timeout: 900000, env: {...process.env, NTVDM_UNIT_REPORT: 'stdout'} });
-            if (result.exit !== 0) process.stderr.write(capture.stdout + capture.stderr);
-            matrix.elapsedMs = Math.round(performance.now() - start) - matrix.startMs;
-            matrix.exit = result.exit;
-            log(JSON.stringify({matrix}));
-            assert.equal(result.exit, 0, 'library-matrix');
+            matrix.exit = 1;
+            try {
+                await verifyMatrix({
+                    X86: path.join(repo, unitProductRoot('x86'), 'shared-tests'),
+                    X64: path.join(repo, unitProductRoot('x64'), 'shared-tests'),
+                    LogRoot: path.join(out, 'library-matrix')
+                });
+                matrix.exit = 0;
+            } finally {
+                matrix.elapsedMs = Math.round(performance.now() - start) - matrix.startMs;
+                log(JSON.stringify({matrix}));
+            }
         }));
     add(host.name, [], async () => {
         try {
