@@ -21,28 +21,31 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 ## Sequence
 
 1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
-   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S9.
+   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S11.
 2. S2 [rebuild win9x-setup](../etc/evidence/t521-s2.md) from win95-setup.
    Verify reversible mouse CAB preparation and first-restart deployment.
-   Check bindings on each real installation in S6 through S8.
+   Check bindings on each real installation in S7 through S9.
 3. S3 [restore XP retail VCDEX, VJOY and NTVDMD](../etc/evidence/t521-s3.md),
    retain local VDMREDIR and verify both deployment paths.
 4. S4 [recover DOS companion PIF lookup](../etc/evidence/t521-s4.md) and publish VDMBOOT.PIF.
 5. S5 unify six media profiles, automate driver registration and publish W9XTIMER.DLL.
    P4 retire obsolete staging probes. P5 select by installation layout.
    P6 use adjacent backups. P7 verify observable media behavior and limit reads.
-6. S6 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+6. S6 measure and optimize fresh RTM installation through a responsive
+   first desktop. Count the first restart and hardware setup. Target
+   300 seconds with the same components and disk consistency.
+7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
-7. S7 prove Windows 98 and separately SE. Capture the first rejected write
+8. S8 prove Windows 98 and separately SE. Capture the first rejected write
    and verify persisted data after restart before attributing a failure
    to reboot signaling.
-8. S8 prove Me on SPC486 through hardware and system configuration,
+9. S9 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-9. S9 audit remaining legacy fixtures after S2 retired the old kit.
+10. S10 audit remaining legacy fixtures after S2 retired the old kit.
    Preserve useful CAB preparation and independent checks. Confirm that
    no supported installer requires the six images retired in S1.
-10. S10 run fresh installations in L5 and the installed-system matrix.
+11. S11 run fresh installations in L5 and the installed-system matrix.
    Preserve audio, LFN, two DOS VMs, input, display, persistence and
    shutdown. Validate retained Win3.x paths, double publication, Large,
    cleanup and remote synchronization. Report gaps by edition.

@@ -179,6 +179,9 @@ static BOOL project(DISK *d)
     memset(m->owner, 0, sizeof m->owner);
     for (unsigned i = 0; i < fatsecs(d->base); i++)
     {
+        /* A never-staged pair still has the links copied at mount. */
+        if (!d->pages[PART + 1 + i] && !d->pages[PART + 1 + fatsecs(d->base) + i])
+            continue;
         BYTE a[512], b[512];
         if (!fetch(d, PART + 1 + i, a) || !fetch(d, PART + 1 + fatsecs(d->base) + i, b) || memcmp(a, b, 512))
             return TRUE;
@@ -294,6 +297,38 @@ static BOOL confirmed_free(DISK *d, unsigned cl, PAGE *page)
     PAGE *a = d->pages[j], *b = d->pages[j + fatsecs(d->base)];
     return a && b && a->order > page->order && b->order > page->order;
 }
+/* Commit full sectors together only within this sync. Partial sectors
+   retain their uncommitted suffix and use the ordinary tail handling. */
+static BOOL write_run(DISK *d, unsigned j, unsigned n, DWORD off, DWORD len)
+{
+    LEAF *f = d->live->files + n;
+    BYTE bytes[BATCH_SECTORS * 512];
+    memcpy(bytes, d->pages[j]->bytes, len);
+    while (len % 512 == 0 && len < sizeof bytes && f->size - off >= len + 512)
+    {
+        unsigned next = j + len / 512;
+        if (!follows(d, next, n, off + len) || !d->pages[next] || d->pages[next]->written)
+            break;
+        memcpy(bytes + len, d->pages[next]->bytes, 512);
+        len += 512;
+    }
+    HANDLE h = edit(d, f, GENERIC_WRITE);
+    if (h == INVALID_HANDLE_VALUE)
+        return FALSE;
+    DWORD done;
+    BOOL ok = SetFilePointer(h, off, NULL, FILE_BEGIN) == off && WriteFile(h, bytes, len, &done, NULL) &&
+              done == len && metadata(h, f, FALSE) && FlushFileBuffers(h) && identity(h, f, TRUE);
+    CloseHandle(h);
+    if (!ok)
+        return FALSE;
+    for (unsigned i = 1; i < len / 512; ++i)
+    {
+        free(d->pages[j + i]);
+        d->pages[j + i] = NULL;
+    }
+    return TRUE;
+}
+
 static BOOL sync(DISK *d, BOOL final)
 {
     BOOL changed = d->unstable;
@@ -302,7 +337,9 @@ static BOOL sync(DISK *d, BOOL final)
     if (d->unstable)
         return !final;
     BOOL settled = !d->unlinked;
-    for (unsigned i = 0; i < d->count;)
+    /* Preserve LBA runs when a directory update releases many pages. */
+    unsigned kept = 0;
+    for (unsigned i = 0; i < d->count; ++i)
     {
         unsigned j = d->pending[i], cl = cluster(d, j), n = d->live->owner[cl];
         LEAF *f = d->live->files + n;
@@ -314,31 +351,27 @@ static BOOL sync(DISK *d, BOOL final)
             page = d->pages[j] = NULL;
         }
         if (!page)
-        {
-            d->pending[i] = d->pending[--d->count];
             continue;
-        }
         page->allocated = d->links[cl] != 0;
         if (!n)
         {
             if (final && (page->allocated || !confirmed_free(d, cl, page)))
                 settled = FALSE;
-            i++;
+            d->pending[kept++] = j;
             continue;
         }
         if (!f->folder)
         {
-            DWORD off =
-                (d->live->ordinal[cl] * d->base->vbr[13] + (j - PART - datasector(d->base)) % d->base->vbr[13]) * 512;
+            DWORD off = file_offset(d, j);
             /* Win9x may pad the last cluster. Only the final directory
                size settles its slack. Never discard an extra cluster. */
-            DWORD len = off < f->size ? min(512, f->size - off) : 0, done;
+            DWORD len = off < f->size ? min(512, f->size - off) : 0;
             if (!len)
             {
                 if (d->links[cl] < 0xfff8 || f->size <= d->live->ordinal[cl] * d->base->vbr[13] * 512u)
                     settled = FALSE;
                 page->written = 0;
-                i++;
+                d->pending[kept++] = j;
                 continue;
             }
             /* After projection next holds the preceding map. A saved prefix
@@ -347,19 +380,11 @@ static BOOL sync(DISK *d, BOOL final)
                 (d->next->ordinal[cl] != d->live->ordinal[cl] ||
                  d->next->files[d->next->owner[cl]].id.QuadPart != f->id.QuadPart))
                 page->written = 0;
-            if (page->written != len)
+            if (page->written != len && !write_run(d, j, n, off, len))
             {
-                HANDLE h = edit(d, f, GENERIC_WRITE);
-                if (h == INVALID_HANDLE_VALUE)
-                {
-                    return FALSE;
-                }
-                BOOL ok = SetFilePointer(h, off, NULL, FILE_BEGIN) == off && WriteFile(h, page->bytes, len, &done, NULL) &&
-                          done == len;
-                ok = ok && metadata(h, f, FALSE) && FlushFileBuffers(h) && identity(h, f, TRUE);
-                CloseHandle(h);
-                if (!ok)
-                    return FALSE;
+                memmove(d->pending + kept, d->pending + i, (d->count - i) * sizeof *d->pending);
+                d->count -= i - kept;
+                return FALSE;
             }
             /* Directory writes may describe an earlier EOF until DOS closes
                the file. Keep the uncommitted tail across unrelated updates. */
@@ -367,14 +392,14 @@ static BOOL sync(DISK *d, BOOL final)
             if (memcmp(page->bytes + len, zeros, 512 - len))
             {
                 page->written = (WORD)len;
-                i++;
+                d->pending[kept++] = j;
                 continue;
             }
             free(page);
             d->pages[j] = NULL;
         }
-        d->pending[i] = d->pending[--d->count];
     }
+    d->count = kept;
     /* Keep the readable tails intact if any other page prevents a flush. */
     if (!final || !settled)
         return !final;

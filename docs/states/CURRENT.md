@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T521 S5** Unified Windows installation media.
+**Active: M0 T521 S6** Fresh Windows 95 installation I/O.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S5 P7, Ordinary |
+| Identifier Mode | Numeric T521 S6 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | One in-place windows-setup for Windows 3.x and 9x. |
-| Admission And Approval | Owner authorized APPLY and UNAPPLY only, automatic Setup driver installation and timer dual publication. |
-| Objective | Use original SETUP and the selected destination without later scripting. |
+| Original Owner Request | Measure VDMFAT before optimizing a fresh Chinese Windows 95 installation. |
+| Admission And Approval | Owner approved installation profiling, optimization and consistency checks. |
+| Objective | Original SETUP launch to usable first desktop in 300 seconds, including restart. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | c3e181cd73, release 0.0.521, protocol 84. |
-| Files And ABI Surface | Media scripts, L4/L5, timer delivery. |
+| Reference Baseline | 46b85e9cb3, release 0.0.521, protocol 84. |
+| Files And ABI Surface | VDMFAT, installation measurement and disk contracts. |
 | Applicable Rules | All project rules. |
 | Verification | Media recovery, fresh installation, cold restart, Large. |
 | Expected Markers | Matching installed drivers after media removal. |
@@ -23,8 +23,13 @@
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
 | Exit Criteria | Verified dual publication, remote synchronization and recorded gaps by edition. |
-| Similar-Issue Sweep | Verify prior LFN DLL retirement. |
+| Similar-Issue Sweep | Read, write, projection, metadata and synchronization costs. |
 
+[S6 measurement and acceptance](../etc/evidence/t521-s6.md)
+
+## S5 Closure Record
+
+At 46b85e9cb3 L4 and L5 passed 10/10 after cleanup. Fresh 98 and Me remain scheduled.
 [S5 verification and fresh Windows 95 results](../etc/evidence/t521-s5.md)
 
 ## S4 Closure Record
@@ -39,7 +44,7 @@ Physical joystick input and fresh OS installation were outside that acceptance.
 
 ## S2 Closure Record
 
-[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S6 through S8.
+[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S7 through S9.
 
 ## S1 Closure Record
 

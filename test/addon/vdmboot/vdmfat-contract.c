@@ -6,21 +6,29 @@
 #include <string.h>
 #include <stdio.h>
 
-/* Exercise actual error paths without filling a real disk. All other
-   checks below use the separately linked production DLL. */
-static DWORD fault;
+/* Count the actual host operations and inject failures in the local build.
+   Cold readback uses the separately linked production DLL. */
+typedef enum { NO_FAULT, DISK_FULL, SHORT_WRITE, FLUSH_FAILED } FAULT;
+static FAULT fault;
+static unsigned writes, flushes;
 static BOOL WINAPI write_fault(HANDLE h, LPCVOID buf, DWORD bytes, LPDWORD out, LPOVERLAPPED ov)
 {
-    if (fault != ERROR_DISK_FULL) return WriteFile(h, buf, bytes, out, ov);
-    SetLastError(fault);
-    fault = 0;
+    ++writes;
+    if (fault == SHORT_WRITE) {
+        fault = NO_FAULT;
+        return WriteFile(h, buf, bytes - 1, out, ov);
+    }
+    if (fault != DISK_FULL) return WriteFile(h, buf, bytes, out, ov);
+    SetLastError(ERROR_DISK_FULL);
+    fault = NO_FAULT;
     return FALSE;
 }
 static BOOL WINAPI flush_fault(HANDLE h)
 {
-    if (fault != ERROR_WRITE_FAULT) return FlushFileBuffers(h);
-    SetLastError(fault);
-    fault = 0;
+    ++flushes;
+    if (fault != FLUSH_FAILED) return FlushFileBuffers(h);
+    SetLastError(ERROR_WRITE_FAULT);
+    fault = NO_FAULT;
     return FALSE;
 }
 #define WriteFile write_fault
@@ -249,6 +257,46 @@ static vdd_entry remount(const WCHAR *path)
     return serve;
 }
 
+/* Starting at sector 63 crosses a cluster boundary on both volumes. The ninth sector
+   is a separate BIOS page with only 13 bytes before EOF. */
+static void write_batch(unsigned start)
+{
+    packet.kind = 0;
+    Serve();
+    CHECK(!packet.status);
+    /* A directory update can release more than one batch at once. */
+    for (unsigned i = 0; i < 16; ++i) {
+        memset(sector, 47 + i, 512);
+        CHECK(stage(boot, start - 16 + i, sector));
+    }
+    writes = flushes = 0;
+    CHECK(sync(boot, FALSE) && writes == 2 && flushes == 2);
+    for (unsigned i = 0; i < sizeof sector; ++i) sector[i] = (BYTE)(0x80 + i / 512);
+    writes = flushes = 0;
+    CHECK(transfer(Serve, start, 0x309, 0));
+    CHECK(writes == 1 && flushes == 1);
+    memset(sector, 0x88, 512);
+    writes = flushes = 0;
+    CHECK(transfer(Serve, start, 0x309, 8));
+    CHECK(writes == 1 && flushes == 1);
+    /* No final sync may rescue a page that was not written at batch end. */
+    detach();
+}
+
+static void verify_batch(vdd_entry serve, unsigned start)
+{
+    CHECK(transfer(serve, start, 0x209, 0));
+    for (unsigned i = 0; i < sizeof sector; ++i) {
+        CHECK(sector[i] == 0x80 + i / 512);
+        sector[i] = (BYTE)(63 + i / 512);
+    }
+    CHECK(transfer(serve, start, 0x309, 0));
+    CHECK(transfer(serve, start, 0x209, 8));
+    for (unsigned i = 0; i < 512; ++i) CHECK(sector[i] == (i < 13 ? 0x88 : 0));
+    memset(sector, 0xa5, 13);
+    CHECK(transfer(serve, start, 0x309, 8) && flush_volume(serve));
+}
+
 static void capacity(vdd_entry serve, const WCHAR *root)
 {
     WCHAR path[MAX_PATH];
@@ -465,16 +513,21 @@ int wmain(int argc, wchar_t **argv)
 
     Begin();
     CHECK(g_map == MGetVdmPointer);
-    const DWORD failures[] = { ERROR_DISK_FULL, ERROR_WRITE_FAULT };
+    const struct { FAULT cause; WORD count; } failures[] = {
+        {DISK_FULL, 1}, {FLUSH_FAILED, 1},
+        {DISK_FULL, 8}, {SHORT_WRITE, 8}, {FLUSH_FAILED, 8}
+    };
     for (unsigned i = 0; i < ARRAYSIZE(failures); i++) {
+        WORD count = failures[i].count;
         packet.kind = 0;
         Serve();
-        CHECK(!packet.status && read_sector(Serve, first) && sector[0] == 'H');
-        fault = failures[i];
-        if (!i) sector[0] = 'X';
-        CHECK(!write_sector(Serve, first) && !fault && !flush_volume(Serve));
+        CHECK(!packet.status && transfer(Serve, first, (WORD)(0x200 | count), 0) && sector[0] == 'H');
+        fault = failures[i].cause;
+        if (fault == DISK_FULL) sector[0] = 'X';
+        CHECK(!transfer(Serve, first, (WORD)(0x300 | count), 0) && !fault && !flush_volume(Serve));
         detach();
     }
+    write_batch(first + 63);
 
     /* Win9x Setup replaces SUWARN with SUCHECK in one directory write.
        Both files already have data on disk, so no pending page can rescue
@@ -488,7 +541,9 @@ int wmain(int argc, wchar_t **argv)
     serve = load(argv[1]);
     packet.kind = 0;
     serve();
-    CHECK(!packet.status && read_sector(serve, dir));
+    CHECK(!packet.status);
+    verify_batch(serve, first + 63);
+    CHECK(read_sector(serve, dir));
     CHECK(!memcmp(sector + 96, "SUCHECK BAT", 11) && !memcmp(sector + 128, "SUWARN  BAT", 11));
     /* USER.~~~ can already have the new name before the old entry moves. */
     memcpy(sector + 96, "SUWARN  BAT", 11);

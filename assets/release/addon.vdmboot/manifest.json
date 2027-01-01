@@ -45,12 +45,12 @@
   "file" : "VDMFAT.DLL",
   "id" : "vdmfat",
   "source" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-  "sourceSha256" : "198B6084A0811DC7145A81F5FABC8DA84398DF4331BB7C05608BD99D8BFEFE7F",
+  "sourceSha256" : "ED8285C4F38660C50D6C218F0526A46B6DAE0C49256CC33EB646298FDCE47FC6",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-      "sha256" : "198b6084a0811dc7145a81f5fabc8da84398df4331bb7c05608bd99d8bfefe7f"
+      "sha256" : "ed8285c4f38660c50d6c218f0526a46b6dae0c49256cc33eb646298fdce47fc6"
     },
     {
       "path" : "tools/build/addon/vdmfat/CMakeLists.txt",
@@ -66,11 +66,11 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/fat-layout.inc",
-      "sha256" : "f4526ae3b544c3d9efc5ab0d8263e1f6450fd3ecaffb79e691fc824b86e2ee8e"
+      "sha256" : "1ea7c858d5632554d576d8a790cf50e022504097fd9f660d484b09fd9b2423a5"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/volume.inc",
-      "sha256" : "6cb319dacc6b9022abd0dbfdecf208092d0bb3900e5898c27cecd62fbf183ed0"
+      "sha256" : "70e686db07e855743c2f379028249947d65918d823da5f0a6333c1f9a2fb9cbd"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/decode.inc",
@@ -78,7 +78,7 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
-      "sha256" : "b55a249634db313b914712b0937f400b8d8a46ea52787e99964e8d0af0ab2cc3"
+      "sha256" : "d117a463efbbb67a10c51208910fe75e2bf09bc00c5668a55340a48e7143d60f"
     }
   ],
   "tools" :
@@ -93,7 +93,7 @@
     }
   ]
 ,
-"sha256":"6F5480EE20DCC37B3A4439EAA34440C75D84CCCF05688A2A4AB7B860DCE933A8"}
+"sha256":"5B62AA263D4C7A10A435EBB52CB41C90A6511E3EA98BD88057DC46BB39A9A017"}
 ,
 {
   "acceptance" : "candidate",

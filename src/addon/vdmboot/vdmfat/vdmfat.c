@@ -385,8 +385,10 @@ void WINAPI Serve(void)
         return;
     t.lba += r->ds;
     t.count -= r->ds;
-    if (t.count > 8)
-        t.count = 8;
+    if (t.count > BATCH_SECTORS)
+        t.count = BATCH_SECTORS;
+    BYTE buffer[BATCH_SECTORS * 512];
+    unsigned available = 0;
     for (unsigned i = 0; i < t.count; i++)
     {
         unsigned j;
@@ -402,8 +404,17 @@ void WINAPI Serve(void)
             if (!stage(boot, j, data))
                 return;
         }
-        else if (!fetch(boot, j, data))
-            return;
+        else
+        {
+            if (i == available)
+            {
+                unsigned count = 1;
+                if (!fetch_run(boot, j, buffer + 512 * i, t.count - i, &count))
+                    return;
+                available += count;
+            }
+            memcpy(data, buffer + 512 * i, 512);
+        }
     }
     if (!t.write || sync(boot, FALSE))
         r->status = 0;

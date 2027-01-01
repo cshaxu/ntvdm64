@@ -471,7 +471,7 @@ static BOOL directory(VOLUME *v, unsigned parent, DWORD offset, BYTE *b)
             memcpy(b + 32, e, 32);
         index = 2;
     }
-    for (i = 1; i < v->node_count; i++)
+    for (i = 1; i < v->node_count && index * 32 < offset + 512; i++)
         if (v->nodes[i].live && v->nodes[i].parent == parent)
         {
             NODE *file = &v->nodes[i];

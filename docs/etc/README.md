@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T521 unified Windows media](evidence/t521-s5.md), [companion PIF](evidence/t521-s4.md) and [XP retail drivers](evidence/t521-s3.md).
+[T521 installation I/O](evidence/t521-s6.md), [unified Windows media](evidence/t521-s5.md), [companion PIF](evidence/t521-s4.md) and [XP retail drivers](evidence/t521-s3.md).
 
 [T521 media and handoff](evidence/t521-s2.md).
 
