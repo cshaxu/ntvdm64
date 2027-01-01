@@ -59,7 +59,6 @@ export function finishMedia(version, work, nodeExe, stdout) {
 export function prepareEarlyMedia(version, dir, workRoot) {
     assert(['101', '203'].includes(version));
     const media = checkedPath(dir);
-    assert(!fs.existsSync(media), 'Expected a new Windows setup media directory');
     const folder = 'ewin' + version;
     const archive = path.join(repo, 'assets/setups', folder + '.zip');
     const tool = path.join(repo, 'tools', 'win' + version + '-setup');
@@ -70,7 +69,7 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     // named ZIP member directly into the final installation medium.
     assert.equal(path.basename(media).toLowerCase(),folder);
     const original = hashFile(archive);
-    execFileSync('tar.exe', ['-xf', archive, '--', folder], { cwd: path.dirname(media), timeout: 15000 });
+    execFileSync('tar.exe', ['-xf', archive, '--strip-components', '1', '--', folder], { cwd: media, timeout: 15000 });
     const before = inventory(media);
     assert(before['setup.exe'] && before['mouse.drv']);
     const domain = 'early-windows/scripts/' + version;

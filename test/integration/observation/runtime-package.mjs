@@ -1,4 +1,4 @@
-import { checkedPath, workRoot } from '../../support/output-path.mjs';
+import { testOutputPath, workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { stagePackage, parkPackage, withCaseDirectory } from './stage-package.mjs';
 import { withObserverController } from './test-input-event.mjs';
@@ -86,7 +86,7 @@ export function invokeRuntimeCmd(script, args, timeout = 120000) {
 }
 
 export function isRuntimeSlot(root, slotRoot) {
-    const base = slotRoot ? checkedPath(slotRoot, { buildOnly: true }) : workRoot;
+    const base = slotRoot ? testOutputPath(slotRoot) : workRoot;
     return path.isAbsolute(root) && /^[0-9a-f]$/i.test(path.relative(base, root));
 }
 

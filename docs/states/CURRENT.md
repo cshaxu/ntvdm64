@@ -8,22 +8,22 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P2, Ordinary |
+| Identifier Mode | Numeric T521 S6 P3, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Measure guest disk transfers, startup phases and CPU costs. |
-| Admission And Approval | Owner approved MOVS and mouse controls and read-only CPU sampling. |
-| Objective | Original SETUP launch to usable first desktop in 300 seconds, including restart. |
+| Original Owner Request | Migrate L0 through L4 working directories. |
+| Admission And Approval | Owner requested fixed paths and direct host media access. |
+| Objective | Use tier-owned test I/O and separate 3.x C drives. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | ef39836ccb, release 0.0.521, protocol 84. |
-| Files And ABI Surface | VDMBOOT transfer loop, Windows Setup mouse policy and media checks. No host changes. |
+| Reference Baseline | 4e2d4ab1a1, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Test runner, fixtures and documentation only. |
 | Applicable Rules | All project rules. |
-| Verification | Media recovery, fresh installation, cold restart, Large. |
-| Expected Markers | Matching installed drivers after media removal. |
-| Asset Needs | Original 3.0, 3.1, Chinese 3.2, 95, 98 and Me. |
+| Verification | Medium with real installations and cleanup. |
+| Expected Markers | L0 through L4 pass, Windows 3.x boots without setup media. |
+| Asset Needs | Repository DOS and Windows media through Chinese 3.2. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified dual publication, remote synchronization and recorded gaps by edition. |
-| Similar-Issue Sweep | Read, write, projection, metadata and synchronization costs. |
+| Exit Criteria | Verified Medium, recorded paths and remote synchronization. |
+| Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
 [S6 measurement and acceptance](../etc/evidence/t521-s6.md)
 

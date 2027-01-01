@@ -2,8 +2,7 @@ import { bindFields } from '../../../tools/build/stage-dos.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, buildOwnedPath, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { shortPattern } from '../../support/output-path.mjs';
+import { buildFixture, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 
 const roles = ['A', 'B'];
 const signature = 0x4e544d56;
@@ -34,9 +33,7 @@ function readGrid(data, role) {
     return { vm, generation };
 }
 
-function verifyGrid({ dest, task, win, patch, addon }) {
-    assert.match(fs.realpathSync(dest), new RegExp('^' + shortPattern + '\\\\[0-9a-f]\\\\E$', 'i'));
-    buildOwnedPath(task);
+function verifyGrid({ win, patch, addon }) {
     assert.equal(hashFile(path.join(win, 'SYSTEM', 'MLTITASK.386')), hashFile(addon('MLTITASK.386')), 'Driver changed during grid');
     const api = fs.readFileSync(patch('VMLOAD.BIN'));
     assert(api.length >= 12 && api.readUInt32LE(4) === signature && api.readUInt32LE(8), 'VxD API identity did not pass');

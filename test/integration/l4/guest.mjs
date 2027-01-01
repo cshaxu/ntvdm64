@@ -9,15 +9,15 @@ import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/
 import { observeWin3 } from './observer.mjs';
 import { install, checkDrivers } from './setup.mjs';
 
-const args=fixtureOptions(['Observer','PackageRoot','BootRoot','Version','RunRoot'],['Installed','Mode','DosRoot']);
+const args=fixtureOptions(['Observer','PackageRoot','BootRoot','Version','RunRoot'],['Installed','Mode','DosRoot','DriveRoot']);
 const {Observer:observer,Version:version,Mode:mode,Installed:source}=args;
 assert(['30','31','32'].includes(version));
 assert(source ? mode && !args.DosRoot : args.DosRoot && !mode);
 const addon=leaf=>addonPath(args.BootRoot,leaf);
 
 async function session(logs,stage,bin,frontendPid,trace) {
-    const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
-    fs.mkdirSync(c,{recursive:true});
+    const cwd=path.join(stage,'BOOT'), c=args.DriveRoot ?? path.join(cwd,'C');
+    fs.mkdirSync(cwd);
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
     async function boot(action) {
         let desktop,finished=false;
@@ -44,14 +44,12 @@ async function session(logs,stage,bin,frontendPid,trace) {
     }
     const disk={c,logs,boot,addon,version,mode};
     if(source) {
-        assert(!fs.existsSync(path.join(source,'KIT')));
         fs.cpSync(source,c,{recursive:true});
         checkDrivers(path.join(c,'WINDOWS'),addon);
         const {modes}=await import('./modes.mjs');
         await modes(disk);
     } else {
         await install({...disk,dos:args.DosRoot});
-        fs.renameSync(c,path.join(logs,'disk'));
     }
 }
 

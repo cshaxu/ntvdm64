@@ -91,7 +91,8 @@ Neither entry publishes to the installed system.
 Only build/.ccache and build/.ninja may contain persistent compiler caches.
 Use Path/current for delivery and logs and Path/fixtures for read-only baselines.
 Follow the [fixed media and installation paths](../docs/rules/EXECUTION.md#test-io-by-tier)
-under Path/test-io (L0–L2), Path/test-l3 (L3) and Path/test-l4 (L4).
+relative to Path. L4 media and C drives sit directly under Path. Other case
+work uses Path/test-io (L0–L2), Path/test-l3 (L3) and Path/test-l4 (L4).
 Keep OpenWatcom (openwatcom/binnt64), the
 pinned Unicorn wheel (unicorn) and headless-run under ignored assets/toolchains.
 Install the latter with cmake -P tools/build/InstallHeadlessRun.cmake. Missing or

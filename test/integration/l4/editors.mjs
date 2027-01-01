@@ -20,7 +20,6 @@ const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n
 function prepare({ c, win, addon, patch, InstallSource }) {
     requirePrivateDesktop(observer);
     guardProgramGroups(win);
-    assert(!fs.existsSync(path.join(InstallSource, 'KIT')));
     for (const file of [patch('READY.BIN'), path.join(c, 'BOX.TXT'), path.join(c, 'RETURN.TXT')])
         assert(!fs.existsSync(file), file);
     fs.copyFileSync(path.join(repo, 'assets/test/dos/VX.COM'), path.join(c, 'VX.COM'), exclusive);

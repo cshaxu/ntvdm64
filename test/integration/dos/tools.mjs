@@ -1,3 +1,4 @@
+import { testRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import { bitmap, stream } from '../../addon/tools-exe/winlogo/fixture.mjs';
 // Exercise real executable and filesystem boundaries once. L0 owns the
 // malformed vectors, command grammar, binary layouts and multi-volume limits.
 export function verifyTools() {
-    return withScratchDirectory('cli', verify);
+    return withScratchDirectory('cli', verify, testRoot('L1'));
 }
 
 async function verify(root) {

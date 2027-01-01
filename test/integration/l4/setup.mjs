@@ -75,10 +75,11 @@ async function enhanced(ui,zh) {
     }
 }
 
-async function setup(ui,version) {
+async function setup(ui,version,kit) {
     const zh=version==='32';
-    await ui.send('cd kit\r');
-    await ui.command('C:\\KIT>','setup');
+    await ui.send('cd '+kit+'\r');
+    await ui.command('C:\\>',kit.slice(0,2));
+    await ui.command(kit.toUpperCase()+'>','setup');
     await ui.command(/Welcome to Setup[\s\S]*ENTER=Continue/i,'');
     if(version==='30'){
         await ui.command(/Setup is ready to install Windows[\s\S]*C:\\WINDOWS[\s\S]*ENTER=Continue/i,'');
@@ -123,18 +124,18 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const kernel=['IO.SYS','MSDOS.SYS','COMMAND.COM'];
     for(const leaf of kernel) fs.copyFileSync(path.join(dos,leaf),path.join(c,leaf));
     fs.mkdirSync(path.join(c,'TEMP'));
-    prepareWin3Media(version,path.dirname(c),c);
+    const kit=prepareWin3Media(version,c);
     fs.writeFileSync(path.join(c,'CONFIG.SYS'),['SWITCHES=/W /F','DEVICE=C:\\HIMEM.SYS /MACHINE:1',
-        'FILES=40','BUFFERS=10','LASTDRIVE=C',''].join('\r\n'));
+        'FILES=40','BUFFERS=10','LASTDRIVE=Z',''].join('\r\n'));
     fs.writeFileSync(path.join(c,'AUTOEXEC.BAT'),['@echo off','set TEMP=C:\\TEMP','path C:\\;C:\\WINDOWS',
         'ver','prompt $p$g',''].join('\r\n'));
     fs.copyFileSync(path.join(repo,'assets/test/dos/END.COM'),path.join(c,'END.COM'));
-    const win=path.join(c,'WINDOWS'), kit=path.join(c,'KIT');
+    const win=path.join(c,'WINDOWS');
     assert(!fs.existsSync(win));
     if(version!=='32') kernel.push('CONFIG.SYS','AUTOEXEC.BAT');
     const baseline=kernel.map(file=>hashFile(path.join(c,file)));
     const begin=performance.now();
-    await boot(ui=>setup(ui,version));
+    await boot(ui=>setup(ui,version,kit));
     const returned=performance.now();
     if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'setup session ms',Math.round(returned-begin));
     assert.deepEqual(kernel.map(file=>hashFile(path.join(c,file))),baseline);
@@ -142,7 +143,8 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const ini=fs.readFileSync(path.join(win,'SYSTEM.INI'),'latin1');
     const section=/^\[386Enh\][^\n]*\n([^\[]*)/im.exec(ini)[1];
     assert.match(ini,/^mouse\.drv=mouse\.drv\s*$/im);
-    assert.doesNotMatch(ini,/\0|\\kit\\|^paging=off/im);
+    assert.doesNotMatch(ini,/\0|^paging=off/im);
+    assert(!ini.toUpperCase().includes(kit.toUpperCase()));
     assert.doesNotMatch(section,/^paging\s*=\s*(?:off|no|0|false)\s*$/im);
     for(const driver of drivers.slice(1))
         assert.equal(section.split(/\r?\n/).filter(x=>x.trim().toUpperCase()==='DEVICE='+driver).length,1);
@@ -177,6 +179,5 @@ export async function install({c,logs,boot,version,addon,dos}) {
         if(version==='30') execFileSync('expand.exe',[path.join(kit,image),original]);
         assert.equal(hashFile(path.join(win,'SYSTEM',image)),hashFile(original),image);
     }
-    fs.rmSync(kit,{recursive:true});
     if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'post setup ms',Math.round(performance.now()-returned));
 }

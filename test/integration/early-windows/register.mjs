@@ -1,4 +1,4 @@
-import { withScratchDirectory } from '../../support/fixture-process.mjs';
+import { testRoot, withScratchDirectory } from '../../support/output-path.mjs';
 import { gateProgress } from '../../support/gate-budget.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -36,11 +36,11 @@ export function register({ setupGate: gate, join, node, nodeExe, markCold, integ
                 complete();
             }, id);
             const primary = run('desktop', async () => {
-                stdout = await launch('install', {onOutput(data) {
+                stdout = await withScratchDirectory('w' + v, () => launch('install', {onOutput(data) {
                     inputs.onOutput(data);
                     reuse.onOutput(data);
                     desktop.onOutput(data);
-                }});
+                }}), testRoot('L3'), true);
             });
             for (const stage of [media, ready])
                 primary.then(() => stage.reject(Error('Missing installation handoff')), stage.reject);
@@ -68,6 +68,6 @@ export function register({ setupGate: gate, join, node, nodeExe, markCold, integ
                     });
                 })
             ]);
-        }), { group: true });
+        }, testRoot('L3')), { group: true });
     }));
 }

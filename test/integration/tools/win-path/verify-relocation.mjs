@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withScratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo } from '../../../support/fixture-process.mjs';
+import { withScratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo } from '../../../support/fixture-process.mjs';
 import { systemRoot, shellLinkFields } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
@@ -199,7 +199,7 @@ async function shccRegistry() {
     // One migration per encoding. The installed 3.0 tree separately exercises version 30.
     // Keep the destination short enough for the PIF fields in the 3.1 profile.
     for (const [version, codepage] of [['31', 1252], ['31', 932], ['32', 936]])
-        await withScratchDirectory('reloc', root => migrate(root, version, codepage, source), shortScratch);
+        await withScratchDirectory('reloc', root => migrate(root, version, codepage, source));
     assert.equal(hashFile(source), digest);
 }
 

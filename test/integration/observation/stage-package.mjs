@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkedPath, claim, identity, shortRoot } from '../../support/output-path.mjs';
+import { checkedPath, claim, identity, shortRoot, testRoot, testOutputPath } from '../../support/output-path.mjs';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { inputs as fixedHost } from '../../../src/addon/test/host/inputs.mjs';
 import { packageComponents } from '../../support/package-manifest.mjs';
@@ -11,7 +11,7 @@ const images = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe']
 const excluded = /^(builds|logs2?|\.git|\.hg|\.svn|\.ntvdm64-test-stage\.json)$/i;
 
 function input(file) {
-    checkedPath(file, { buildOnly: true, cache: true });
+    testOutputPath(file, {cache:true});
     return fs.realpathSync(file);
 }
 
@@ -185,7 +185,7 @@ function releaseProfile({file, base, id}, success) {
 
 export async function withCaseDirectory(source, options, run) {
     const {files} = packagePlan(source, options, true);
-    const {dir, lease, old} = reserve(() => false);
+    const {dir, lease, old} = reserve(() => false, testRoot());
     const id = identity(dir);
     if (old) {
         try { prune(dir, new Set(), old.names ?? new Set(old.files)); }
@@ -209,7 +209,7 @@ export function stagePackage(packageRoot, options, noUsers) {
     const source = input(packageRoot);
     assert(path.relative(path.join(repo, 'build'), source), 'Do not stage the entire build tree');
     const { files, binaries } = packagePlan(source, options);
-    const slotRoot = options.slotRoot && checkedPath(options.slotRoot, { buildOnly: true });
+    const slotRoot = options.slotRoot && testOutputPath(options.slotRoot);
     const { dir, lease, old, verified } = reserve(noUsers, slotRoot);
     const names = inventory(files);
     const id = identity(dir);
@@ -292,7 +292,7 @@ process.on('exit', () => {
 // The delivery already contains the complete candidate. Lend its directory
 // to the batch by rename on the same volume. Never overwrite an unknown tree.
 export function lendPackage(source) {
-    const original = checkedPath(source, { buildOnly: true });
+    const original = testOutputPath(source);
     const id = identity(original);
     for (let index = 0; index < 16; index++) {
         // NTDOS stores the short root twice in its 64-byte SHELL record

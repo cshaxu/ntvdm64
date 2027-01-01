@@ -36,6 +36,8 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    300 seconds with the same components and disk consistency.
    P2 compare word and dword transfers, isolate mouse configuration and
    sample guest execution independently of the timed install.
+   P3 assign L0 through L4 test I/O by tier and run Windows 3.x Setup
+   directly from extracted host media on separate MS-DOS 6.22 C drives.
 7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.

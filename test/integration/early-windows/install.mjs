@@ -30,8 +30,8 @@ function dialogue(version,win) {
 
 // Both installed and setup scripts resolve COMMAND.COM beside the launcher.
 // Observe the actual arguments they choose on our private instance.
-export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
-    const wrapper=path.join(path.dirname(cwd),'L3RUN.CMD');
+export async function runScript(bin,observer,report,cwd,signal,{setup,answer,stage}) {
+    const wrapper=path.join(stage,'L3RUN.CMD');
     const stdin=Buffer.from(answer+'\r\n');
     const options=setup?'--observation-timeout-ms 90000':'--dedicated-console --observation-timeout-ms 120000';
     // 2.03 clears the inherited environment before calling RUN16.
@@ -59,8 +59,7 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
     }
 }
 
-export async function installEarlyWindows(version,stage,bin,observer,logs,win,workRoot,trace) {
-    const media=path.join(stage,'EWIN'+version);
+export async function installEarlyWindows(version,stage,bin,observer,logs,win,workRoot,trace,media) {
     let last=performance.now();
     function mark(stage) {
         const now=performance.now();
@@ -73,7 +72,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
     const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
-    const task=runScript(bin,observer,report,media,stop.signal,{setup:true,answer:win+'\r\n'});
+    const task=runScript(bin,observer,report,media,stop.signal,{stage,setup:true,answer:win+'\r\n'});
     const settled=task.then(()=>done=true,()=>done=true);
     try {
         let pid;
@@ -111,7 +110,6 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
         mark('finish and setver');
         await trace(version+'-finish-setver');
         restore();
-        fs.rmSync(media,{recursive:true});
         mark('restore');
     } finally {
         if(!done) stop.abort();

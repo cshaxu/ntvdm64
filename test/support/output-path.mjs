@@ -16,7 +16,12 @@ if (process.env.NTVDM_TEMP_SCOPE !== stamp) {
 const build = path.join(repo,'build');
 const short = path.resolve(shortScratch);
 export const shortPattern = short.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
-export const shortSlot = new RegExp('^' + shortPattern + '\\\\[0-9a-f]$', 'i');
+const io = path.join(workRoot, 'test-io');
+const tiers = { L0:io, L1:io, L2:io, L3:path.join(workRoot,'test-l3'), L4:path.join(workRoot,'test-l4') };
+const ioRoots = Object.values(tiers);
+export function testRoot(tier = process.env.NTVDM_TEST_TIER) {
+    return checkedPath(tiers[tier] ?? short, {mkdir:true});
+}
 export const current = path.join(workRoot, 'current');
 process.env.NTVDM_TEMP = workRoot;
 const leases = new Map();
@@ -62,6 +67,12 @@ export function checkedPath(value, { buildOnly = false, mkdir = false, cache = f
 
 export function shortRoot() {
     return checkedPath(short, { mkdir: true });
+}
+
+export function testOutputPath(value, options) {
+    const file = checkedPath(value, options);
+    if (options?.cache && underneath(build, file)) return file;
+    return ioRoots.some(root => underneath(root, file) && file !== root) ? file : buildOwnedPath(file);
 }
 
 export function buildOwnedPath(value) {
@@ -119,11 +130,14 @@ export function retireInterruptedSlots(attemptId, delivery) {
         if (record.attemptId !== attemptId) continue;
         const media = record.kind === 'media' && ['dos','win16','win32'].includes(path.basename(record.dir))
             && path.dirname(record.dir) === short;
-        const scratch = record.kind === 'scratch' && path.dirname(record.dir) === current;
+        const parent = path.dirname(record.dir);
+        const scratch = record.kind === 'scratch' && (parent === current || parent === short || ioRoots.includes(parent));
+        const runtime = record.kind === 'runtime' && (parent === short || ioRoots.includes(parent))
+            && /^[0-9a-f]$/i.test(path.basename(record.dir));
         const product = delivery && record.kind === 'product' && path.dirname(record.dir) === short
             && /^winnt(?:[1-9]|1[0-5])?$/.test(path.basename(record.dir))
             && record.original === path.resolve(delivery, 'package');
-        if (!product && !scratch && !media && !(record.kind === 'runtime' && shortSlot.test(record.dir))) continue;
+        if (!product && !scratch && !media && !runtime) continue;
         const lease = claim(record.dir, record.kind);
         if (!lease) continue;
         let keep = true;
@@ -155,10 +169,10 @@ process.on('exit', () => {
         if (!fs.existsSync(lease.dir) && !lease.keep) lease.release();
 });
 
-export function scratchDirectory(name, parent = current) {
+export function scratchDirectory(name, parent = process.env.NTVDM_TEST_TIER ? testRoot() : current, fixed = false) {
     assert(/^[a-z0-9_-]+$/i.test(name), 'Invalid scratch name');
     const root = checkedPath(parent, { mkdir: true });
-    for (let index = 0; index < 64; ++index) {
+    for (let index = 0; index < (fixed ? 1 : 64); ++index) {
         const dir = path.join(root, name + (index || ''));
         if (leases.get(dir)?.kind === 'scratch' && !fs.existsSync(dir)) leases.get(dir).release();
         const lease = claim(dir, 'scratch');
@@ -171,26 +185,26 @@ export function scratchDirectory(name, parent = current) {
             cleanTree(dir);
         }
         fs.mkdirSync(dir);
-        lease.save({ id: identity(dir), attemptId:process.env.NTVDM_TEST_BATCH });
+        lease.id = identity(dir);
+        lease.save({ id: lease.id, attemptId:process.env.NTVDM_TEST_BATCH });
         return dir;
     }
     throw Error('All scratch slots active: ' + name);
 }
 
-export async function withScratchDirectory(name, run, parent) {
-    const dir = scratchDirectory(name, parent);
+export function releaseScratch(dir) {
     const lease = leases.get(dir);
-    const id = identity(dir);
-    try {
-        return await run(dir);
-    } finally {
-        assert.equal(leases.get(dir), lease, 'Scratch ownership changed');
-        if (fs.existsSync(dir)) {
-            assert.equal(identity(dir), id, 'Scratch directory replaced: ' + dir);
-            cleanTree(dir);
-        }
-        lease.release();
+    if (fs.existsSync(dir)) {
+        assert.equal(identity(dir), lease.id, 'Scratch directory replaced: ' + dir);
+        cleanTree(dir);
     }
+    lease.release();
+}
+
+export async function withScratchDirectory(name, run, parent, fixed) {
+    const dir = scratchDirectory(name, parent, fixed);
+    try { return await run(dir); }
+    finally { releaseScratch(dir); }
 }
 
 export function cleanTree(dir) {

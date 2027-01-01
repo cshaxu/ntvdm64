@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { current, buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
+import { current, testOutputPath, checkedPath, withScratchDirectory } from './output-path.mjs';
 export { current, workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -53,7 +53,7 @@ export function freshEvidence(option, argument = process.argv.slice(2)) {
     if (argument.length !== 2 || !destination || !['-' + option.toLowerCase(), '--' + dashName].includes(name.toLowerCase())) {
         throw new Error('Expected --' + dashName + ' <fresh build directory>');
     }
-    const target = buildOwnedPath(destination);
+    const target = testOutputPath(destination);
     fs.mkdirSync(target);
     return target;
 }

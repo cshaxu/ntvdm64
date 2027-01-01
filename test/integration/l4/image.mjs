@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
-import { current, checkedPath, identity } from '../../support/output-path.mjs';
+import { workRoot, testRoot, withScratchDirectory, checkedPath, identity } from '../../support/output-path.mjs';
 import { win3Archive } from '../boot-media/verify-media.mjs';
 import { drivers } from './setup.mjs';
 import { testMedia } from '../../support/test-media.mjs';
@@ -55,8 +55,9 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
 export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     // Snapshot the product at registration, before any guest can create temporary profiles.
     const inputs=fingerprint(context,v,runtime,initial);
-    const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
-    const disk=checkedPath(path.join(dir,'installed'));
+    const root=testRoot('L4');
+    const dir=checkedPath(path.join(root,'proofs',v),{mkdir:true});
+    const disk=checkedPath(path.join(workRoot,'w'+v+'c'));
     const proof=checkedPath(path.join(dir,'proof.json'));
     let contents,owner,fresh,migration;
     function installedDigest(root) {
@@ -106,12 +107,18 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
         }
         if(fresh) {
             context.markCold('L4');
-            await guest(id,'--dos-root',testMedia('msdos622'));
-            const candidate=checkedPath(path.join(context.report(id),'disk'));
             fs.rmSync(proof,{force:true});
-            contents=installedDigest(candidate);
-            owner=identity(candidate);
-            fs.renameSync(candidate,disk);
+            fs.mkdirSync(disk);
+            try {
+                const kit=path.basename(win3Archive(v),'.zip');
+                await withScratchDirectory(kit, () => guest(id,'--dos-root',testMedia('msdos622'),
+                    '--drive-root',disk), workRoot, true);
+                contents=installedDigest(disk);
+                owner=identity(disk);
+            } catch (error) {
+                fs.renameSync(disk,checkedPath(context.report(id+'-failed')));
+                throw error;
+            }
         }
         const elapsed=Math.round(performance.now()-started);
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);

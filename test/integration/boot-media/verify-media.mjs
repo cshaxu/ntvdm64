@@ -1,3 +1,4 @@
+import { workRoot, testRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,14 +50,13 @@ function checkConflicts(source, before, snapshot) {
     assert.deepEqual(snapshot(source),before);
 }
 
-function verifyMedia(name, source, root, kit, mark) {
+function verifyMedia(name, kit, root, mark) {
     const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
     const snapshot = patchInventory(edits);
-    const before = snapshot(source);
+    const before = snapshot(kit);
     mark('source');
-    if (name === 'ewin30') checkConflicts(source,before,snapshot);
-    prepare('APPLY',source);
-    fs.renameSync(source,kit);
+    if (name === 'ewin30') checkConflicts(kit,before,snapshot);
+    prepare('APPLY',kit);
     mark('apply');
     const files = snapshot(kit);
     verifyReplacements(before,files,edits,['INSIGNIA.386','MLTITASK.386']
@@ -96,7 +96,8 @@ export function win3Archive(version) {
     return path.join(repo, 'assets/setups', name + '.zip');
 }
 
-export function prepareWin3Media(version, cwd, c) {
+export function prepareWin3Media(version, c) {
+    const cwd = workRoot;
     const archive = win3Archive(version);
     const name = path.basename(archive, '.zip');
     const source = path.join(cwd, name);
@@ -119,6 +120,7 @@ export function prepareWin3Media(version, cwd, c) {
         KIT_ZIP:archive, MINI_VGA:version==='31'?path.join(c,'VGAMINI.DRV'):'',
         DOS_ZIP:win3Archive('32'), HIMEM:path.join(c,'HIMEM.SYS')}});
     mark('extract');
-    verifyMedia(name, source, cwd, path.join(c, 'KIT'), mark);
+    verifyMedia(name, source, testRoot('L4'), mark);
     for (const [phase, ms] of Object.entries(durations)) console.log(name, phase, 'ms', ms);
+    return source;
 }

@@ -27,7 +27,7 @@ async function execute(files) {
     const { runOwned } = await import('./fixture-process.mjs');
     let result;
     const {exit,pid,stdout,stderr} = await runOwned(process.execPath, [import.meta.filename, ...files], {
-        env: { ...process.env }, timeout: 300000, onMessage: value => { result = value; }
+        env: { ...process.env, NTVDM_TEST_TIER: 'L1' }, timeout: 300000, onMessage: value => { result = value; }
     });
     if (stdout) process.stdout.write(stdout);
     if (stderr) process.stderr.write(stderr);

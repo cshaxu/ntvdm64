@@ -9,7 +9,6 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { checkedPath, claim, scratchDirectory, shortScratch, retireInterruptedSlots, identity } from './output-path.mjs';
 import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-process.mjs';
-import { freshGuestProbePath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
 
 test('interrupted scratch recovery respects both batch identity and live owners', () => {
@@ -155,43 +154,15 @@ test('a live lock excludes case aliases until release even before the first rece
     finally { lease.release(); fs.rmdirSync(root); }
 });
 
-test('early Windows installs use fixed names, decimal concurrency and immediate reuse', () => {
-    const task = scratchDirectory('early-windows-check');
-    try {
-        for (const version of ['101', '203', '30', '31']) {
-            const base = path.resolve(shortScratch, 'w' + version);
-            const slots = [];
-            try {
-                for (let i = 0; i <= (version === '101' ? 10 : 1); i++) {
-                    const dir = freshGuestProbePath(version);
-                    slots.push(dir);
-                    assert(dir.startsWith(base) && /^(?:[1-9]\d*)?$/.test(dir.slice(base.length)));
-                    assert.equal(new Set(slots).size, slots.length);
-                }
-                const [first] = slots;
-                removeGuestProbeCopy(first, task);
-                slots[0] = freshGuestProbePath(version);
-                assert(Number(slots[0].slice(base.length)) <= Number(first.slice(base.length)));
-            } finally {
-                for (const dir of slots) removeGuestProbeCopy(dir, task);
-            }
-        }
-    } finally { fs.rmSync(task, {recursive: true}); }
-});
-
-test('setup and scratch reclaim a killed owner', async () => {
+test('scratch reclaims a killed owner', async () => {
     const task = scratchDirectory('owner-check');
-    const setup = new URL('../integration/prepare-guest-probe-copy.mjs', import.meta.url);
     const paths = new URL('./output-path.mjs', import.meta.url);
-    const marker = path.join(shortScratch, 'Owner' + process.pid);
-    // One abrupt exit releases both reservations and the incomplete receipts.
+    const marker = path.join(task, 'Owner' + process.pid);
+    // An abrupt exit releases the reservation and incomplete receipts.
     const child = spawn(process.execPath, ['--input-type=module', '-e', `
-        import {freshGuestProbePath,createGuestInstall} from '${setup}';
         import {scratchDirectory,claim} from '${paths}';
         import fs from 'node:fs';
         import assert from 'node:assert/strict';
-        const setupDir=freshGuestProbePath('203');
-        createGuestInstall(setupDir,process.argv[1]);
         const dir=scratchDirectory('work',process.argv[1]);
         fs.writeFileSync(dir+'/stale','x');
         claim(dir+'.empty','scratch');
@@ -200,18 +171,15 @@ test('setup and scratch reclaim a killed owner', async () => {
         fs.renameSync=()=>{throw Error('interrupt')};
         assert.throws(()=>lease.save({id:'partial'}),/interrupt/);
         process.on('message',()=>{});
-        process.send({setupDir,dir});
+        process.send({dir});
     `, task, path.join(marker, 'in-use.exe')], { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const exit = once(child, 'exit');
-    let second, recovered;
     try {
-        const [{setupDir,dir}] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
+        const [{dir}] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
         const users = execFileSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'),
             ['//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'),
                 marker.toUpperCase(), String(process.pid), String(process.ppid)], capturedTool);
         assert(String(users).includes('PID=' + child.pid + ' '));
-        second = freshGuestProbePath('203');
-        assert.notEqual(second, setupDir);
         assert.notEqual(scratchDirectory('work', task), dir);
         assert(fs.existsSync(path.join(dir, 'stale')));
         assert.equal(claim(dir + '.empty', 'scratch'), null);
@@ -222,15 +190,11 @@ test('setup and scratch reclaim a killed owner', async () => {
         assert.equal(partial.previous.id, 'original');
         partial.release();
         assert.throws(() => claim(dir, 'guest'), /Unknown slot ownership/);
-        recovered = freshGuestProbePath('203');
-        assert.equal(recovered, setupDir);
-        assert(!fs.existsSync(setupDir));
         assert.equal(scratchDirectory('work', task), dir);
         assert.deepEqual(fs.readdirSync(dir), []);
     } finally {
         if (child.exitCode === null && child.signalCode === null) child.kill();
         await exit;
-        for (const dir of [second, recovered]) if (dir) removeGuestProbeCopy(dir, task);
         fs.rmSync(task, {recursive: true});
     }
 });

@@ -116,18 +116,17 @@ and observer logs. System files remain outside the evidence.
 The medium and large suites prepare the [installation](../../../tools/windows-setup/README.md)
 kits from assets/setups/ewin30.zip, ewin31.zip and pwin32.zip in the
 configured temporary root. On a miss each ZIP is unpacked for one real installation.
-All three use HIMEM 3.07 from pwin32.zip. APPLY patches the extracted
-folder in place. Rename it to KIT and check that SETUP.EXE retains its
-file identity. After real installation UNAPPLY restores the same KIT
-before the inventory comparison and removal.
+All three use HIMEM 3.07 from pwin32.zip. Check APPLY, UNAPPLY and reapplication in place. Run the original SETUP.EXE
+from the host drive in DOS, leaving the kit outside the mapped C drive.
+Remove the medium after checking the installation.
 The fixture plan supplies observers. Guest programs are built separately
 from src/addon/test and staged from assets/test. The suite verifies
 installation inputs and every installed file before reusing a tree in
-current/win3-proofs. SETUP and the media checks must pass before publication.
+w30c, w31c or w32c. SETUP and the media checks must pass before publication.
 A changed package, setup test, disk, driver, media or installed file
 invalidates the proof. Mode and editor results are never cached.
 SETUP runs in a fresh DOS 6.22
-FAT tree. The installed copy runs without KIT. Each incompatible mode
+FAT tree. The installed copy runs without setup media. Each incompatible mode
 gets its own cold copy. Standard and enhanced modes cover all three
 versions. Real mode covers 3.0 and Mini VGA covers 3.1. The enhanced
 desktop session also runs the dual editor controller below. The installed

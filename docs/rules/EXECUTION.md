@@ -1150,17 +1150,22 @@ test files including sparse files must stay within 512,000,000 bytes.
 Resolve every path below relative to `[temp] Path` in `test.ini`.
 Apply the same layout to targeted runs, combined runs and retries.
 Route writable case data for L0–L2 to `test-io/`, L3 to `test-l3/`
-and L4 to `test-l4/`. Allocate space only when needed. Pure L0 cases
+and L4 to `test-l4/`, except for the media and disks listed below. Allocate space only when needed. Pure L0 cases
 and their runner still use memory and pipes without creating files.
 
 | Tier | Guest | Extracted setup media | Installed system |
 | --- | --- | --- | --- |
-| L3 | Windows 1.01 | `test-l3/ewin101` | `test-l3/w101m` |
+| L3 | Windows 1.01 | `test-l3/ewin101` | `test-l3/w101` |
 | L3 | Windows 2.03 | `test-l3/ewin203` | `test-l3/w203` |
-| L4 | Windows 3.0 | `test-l4/ewin30` | `test-l4/w30` |
-| L4 | Windows 3.1 | `test-l4/ewin31` | `test-l4/w31` |
-| L4 | Chinese Windows 3.2 | `test-l4/pwin32` | `test-l4/w32` |
+| L4 | Windows 3.0 | `ewin30` | `w30c` |
+| L4 | Windows 3.1 | `ewin31` | `w31c` |
+| L4 | Chinese Windows 3.2 | `pwin32` | `w32c` |
 
+The L4 installed system paths are the mapped C drive roots. Place MS-DOS
+6.22 at each root. Run original SETUP.EXE directly from the host media
+path in DOS. Never copy or move the kit into the mapped C drive. Install
+Windows in the WINDOWS directory at the root of guest drive C. Use a
+DOS-accessible host volume distinct from guest C for the setup media.
 Use these exact host paths without intermediate slots or suffixes.
 Schedule conflicting users of a fixed path after its owner releases it.
 Keep guest-visible paths unchanged. Fixed names do not authorize reuse
@@ -1200,8 +1205,7 @@ new result or overwrite another run's files. Reuse the path, not the
 disposable contents. Release handles and remove transient files immediately
 after their last use, including on failure, timeout and cancellation.
 
-The active
-task records its temporary root, owner, wall-clock/size/no-progress budgets
+The active task records its temporary root, owner, wall-clock/size/no-progress budgets
 before running. Remove each disposable output as soon as its last consumer
 finishes. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.

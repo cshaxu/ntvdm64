@@ -9,7 +9,8 @@ import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
-import { buildOwnedPath, fixtureOptions, hashBytes, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { testOutputPath } from '../../support/output-path.mjs';
+import { fixtureOptions, hashBytes, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { runtimeWorkerPid, reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
@@ -22,7 +23,7 @@ export function editorFixture(versions, optional=[]) {
         'PackageRoot','InstallSource','Observer','OutputRoot',
         'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion'],optional);
     assert(versions.includes(version),'Unsupported editor version');
-    const task=buildOwnedPath(OutputRoot), out=file=>path.join(task,file);
+    const task=testOutputPath(OutputRoot), out=file=>path.join(task,file);
     return {...extra, InstallSource, version, task, out,
         addon:file=>addonPath(VdmbootRoot,file),
         observer:fs.realpathSync(Observer),pkg:fs.realpathSync(PackageRoot),
@@ -254,7 +255,7 @@ async function play(disk,{observe,safePowerOff}) {
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
     const system=process.env.SystemRoot;
-    Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:process.env.NTVDM_TEMP,TMP:process.env.NTVDM_TEMP,
+    Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:process.env.TEMP,TMP:process.env.TMP,
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
     const controller=new AbortController();
     let done=false, observerPid, started, wake;

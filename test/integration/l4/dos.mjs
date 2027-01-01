@@ -32,8 +32,7 @@ function files(root) {
 }
 
 async function run(id, stage, bin, _, empty, processPid) {
-    const cwd = path.join(stage, id.length === 3 ? id : 'DOS');
-    fs.mkdirSync(cwd);
+    const cwd = stage;
     const home = files(cwd);
     for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL', 'VDMBOOT.PIF']) {
         const source = addonPath(input.BootRoot, name);

@@ -1,6 +1,6 @@
 import { signal as deadline } from './SuiteDeadline.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { claim, identity } from '../../test/support/output-path.mjs';
+import { claim, identity, testRoot, scratchDirectory, releaseScratch } from '../../test/support/output-path.mjs';
 import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
 import { join, limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-media.mjs';
@@ -106,7 +106,7 @@ let batch;
 async function node(relative, args, options = {}) {
     const prepare = performance.now();
     const command = [path.join(repo, relative), ...args];
-    const env = { ...(options.env ?? process.env) };
+    const env = { ...(options.env ?? process.env), ...options.temp };
     if (fixtures && !options.env && relative.startsWith('test/integration/')) {
         env.NTVDM_TEST_FIXTURES = fixtures;
         command.unshift('--import', import.meta.resolve('../../test/support/fixture-process.mjs'));
@@ -136,7 +136,8 @@ async function preflight(requirements) {
 }
 
 const active = Object.keys(tiers).filter(tier => wants(...tiers[tier]));
-const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =>
+const integrationTiers = active.filter(tier => tier !== 'L0');
+const layers = await Promise.all(integrationTiers.map(tier =>
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
 const products = standalone ? new Map() : undefined;
 const media = layers.flatMap(layer => layer.media?.(wants) ?? []);
@@ -145,6 +146,12 @@ if (wants('unit-tests')) {
     media.push(...unitMedia(products));
 }
 const ownedMedia = new Map();
+const workspaces = new Map();
+function workspace(tier) {
+    const root = testRoot(tier);
+    if (!workspaces.has(root)) workspaces.set(root, scratchDirectory('Full', root, true));
+    return workspaces.get(root);
+}
 const groups = fixturePlan(schedule, manifest);
 const prepare = limitGates(task => task(), gateLimit);
 async function prepareFixtures() {
@@ -273,7 +280,7 @@ function checkGuestMedia() {
 prepared('inputs');
 let preparationMs = ms(start);
 try {
-    prepareTestMedia(media, log, sourceRuntime, ownedMedia, products);
+    prepareTestMedia(media, media.some(name => name.startsWith('msdos')) ? workspace('L4') : log, sourceRuntime, ownedMedia, products);
     prepared('media');
     const productManifest = verifyPackage(sourceRuntime, products);
     preparationMs = ms(start);
@@ -380,7 +387,17 @@ try {
         observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     prepared('foundation');
-    for (const layer of layers) await layer.register(context);
+    for (const [index, layer] of layers.entries()) {
+        const tier = integrationTiers[index];
+        if (tier === 'L5') {
+            await layer.register(context);
+            continue;
+        }
+        const dir = workspace(tier);
+        const temp = { NTVDM_TEST_TIER: tier, TMP: dir, TEMP: dir, TMPDIR: dir };
+        await layer.register({ ...context, report: name => path.join(dir, name),
+            node: (file, args, options) => node(file, args, { ...options, temp }) });
+    }
     prepared('registration');
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
         new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
@@ -431,6 +448,10 @@ try {
             } else batch.restore();
         }
         releaseTestMedia(ownedMedia);
+        for (const [root, dir] of workspaces) {
+            if (failures.size) fs.renameSync(dir, report(path.basename(root)));
+            releaseScratch(dir);
+        }
     } finally {
         // Sibling desktop guards watch the same log root until their jobs exit.
         for (const [file, detail] of failures) fs.writeFileSync(file, detail, {flag: 'wx'});
