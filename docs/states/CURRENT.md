@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S5 P4, Ordinary |
+| Identifier Mode | Numeric T521 S5 P5, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | One in-place windows-setup for Windows 3.x and 9x. |
 | Admission And Approval | Owner authorized APPLY and UNAPPLY only, automatic Setup driver installation and timer dual publication. |

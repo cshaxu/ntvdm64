@@ -17,20 +17,17 @@ exit /b %RC%
 :main
 if not exist SETUP.EXE exit /b 2
 for /f "delims=" %%F in ('dir /b /al 2^>nul') do exit /b 2
+if exist PATCH if not defined RESTORE exit /b 3
 set "PROFILE="
-for /f %%H in ('call "%BIN%\addon.tools\HASH.EXE" "SETUP.EXE"') do (
-    if /i %%H==fe998ae116b5549c93c6f25cf6be39b62c1f1b5757a35d2860c0170cc9990c45 set "PROFILE=30"
-    if /i %%H==dd5a9288a0267d0476da5b7697963708b27611b10134410496025d6e4f1fd7cb set "PROFILE=31"
-    if /i %%H==8e3b3fd7436464e9a98e922e2faac1648e46dfaf1cfd079d5693e34e517a3014 set "PROFILE=32"
-    if /i %%H==69624e5ad1ff869b3679716978c7afbd85990b6191d30dd78a07192e0c9096e8 set "PROFILE=95"
-    if /i %%H==54b76ab7bb35670d2c73e54c6751294fa60895e18d0e08b6d2874cd80fb4bc06 set "PROFILE=98"
-    if /i %%H==1a4a5fa5951fb49d62372ac7d97189eb8c7299df85bd8bcfa7a5848f3b3e1c0d set "PROFILE=ME"
+if not exist SETUP.INF if exist *.CAB goto cabinets
+if exist SYSTEM.SR_ if exist MOUSE.DR_ set "PROFILE=31"
+if exist SYSTEM.SRC if exist MOUSE.DRV (
+    if defined PROFILE exit /b 2
+    for /f "delims=" %%L in ('findstr /i /x /l /c:"[windows.system.386]" /c:"4:WIN386.EXE" SETUP.INF') do (
+        if /i "%%L"=="4:WIN386.EXE" (set "PROFILE=30") else set "PROFILE=32"
+    )
 )
 if not defined PROFILE (echo Unsupported Windows source.& exit /b 2)
-if exist PATCH if not defined RESTORE exit /b 3
-if "%PROFILE%"=="95" goto cabinets
-if "%PROFILE%"=="98" goto cabinets
-if "%PROFILE%"=="ME" goto cabinets
 set "MOUSE=MOUSE.DRV"
 set "SYS=SYSTEM.SRC"
 if "%PROFILE%"=="31" set "MOUSE=MOUSE.DR_"
@@ -116,6 +113,16 @@ for %%F in (%EDIT%) do if exist PATCH\%%F move /y PATCH\%%F %%F >nul || exit /b 
 exit /b 4
 
 :cabinets
+if exist WINSETUP.BIN if exist WIN95_03.CAB set "PROFILE=95"
+if exist W98SETUP.BIN if exist CATALOG4.CAB (
+    if defined PROFILE exit /b 2
+    set "PROFILE=98"
+)
+if exist W9XSETUP.BIN if exist BASE2.CAB (
+    if defined PROFILE exit /b 2
+    set "PROFILE=ME"
+)
+if exist PRECOPY1.CAB if not defined PROFILE (echo Unsupported Windows cabinet layout.& exit /b 2)
 set "TARGET=%CD%"
 set "PATCH=%CD%\PATCH"
 set "WORK=%PATCH%\WORK"
@@ -341,6 +348,9 @@ if errorlevel 1 (
 set "COPY=NewWin.Shared"
 if "%PROFILE%"=="ME" set "COPY=NewWin.Shared, NewWin.Mapi, Intro_Files"
 call :open_catalogue PRECOPY1.CAB setupc.inf || exit /b 1
+rem Only extend the original CopyFiles list when SETUP actually runs these sections.
+findstr /i /x /l /c:"CopyFiles = %COPY%" "%INPUT%" >nul || exit /b 1
+findstr /i /x /l /c:"UpdateInis = Setup.Init.Inis" "%INPUT%" >nul || exit /b 1
 "%INI%" "%INPUT%" "%WORK%\dest.inf" insert-after [DestinationDirs] VDM.Files=11 || exit /b 1
 "%INI%" "%WORK%\dest.inf" "%WORK%\copy.inf" set SetupNewWIN CopyFiles "%COPY%, VDM.Files" --codepage 28591 || exit /b 1
 "%INI%" "%WORK%\copy.inf" "%WORK%\init.inf" insert-after [Setup.Init.Inis] "system.ini,386Enh,,\"device=W9XTIMER.386\"" "system.ini,386Enh,,\"device=W9XLFN.386\"" "system.ini,386Enh,,\"device=INSIGNIA.386\"" "system.ini,386Enh,,\"device=MLTITASK.386\"" "system.ini,386Enh,,\"mouse=%VMOUSE%\"" || exit /b 1
