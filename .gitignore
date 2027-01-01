@@ -4,15 +4,6 @@
 /build/
 /test.ini
 /assets/toolchains/
-/assets/setups/MIDIMAP.CFG
-
-# Owner-provided installation media for L3 and L4, never release output.
-/assets/setups/msdos*.zip
-/assets/setups/ewin101.zip
-/assets/setups/ewin203.zip
-/assets/setups/ewin30.zip
-/assets/setups/ewin31.zip
-/assets/setups/pwin32.zip
 
 # C-VID outputs belong under build/, never in the XP mirror.
 /src/mvdm-host/softpc.new/base/cvidc/sevid0[0-2][0-9].c
