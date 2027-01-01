@@ -5,7 +5,7 @@ target_compile_options(shared-frontend PRIVATE /std:c11)
 target_link_libraries(shared-frontend PRIVATE kvm-session lib-console-broker)
 set(map "${CMAKE_CURRENT_BINARY_DIR}/frontend.map")
 target_link_options(shared-frontend PRIVATE "/MAP:${map}")
-set(archives lib-base lib-window lib-console lib-console-broker kvm-base kvm-window kvm-console kvm-session)
+set(archives lib-base-core lib-window lib-console lib-console-broker kvm-base kvm-window kvm-console kvm-session)
 # test/kvm checks the producers. This target owns only the local link.
 get_property(edges TARGET shared-frontend PROPERTY LINK_LIBRARIES)
 if(NOT edges STREQUAL "kvm-session;lib-console-broker")

@@ -82,8 +82,8 @@ function verifyMedia(name, source, root, destination, mark) {
 }
 
 export function win3Archive(version) {
-    const name = version === '32' ? 'pwin32' : 'ewin' + version;
-    assert(win3(name));
+    const name = {30: 'ewin30', 31: 'ewin31', 32: 'pwin32'}[version];
+    assert.equal(typeof name, 'string', 'Unknown Windows 3.x media version');
     return path.join(repo, 'assets/setups', name + '.zip');
 }
 

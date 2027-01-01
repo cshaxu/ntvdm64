@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S2 P1, Ordinary |
+| Identifier Mode | Numeric T521 S2 P2, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | S1 closed at c6cb258ecd. Owner approved rebuilding win9x-setup from win95-setup. |
-| Objective | Restore reversible CAB preparation and first-restart driver deployment. |
-| Non-goals | No host, guest OS, shared driver changes or installed-disk substitution. |
-| Reference Baseline | c6cb258ecd, release 0.0.520, protocol 84. |
-| Files And ABI Surface | Setup scripts and media tests. No host ABI change. |
+| Admission And Approval | S1 closed at c6cb258ecd. P1 completed at be1c91b855. Owner approved a four-tree refresh and Large delivery. |
+| Objective | Import SoftPC 63d63ae3 unchanged and adapt the direct link and test graphs. |
+| Non-goals | No guest OS or driver edits. No local changes inside the four trees. |
+| Reference Baseline | be1c91b855, release 0.0.520, protocol 84. |
+| Files And ABI Surface | Lib and KVM source and test trees, build consumers, host 0.0.521. Protocol 84 unchanged. |
 | Applicable Rules | All project rules. |
-| Verification | Red then green on private media and handoff fixtures. |
+| Verification | Exact trees and both link maps verified. Large t521s2p2e passed 23/23. |
 | Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
 | Asset Needs | Read-only pwin95, pwin98, pwinme. |
 | Reporting Requirements | Separate media, Setup and L5. |
 | Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Three media round trips and driver deployment. Real Setup acceptance follows in S3 to S5. |
+| Exit Criteria | Verified Large delivery and clean remote synchronization. Real Setup acceptance follows in S3 to S5. |
 | Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
 
 ## S1 Closure Record

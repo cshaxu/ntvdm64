@@ -44,7 +44,7 @@ include(../SharedKvm.cmake)
 # WOW32 configures in a separate graph. Export the actual archive path
 # so a renamed Lib target cannot silently pick up a stale file.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/wow32-lib-base.cmake"
-  CONTENT "set(worker_lib_base \"$<TARGET_FILE:lib-base>\")\n")
+  CONTENT "set(worker_lib_base \"$<TARGET_FILE:lib-base>\" \"$<TARGET_FILE:lib-base-core>\")\n")
 include(softpc-sync.cmake)
 include(source-groups.cmake)
 include(units.cmake)

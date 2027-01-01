@@ -58,7 +58,7 @@ set(lifecycle_worker_inputs
   monitor-bindings.lib
   kernel-vdm-printer.lib
   debugger-bindings.lib
-  obj/compat/package_load.obj "$<TARGET_FILE:lib-base>"
+  obj/compat/package_load.obj "$<TARGET_FILE:lib-base>" "$<TARGET_FILE:lib-base-core>"
   session.lib
   mvdm-softpc-effective-address.lib
   obj/compat/ccpu_host.obj

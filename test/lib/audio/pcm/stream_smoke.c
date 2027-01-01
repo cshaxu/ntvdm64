@@ -508,11 +508,15 @@ static void lib_audio_pcm_test_check_retirement(void)
     unsigned before_destroy_enqueue_calls;
     /* A failed join retains the worker. A failed handle close consumes it. */
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+    /* A cancelled idle worker needs no normal queue notification. */
+    lib_audio_pcm_test_signal_status = LIB_STATUS_IO_ERROR;
     lib_audio_pcm_test_reap_status = LIB_STATUS_INTERNAL_ERROR;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(stream && stream->worker && stream->platform == &lib_audio_pcm_test_fake_platform);
     lib_audio_pcm_test_reap_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && !stream);
+    lib_test_assert(lib_audio_pcm_test_signal_status == LIB_STATUS_IO_ERROR);
+    lib_audio_pcm_test_signal_status = LIB_STATUS_OK;
     lib_audio_pcm_test_reap_status = LIB_STATUS_OK;
     /* Destroy must interrupt a worker waiting for the native backend before
      * releasing that backend; it may not submit the retained batch afterwards. */
