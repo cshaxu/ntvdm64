@@ -221,7 +221,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | verify-w9x-mouse.mjs (`c6cb258ecd:test/integration/observation/verify-w9x-mouse.mjs`) | 大增量 |  |
 | [verify-win31-mouse-reports.mjs](../../../test/integration/observation/verify-win31-mouse-reports.mjs) | 配套 |  |
 | [verify-win95-paging-result.mjs](../../../test/integration/observation/verify-win95-paging-result.mjs) | 大增量 |  |
-| [verify-win95-setup-stage.mjs](../../../test/integration/observation/verify-win95-setup-stage.mjs) | 专项 |  |
+| [verify-win95-setup-stage.mjs (retired)](t521-retired-drivers.zip) | 专项 |  |
 | [verify-wow-cleanup-bounds.mjs](../../../test/integration/observation/verify-wow-cleanup-bounds.mjs) | 中候选 |  |
 | `verify-wow-client-view-translation-contract.mjs` (fe9c5acb871d) | 中候选 |  |
 | verify-wow-control-boundaries.mjs (retired in [S12 P3](t519-s12.md#p3-ownership-check)) | 中候选 | 是 |

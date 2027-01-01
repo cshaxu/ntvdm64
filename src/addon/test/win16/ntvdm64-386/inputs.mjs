@@ -17,20 +17,8 @@ const inputs = {
     'SCHED.COM': ['dos/multitask/win31-scheduling-child.asm', install],
     'VMDCALL.COM': ['dos/ntvdm64-386/mouse-vmd-callout.asm'],
     'SCANLINE.COM': ['dos/ntvdm64-386/scanline-control.asm'],
-    'LOGOTEST.COM': ['dos/private-drives/bootlogo.asm'],
-    'DOSVER.COM': ['dos/private-drives/dos-version.asm'],
-    'DOSEXEC.COM': ['dos/private-drives/dos-version-exec.asm'],
     'XMS.COM': ['dos/private-drives/xms.asm'],
     'NESTCHK.COM': ['dos/private-drives/nested-map.asm'],
-    'MULTIDOS.COM': ['dos/private-drives/multivol-dos.asm'],
-    'MULTIWIN.COM': ['dos/private-drives/multivol-dos.asm', '-DLAUNCH_WINDOWS'],
-    'MULTINOD.COM': ['dos/private-drives/multivol-dos.asm', '-DEXPECT_NO_DRIVER'],
-    'BOOT95.COM': ['dos/private-drives/setup-boot.asm'],
-    'AGAIN95.COM': ['dos/private-drives/setup-boot.asm', '-DNO_INIT'],
-    'SETTEST.COM': ['dos/private-drives/setup-boot.asm', '-DSETVER_ONLY'],
-    'DIRECT.COM': ['dos/private-drives/setup-boot.asm', '-DDIRECT_INIT'],
-    'OBS95.COM': ['dos/private-drives/setup-observer.asm'],
-    'INIT95.COM': ['dos/private-drives/version-wrapper-control.asm'],
 };
 
 for (const version of ['30', '31', '32', '95', '98', 'ME'])

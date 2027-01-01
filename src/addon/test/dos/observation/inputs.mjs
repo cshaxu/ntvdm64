@@ -31,6 +31,5 @@ export default {
     'M31REAL.COM': ['dos/observation/win31_mouse_driver_real.asm', '-I', 'src/addon/mouse-drv/'],
     'M31CHLD.COM': ['dos/observation/win31_mouse_vm_child.asm'],
     'PASTE.COM': ['dos/observation/win31_vm_paste_child.asm'],
-    'M31VXD.COM': ['dos/observation/win31_vxd_trace_probe.asm'],
-    'IOSPROBE.COM': ['dos/observation/win95_ios_device_probe.asm', "-DRESULT_PATH='IOS.BIN'"]
+    'M31VXD.COM': ['dos/observation/win31_vxd_trace_probe.asm']
 };

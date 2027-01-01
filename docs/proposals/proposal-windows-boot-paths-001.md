@@ -29,6 +29,8 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    retain local VDMREDIR and verify both deployment paths.
 4. S4 [recover DOS companion PIF lookup](../etc/evidence/t521-s4.md) and publish VDMBOOT.PIF.
 5. S5 unify six media profiles, automate driver registration and publish W9XTIMER.DLL.
+   P4 retire obsolete staging probes. P5 select by installation layout.
+   P6 use adjacent backups. P7 verify observable media behavior and limit reads.
 6. S6 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.

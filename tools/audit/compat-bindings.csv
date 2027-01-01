@@ -305,7 +305,6 @@ src/compat/xp-abi/basesrv.h,BaseSrvFindSharedWowBySequence,src/ntsrv-exe/service
 src/compat/xp-abi/basesrv.h,BaseSrvVDMInit,src/ntsrv-exe/service/service_core.c,XP or Windows linking contract
 src/compat/xp-abi/basesrv.h,CONSOLERECORD,test/ntsrv-exe/service/native_service_layout_test.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,DOSRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,HANDLER,test/addon/win9x-drv/w9xcore/386/ios-machine-test.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,PCONSOLERECORD PDOSRECORD PWOWRECORD,src/ntsrv-exe/service/service_internal.h,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,PSHAREDWOWRECORD VDM_BUSY VDM_HAS_RETURNED_ERROR_CODE VDM_PARTIALLY_CREATED VDM_TO_TAKE_A_COMMAND,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,SHAREDWOWRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
