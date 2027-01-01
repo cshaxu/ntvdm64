@@ -4,19 +4,19 @@ export function checksum(data) {
     return sum & 65535;
 }
 
-export function groupFixture() {
+export function groupFixture(command = 'C:\\OLD\\EDIT.EXE', count = 2) {
     const name = Buffer.from('Editor\0');
-    const program = Buffer.from('C:\\OLD\\EDIT.EXE\0');
-    const header = Buffer.alloc(0x22 + 4 + 2 * 24);
-    const item = 0x22 + 4;
+    const program = Buffer.from(command + '\0');
+    const first = 0x22 + 2 * count;
+    const header = Buffer.alloc(first + count * 24);
     header.write('PMCC');
-    header.writeUInt16LE(2, 0x20);
-    header.writeUInt16LE(item, 0x22);
-    header.writeUInt16LE(item + 24, 0x24);
-    header.writeUInt16LE(header.length, item + 18);
-    header.writeUInt16LE(header.length + name.length, item + 20);
-    header.writeUInt16LE(header.length, item + 24 + 18);
-    header.writeUInt16LE(header.length + name.length, item + 24 + 20);
+    header.writeUInt16LE(count, 0x20);
+    for (let i = 0; i < count; i++) {
+        const item = first + i * 24;
+        header.writeUInt16LE(item, 0x22 + i * 2);
+        header.writeUInt16LE(header.length, item + 18);
+        header.writeUInt16LE(header.length + name.length, item + 20);
+    }
     const image = Buffer.concat([header, name, program]);
     image.writeUInt16LE(image.length, 6);
     image.writeUInt16LE((-checksum(image)) & 65535, 4);
@@ -71,5 +71,15 @@ export function cregFixture() {
     data.writeUInt32LE(free, block + 8);
     data.writeUInt32LE(blockSize - free, block + 16);
     updateChecksum(data, block, blockSize, block + 28);
+    return data;
+}
+
+export function shccFixture(table, heap, buckets = 1) {
+    const data = Buffer.alloc(32 + table.length * 8 + heap.length);
+    data.write('SHCC3.10', 'ascii');
+    [32, 32, table.length, 32 + table.length * 8, heap.length].forEach((word, i) => data.writeUInt32LE(word, 8 + i * 4));
+    data.writeUInt16LE(buckets, 28);
+    table.forEach((node, i) => node.forEach((word, j) => data.writeUInt16LE(word, 32 + i * 8 + j * 2)));
+    heap.copy(data, 32 + table.length * 8);
     return data;
 }

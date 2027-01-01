@@ -18,12 +18,12 @@ export async function winpath(argv, remaining, files = toolFiles(false)) {
         {name:'literal-text', args:['replace-text', input, output, 'O:\\OLD', 'Q:\\LongerRoot'], code:0},
         {name:'missing-input', args:['replace-text', missing, invalid, 'O:\\OLD', 'Q:\\NEW'], code:1}
     ];
-    function discover(name, text, code = 0, group = 'MAIN', cp) {
+    function discover(name, text, code = 0, group = 'MAIN', cp, version = '31') {
         const fixture = path.join(out, name);
         fs.mkdirSync(fixture);
         fs.writeFileSync(path.join(fixture, group + '.GRP'), '');
         if (text) fs.writeFileSync(path.join(fixture, 'PROGMAN.INI'), text);
-        const args = ['discover','31',fixture];
+        const args = ['discover',version,fixture];
         if (cp) args.push('--codepage',cp);
         commands.push({name:'discover-' + name, args, code});
     }
@@ -37,6 +37,10 @@ export async function winpath(argv, remaining, files = toolFiles(false)) {
         discover(cp, text, 0, name, cp);
     }
     discover('missing', null, 2);
+    discover('bad-trail', Buffer.from('Group=O:\\OLD\x810\\MAIN.GRP', 'latin1'), 2, 'MAIN', '932');
+    discover('bad-codepage', null, 64, 'MAIN', '65536');
+    discover('win30', 'Group=O:\\OLD\\MAIN.GRP', 0, 'MAIN', '1252', '30');
+    discover('win32', 'Group=O:\\OLD\\MAIN.GRP', 0, 'MAIN', '936', '32');
     await cliCases(tool, commands, remaining, 30000, files);
     assert.deepEqual(fs.readFileSync(output), expected);
     assert(!fs.existsSync(invalid));

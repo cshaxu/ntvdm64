@@ -1160,7 +1160,9 @@ DOS-accessible host volume distinct from guest C for the setup media.
 Use these exact host paths without intermediate slots or suffixes.
 Schedule conflicting users of a fixed path after its owner releases it.
 Keep guest-visible paths unchanged. Fixed names do not authorize reuse
-of prior installation results. Apply the existing cleanup and proof rules.
+of prior installation results. L4 reuses each verified installation for
+boot and mode tests until its inputs or disk change. L1 exercises WINPATH
+with small standalone fixtures. It needs no installed Windows disk.
 Use Path directly for TMP, TEMP and TMPDIR. Place locks, delivery-N slots
 (including receipts and rollback inputs), standalone tests and failure
 records directly under Path. Clean only the owned output for each operation.

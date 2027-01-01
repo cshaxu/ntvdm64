@@ -52,35 +52,19 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
 
 // The suite already owns the root. Publish only a complete and verified installation.
 // Every consumer boots a private copy. Failure in one mode cannot poison another.
-export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
+export function prepareImage(context,v,guest,{runtime,initial}) {
     // Snapshot the product at registration, before any guest can create temporary profiles.
     const inputs=fingerprint(context,v,runtime,initial);
     const root=testRoot('L4');
     const dir=checkedPath(path.join(root,'proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(workRoot,'w'+v+'c'));
     const proof=checkedPath(path.join(dir,'proof.json'));
-    let contents,owner,fresh,migration;
+    let contents,owner,fresh;
     function installedDigest(root) {
         const started=performance.now();
         const hash=diskHash(root);
         if(process.env.NTVDM_TRACE_ENTRY) console.log('L4 installed digest', v, Math.round(performance.now()-started));
         return hash;
-    }
-    // Installation migration reads a verified, immutable tree. A tool-only
-    // change must rerun migration without invalidating the retail installation.
-    async function migrate(kind) {
-        const stamp=checkedPath(path.join(dir,'relocation.json'));
-        const inputs=view=>moduleKey(['../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs'],
-            new Set(['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>path.join(context.release,'addon.tools',tool+'.EXE'))),
-            [kind,contents,owner,dir],{view});
-        const key=inputs(initial);
-        const reuse=key && !fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';
-        if(!reuse) {
-            if(fs.existsSync(stamp)) fs.unlinkSync(stamp);
-            await relocate(kind,'--source',path.join(disk,'WINDOWS'));
-            migration={inputs,key,stamp};
-        }
-        console.log('L4 migration',v,reuse?'verified':'executed');
     }
     const check=()=>{
         assert.equal(identity(checkedPath(disk)),owner);
@@ -88,11 +72,9 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     };
     function verify(view) {
         if (fresh) assert.equal(fingerprint(context,v,runtime,view),inputs,'Changed SETUP inputs');
-        if (migration) assert.equal(migration.inputs(view),migration.key,'Changed relocation inputs');
     }
     function publish() {
         if (fresh && inputs) writeJson(proof,{inputs,owner,contents});
-        if (migration?.key) writeJson(migration.stamp,{key:migration.key});
     };
     async function ensure() {
         const started=performance.now();
@@ -124,5 +106,5 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
     }
     const pendingBytes = fs.existsSync(disk) ? 0 : fs.statSync(win3Archive(v)).size;
-    return {disk,ensure,check,migrate,verify,publish,pendingBytes};
+    return {disk,ensure,check,verify,publish,pendingBytes};
 }

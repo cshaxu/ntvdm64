@@ -1,3 +1,4 @@
+import { winpathChecks } from './winpath.mjs';
 import assert from 'node:assert/strict';
 import { guestMedia } from '../../support/test-media.mjs';
 import { checkTools } from '../../support/tool-catalog.mjs';
@@ -19,12 +20,13 @@ export function prepare(wants, graph) {
     graph('x64', 'worker', 'ntvwm-presentation-test.exe');
 }
 
-export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options, sourceRuntime }) {
+export function register({ setupGate, release, node, join, report, integration, sourceArgs, observer, insideBuild, options, sourceRuntime }) {
     setupGate('basic-tools', async lease => {
         assert(fs.existsSync(path.join(sourceRuntime, 'system32/COMMAND.COM')));
         for (const {path:file} of guestMedia.test_files)
             assert(!fs.existsSync(path.join(sourceRuntime, file.slice(file.indexOf('/') + 1))), file);
-        await join([checkTools(lease, join), lease(verifyTools, 'tool-cli')]);
+        await join([checkTools(lease, join), ...winpathChecks(path.join(release, 'addon.tools'), lease),
+            lease(verifyTools, 'tool-cli')]);
     }, {group: true});
     setupGate('dos-shell', async lease => {
         const out = report('dos-shell');

@@ -282,7 +282,8 @@ and enhanced modes of 3.0 and the standard and enhanced modes of 3.1
 and 3.2. WIN /3 must return to the DOS batch. For 9x use SPC486 and
 complete boot disks including the original COMMAND.COM and LOGOS.SYS.
 See the [9x shutdown contract](integration/vdmboot/README.md#windows-9x-runtime).
-The offline `patch-relocation` gate needs the 3.1 MAIN.GRP. Only Large
+L0 checks WINPATH discovery and code pages in memory. L1 basic tools exercise
+relocation and exact undo with small SHCC, INI, GRP, PIF and LNK fixtures. Only Large
 loads the 95 SYSTEM.DAT for `patch-relocation-95`.
 
 For a diagnostic selection after publication use the original run ID.
@@ -515,9 +516,10 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
 | dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit. Separate NTVWM terminal, GUI, x86 and x64 carrier checks |
+| basic-tools | Tool CLI and infrastructure. WINPATH updates standalone files and restores originals without booting a guest. |
+| win3-vdmboot-modes | Real and standard Windows modes on verified DOS 6.22 installations |
 | win16-desktop | Shared WOW desktop and recovery during service loss |
 | win16-interop | WINOLDAP, x86 and x64 command batches, DOS stub and WOW callbacks |
-| patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 
 Medium uses the owner ZIPs above and assets/setups/MIDIMAP.CFG from the configured installation.

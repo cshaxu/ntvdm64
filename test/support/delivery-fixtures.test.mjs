@@ -35,7 +35,6 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     for (const v of ['95', '98', 'me'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
             ['observation-tools', 'private-mouse-tools']);
-    assert.deepEqual(plan('patch-relocation').x64, ['console-startup-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('win3-vdmboot-modes'),
         {x86: [], x64: ['console-startup-observer', 'private-mouse-tools']});
     assert.deepEqual(plan('win31-vdmboot-windowed-editors').x86, []);

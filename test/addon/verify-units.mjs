@@ -177,7 +177,7 @@ const scenarios = {
     'pif-hash': ['creation, legacy flags, memory limits and digest vectors', 'wrong PIF bytes, checksum or file digest'],
     'pif-root': ['relocated PIF and invalid options', 'partial relocation or mutation after rejection'],
     szdd: ['boundary lengths and existing outputs', 'expand round trip mismatch or overwrite'],
-    winpath: ['literal paths and Win3.1 PROGMAN.INI variants', 'incorrect replacement, DBCS discovery or conflict acceptance'],
+    winpath: ['literal paths and Win3.x PROGMAN.INI variants', 'incorrect replacement, DBCS discovery or conflict acceptance'],
     'mouse-real': ['M101TEST.COM', 'real-mode mouse dispatch failure'],
     'mouse-reflector': ['M31TEST.COM', 'mouse reflection mismatch'],
     'mouse-reentry': ['M31REENT.COM', 'nested mouse callback corruption'],

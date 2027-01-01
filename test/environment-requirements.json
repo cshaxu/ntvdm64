@@ -6,7 +6,7 @@
     },
     "x64": {
       "win31-probe-paths": ["win31-vdmboot-windowed-editors"],
-      "private-mouse-tools": ["win101-ntdos", "win203-ntdos", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation"]
+      "private-mouse-tools": ["win101-ntdos", "win203-ntdos", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors"]
     },
     "fullObserver": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95", "win16-desktop"]
   },
@@ -36,7 +36,6 @@
     "win30-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
     "win31-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop","wave-output","midi-output"]},
     "win32-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
-    "patch-relocation": {"tier": "L4", "requires": []},
     "win95-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output","midi-output"]},
     "win98-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},
     "winme-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},

@@ -234,7 +234,7 @@ const expectedTiers = {
     L1: ["dos-shell","basic-tools"],
     L2: ["win16-desktop","win16-interop","win16-media","win16-lfn","win16-documents","win16-idle","win16-messages","win16-controls"],
     L3: ["win101-ntdos","win203-ntdos"],
-    L4: ["dos-vdmboot","win3-vdmboot-modes","win30-vdmboot-windowed-editors","win31-vdmboot-windowed-editors","win32-vdmboot-windowed-editors","patch-relocation"],
+    L4: ["dos-vdmboot","win3-vdmboot-modes","win30-vdmboot-windowed-editors","win31-vdmboot-windowed-editors","win32-vdmboot-windowed-editors"],
     L5: ["win95-vdmboot-windowed-editors","win98-vdmboot-windowed-editors","winme-vdmboot-windowed-editors","patch-relocation-95"]
 };
 const plan = (only, suite = 'Full', skip = false, level = 'large') =>
@@ -299,7 +299,7 @@ test('small, medium and large are nested and only large needs installed 9x data'
         { Tier: 'L4', ReadyMs: 10, StartMs: 10, ReleasedMs: 15, Slots: 1 },
         { Tier: 'L4', ReadyMs: 5, StartMs: 11, ReleasedMs: 14, Slots: 1 }
     ]), { L4: { Groups: 1, ActiveMs: 8, SpanMs: 13, SlotMs: 16, QueueMs: 12 } });
-    for (const name of ['unit-tests', 'dos-shell', 'win16-desktop', 'patch-relocation',
+    for (const name of ['unit-tests', 'dos-shell', 'win16-desktop', 'basic-tools',
         'dos-vdmboot', 'win3-vdmboot-modes', 'win101-ntdos']) assert(medium.has(name));
     for (const name of ['win101-ntdos', 'win203-ntdos']) {
         assert(medium.has(name));

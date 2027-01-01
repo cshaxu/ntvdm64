@@ -7,7 +7,7 @@ export const media = wants => ['95','98','me'].some(v => wants('win'+v+'-vdmboot
 
 export function register(context) {
     const { setupGate: gate, join, node, report, bootDisk, systemFile } = context;
-    const { editors, relocate } = bootTools(context, 'vdmboot/win9x-editors');
+    const editors = bootTools(context, 'vdmboot/win9x-editors');
     if (context.wants('patch-relocation-95')) requireBaseline();
     const capture = {resource: 'startup-capture'};
     return join([
@@ -17,8 +17,9 @@ export function register(context) {
         gate('patch-relocation-95', lease => join([
             lease(() => node('test/addon/verify-integration.mjs', [
                 '--output-root', report('addon-win9x')], {timeout:600000}), 'registry'),
-            lease(() => relocate('links9x', '--win95', systemFile('95', ''),
-                '--win98', systemFile('98', ''), '--win-me', systemFile('me', '')), 'links'),
+            lease(() => node('test/integration/tools/win-path/verify-relocation.mjs', [
+                'links9x', '--bin', path.join(context.release,'addon.tools'), '--out', report('relocate-links9x'), '--win95', systemFile('95', ''),
+                '--win98', systemFile('98', ''), '--win-me', systemFile('me', '')]), 'links'),
             // Keep bulk CAB extraction out of time-sensitive startup recordings.
             lease(() => verifyCabinetRejection(repo, report('.')), 'cabinet-rejection', capture.resource)
                 .then(() => join(['pwin95','pwin98','pwinme'].map(edition => lease(() =>

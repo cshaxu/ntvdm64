@@ -1,4 +1,4 @@
-import { cregFixture, updateChecksum } from '../records.mjs';
+import { shccFixture, cregFixture, updateChecksum } from '../records.mjs';
 import assert from 'node:assert/strict';
 import { toolFiles } from '../files.mjs';
 import path from 'node:path';
@@ -141,16 +141,6 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         console.log('PASS CREG full-size block reuses and extends its trailing free entry');
     }
 
-    function fixture(table, heap, buckets = 1) {
-        const data = Buffer.alloc(32 + table.length * 8 + heap.length);
-        data.write('SHCC3.10', 'ascii');
-        [32, 32, table.length, 32 + table.length * 8, heap.length].forEach((word, i) => data.writeUInt32LE(word, 8 + i * 4));
-        data.writeUInt16LE(buckets, 28);
-        table.forEach((node, i) => node.forEach((word, j) => data.writeUInt16LE(word, 32 + i * 8 + j * 2)));
-        heap.copy(data, 32 + table.length * 8);
-        return data;
-    }
-
     // Cross both 17- and 29-row page boundaries. Two keys share a value,
     // so changing either must leave the other key's value intact.
     function pagedHive() {
@@ -171,7 +161,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
             const name = string('K' + i), value = i < 2 ? common : string('V' + i);
             table[0][1] = table.push([table[0][1], 0, name, value]) - 1;
         }
-        return fixture(table, Buffer.from(heap), buckets);
+        return shccFixture(table, Buffer.from(heap), buckets);
     }
 
     async function sharedStrings() {
@@ -183,7 +173,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         const values = entries => entries.map(row => Buffer.from(row[5], 'hex').toString());
         const namedValues = entries => entries.map(row => [Buffer.from(row[3], 'hex').toString(), Buffer.from(row[5], 'hex').toString()]);
         const source = at('source.dat'), split = at('split.dat'), merged = at('merged.dat'), cleared = at('cleared.dat');
-        const before = fixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0common'));
+        const before = shccFixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0common'));
         fs.writeFileSync(source, before);
         const root = at('root.dat'), rootEdited = at('root-edited.dat');
         const rootData = Buffer.from(before);
@@ -193,7 +183,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
 
         const large = at('large.dat'), compact = at('compact.dat');
         nodes[6] = [1,2,60000,8];
-        fs.writeFileSync(large, fixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0' + 'a'.repeat(60000))));
+        fs.writeFileSync(large, shccFixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0' + 'a'.repeat(60000))));
 
         const owner = at('bad-owner.dat');
         const bad = Buffer.from(before);
