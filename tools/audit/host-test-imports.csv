@@ -68,7 +68,6 @@ test/integration/ntvdm/command_launch.c,src/ntvdm-exe/command/command_launch.h,c
 test/integration/ntvdm64-386/host-continuation.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ntvdm64-386/native-input-observer.c,src/ntvwm-exe/presentation.c,white-box implementation
 test/integration/observation/dos_identity_observed.c,src/ntvdm-exe/softpc/ntvdm_dos_observer.c,white-box implementation
-test/integration/private-drives/niddb-selector.c,src/ntvdm-exe/softpc/guest_fs_instances.h,component integration
 test/integration/redirector/redirector_netapi_provider_test.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/thread_start_session_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/worker_identity_version_test.c,src/ntsrv-exe/transport/rpc_security.h,component integration

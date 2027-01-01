@@ -1,7 +1,6 @@
-import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import {retireCopiedDrivers} from './setup/stage-win9x.mjs';
 import assert from 'node:assert/strict';
-import { claim, identity, shortPattern, shortSlot } from '../support/output-path.mjs';
+import { claim, identity } from '../support/output-path.mjs';
 import { spawnSync } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,71 +43,11 @@ const guestTemp = () => shortRoot() + path.sep;
 
 export const defaultGuestInstallRoots = Object.freeze({ '30': 'O:/W30', '31': 'O:/W31', '95': 'O:/W95C/WINDOWS', '98': 'O:/W98C/WINDOWS', 'me': 'O:/WMEC/WINDOWS' });
 
-export const mappedInstall = new RegExp(String.raw`^${shortPattern}\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$`, 'i');
-
-export function guestWindowsPath(install) {
-    return mappedInstall.test(install) ? 'C:\\WINDOWS' : install;
-}
-
-export function mapGuestDrive(stage, install) {
-    if (!mappedInstall.test(install)) return;
-    assert.match(stage, shortSlot);
-    const ini = path.join(stage, 'ntvdm64.ini');
-    const drive = path.dirname(install);
-    if (!fs.existsSync(ini)) fs.writeFileSync(ini, '[Drives]\r\nC=' + drive + '\r\n', {flag: 'wx'});
-    const entries = fs.readFileSync(ini, 'ascii').split(/\r?\n/).filter(line => /^C=/i.test(line));
-    assert.deepEqual(entries, ['C=' + drive], 'Guest C: must use the owned installation');
-}
-
-// Keep the runtime visible at its DOS path, isolating unrequested drives.
-export function mapWin9xDrives(stage, drive, extra = {}, encoding = 'utf16le') {
-    const letter = stage[0].toUpperCase();
-    assert(letter !== 'C' && !(letter in extra) && !('C' in extra));
-    const runtime = path.join(stage, 'driveroot'), guest = path.join(runtime, stage.slice(3));
-    const empty = path.join(stage, 'empty');
-    fs.mkdirSync(guest, { recursive: true });
-    fs.mkdirSync(empty);
-    for (const name of ['SYSTEM', 'SYSTEM32', 'SYSTEM.INI', 'tests']) {
-        const file = path.join(stage, name);
-        if (fs.existsSync(file)) fs.cpSync(file, path.join(guest, name), { recursive: true });
-    }
-    const roots = { C: drive, [letter]: runtime, ...extra };
-    const mappings = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(d => roots[d] !== null).map(d => d + '=' + (roots[d] ?? empty));
-    const header = encoding === 'ascii' ? '[Drives]' : '\ufeff[Drives]';
-    fs.writeFileSync(path.join(stage, 'ntvdm64.ini'), [header, ...mappings, ''].join('\r\n'), encoding);
-}
-
 export function freshGuestProbePath(version, source) {
     if (['101', '203', '30', '31'].includes(version)) return reserveGuestPath('w' + version);
     assert(['95', '98', 'me'].includes(version), 'Unknown Windows test version');
     const install = fs.realpathSync(source);
-    const marker = path.join(install, 'PATCH/ROOT.DOS');
-    if (path.basename(install).toUpperCase() === 'WINDOWS' && fs.existsSync(marker) &&
-        fs.readFileSync(marker, 'ascii').trim().toUpperCase() === 'C:\\WINDOWS') {
-        const name = path.basename(path.dirname(install)).toLowerCase();
-        return reserveGuestPath(/^w(95|98|me)c$/.test(name) ? name : 'w' + version + 'c', true);
-    }
     return freshShortGuestPath(discoverRoot('95', install).length - guestTemp().length);
-}
-
-// The runtime must retire before the guest drive can be removed.
-export async function withWin9xRuntime(pkg, observer, source, out, run, use) {
-    const original = path.join(source, 'WINDOWS');
-    const install = freshGuestProbePath('95', original);
-    const drive = path.dirname(install);
-    try {
-        assert(mappedInstall.test(install));
-        const task = buildOwnedPath(out);
-        assert(!fs.existsSync(path.join(source, '.ntvdm64-guest-owner')));
-        createGuestInstall(install, task, original);
-        await run(path.join(repo, 'build/.ninja/build-tools/guest-tree-copy.exe'), [source, drive, '--owned'], 'copy');
-        for (const hive of ['SYSTEM.DAT', 'USER.DAT'])
-            assert.equal(hashFile(path.join(install, hive)), hashFile(path.join(original, hive)), hive);
-        return await withPhysicalRuntimeStage(pkg, observer, (stage, binary) => use(stage, binary, drive, install),
-            {retireOwnedUsers: true, removeOnExit: true});
-    } finally {
-        removeGuestProbeCopy(install, out, original);
-    }
 }
 
 // The copy scripts require an absent destination. Reserve its
@@ -126,27 +65,26 @@ export function freshShortGuestPath(length) {
     });
 }
 
-function reserveGuestPath(base, drive = false) {
+function reserveGuestPath(base) {
     for (let attempt = 0; attempt < 64; ++attempt) {
         const name = typeof base === 'string' ? base + (attempt || '') : base(attempt);
         if (!name) break;
         const slot = guestTemp() + name;
-        const candidate = drive ? path.join(slot, 'WINDOWS') : slot;
         const lease = claim(slot, 'guest');
         if (!lease) continue;
         try {
             if (fs.existsSync(slot)) {
                 const prior = lease.previous;
-                assert(prior?.id === identity(slot) && prior.task, 'Unknown guest directory: ' + candidate);
-                removeGuestProbeCopy(candidate, prior.task, prior.source);
+                assert(prior?.id === identity(slot) && prior.task, 'Unknown guest directory: ' + slot);
+                removeGuestProbeCopy(slot, prior.task, prior.source);
             }
         } catch (error) {
             // Preserve the previous identity for retry after a busy or interrupted cleanup.
             if (!lease.previous || !fs.existsSync(slot)) lease.release();
             throw error;
         }
-        reserved.set(candidate, lease);
-        return candidate;
+        reserved.set(slot, lease);
+        return slot;
     }
     throw new Error('No fresh short guest probe path available');
 }
@@ -167,17 +105,15 @@ function releaseGuestPath(destination) {
 }
 
 export function removeGuestProbeCopy(destination, task, source) {
-    const mapped = mappedInstall.test(destination);
-    const slot = mapped ? path.dirname(destination) : destination;
-    if (!fs.existsSync(slot)) return releaseGuestPath(destination);
-    const root = fs.realpathSync(slot);
+    if (!fs.existsSync(destination)) return releaseGuestPath(destination);
+    const root = fs.realpathSync(destination);
     const evidence = fs.realpathSync(task);
     const temporary = shortRoot();
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
     const relative = path.relative(temporary, root);
-    if (source) assert(!same(fs.realpathSync(source), mapped ? path.join(root, "WINDOWS") : root), 'Refuse cleanup of the guest source');
+    if (source) assert(!same(fs.realpathSync(source), root), 'Refuse cleanup of the guest source');
     assert(relative && !path.isAbsolute(relative) && relative.split(path.sep).every(part => /^[a-z0-9_.-]+$/i.test(part) && part !== '..') &&
-        same(path.resolve(slot), root) && same(fs.realpathSync(temporary), temporary),
+        same(path.resolve(destination), root) && same(fs.realpathSync(temporary), temporary),
         'Refuse cleanup outside the owned guest copy or through a linked ancestor');
     buildOwnedPath(evidence);
     assert(same(path.resolve(task), evidence), 'Linked evidence directory');
@@ -216,7 +152,7 @@ export function removeGuestProbeCopy(destination, task, source) {
             fs.copyFileSync(file, saved);
         }
     }
-    assert(same(fs.realpathSync(slot), root), 'Guest copy changed before cleanup');
+    assert(same(fs.realpathSync(destination), root), 'Guest copy changed before cleanup');
     checkOwner();
     fs.rmSync(root, { recursive: true, maxRetries: 8, retryDelay: 150 });
     releaseGuestPath(destination);
@@ -247,9 +183,8 @@ async function prepareReserved({ Version, DriverImage, OutputRoot, InstanceDrive
     const profile = win95 ? '95' : '31';
     const args = [DriverImage, InstanceDriver, InterruptObserver, RetirementDriver, MouseDriver]
         .map(file => file ? fs.realpathSync(file) : '-');
-    const mapped = win95 && mappedInstall.test(destination);
     const slot = reserved.get(destination).dir;
-    assert(mapped || path.basename(destination).startsWith(win95 ? 'q' : 'w' + Version), 'Wrong Windows version slot');
+    assert(path.basename(destination).startsWith(win95 ? 'q' : 'w' + Version), 'Wrong Windows version slot');
     assert(!fs.existsSync(slot) && !destination.toLowerCase().startsWith(source.toLowerCase() + '\\'),
         'Use a fresh independent short guest copy');
     for (const name of ['WIN.COM', 'SYSTEM.INI']) {
@@ -257,11 +192,7 @@ async function prepareReserved({ Version, DriverImage, OutputRoot, InstanceDrive
     }
     const registered = win95 ? discoverRoot('95', source) : source;
     if (win95) {
-        if (mapped) {
-            assert.equal(registered.toUpperCase(), 'C:\\WINDOWS');
-            assert.equal(path.basename(source).toUpperCase(), 'WINDOWS');
-            assert.notEqual(path.dirname(source), path.parse(source).root);
-        } else assert.equal(registered.length, destination.length, 'Hive relocation requires an equal-length destination');
+        assert.equal(registered.length, destination.length, 'Hive relocation requires an equal-length destination');
         const autoexec = path.join(source, 'PATCH/AUTOEXEC.NT');
         if (fs.existsSync(autoexec)) {
             for (const [, root] of fs.readFileSync(autoexec, 'latin1').matchAll(/^\s*set\s+(?:windir|winbootdir)\s*=\s*([a-z]:\\[^\r\n]*)$/gim)) {
@@ -275,27 +206,22 @@ async function prepareReserved({ Version, DriverImage, OutputRoot, InstanceDrive
     try {
         createGuestInstall(destination, task, source);
         const result = await runOwned(path.join(process.env.SystemRoot, 'System32/robocopy.exe'),
-            [mapped ? path.dirname(source) : source, slot, '/E', '/COPY:DAT', '/DCOPY:DAT', '/XJ', '/R:0', '/W:0',
+            [source, slot, '/E', '/COPY:DAT', '/DCOPY:DAT', '/XJ', '/R:0', '/W:0',
                 '/NFL', '/NDL', '/XF', '.ntvdm64-guest-owner', '.t479-owner'],
             { stdout: path.join(task, 'copy.log'), timeout: 180000 });
         assert(Number.isInteger(result.exit) && result.exit >= 0 && result.exit < 8, 'Guest copy failed');
-        if (mapped) {
-            fs.copyFileSync(path.join(slot, '.ntvdm64-guest-owner'), path.join(destination, '.ntvdm64-guest-owner'));
-            for (const hive of ['SYSTEM.DAT', 'USER.DAT'])
-                assert.equal(hashFile(path.join(destination, hive)), hashFile(path.join(source, hive)), hive);
-        }
         if (win95 && fs.existsSync(path.join(destination, "PATCH"))) retireCopiedDrivers(path.join(destination, "PATCH"));
         const installed = !win95 && fs.existsSync(path.join(destination, 'PROGMAN.INI')) ?
             discoverRoot('31', destination, path.join(task, 'installed-root.txt')) : registered;
-        if (win95 && !mapped) await prepareCommand(task, 'hive-relocation', 'relocate-guest-hives', [destination, registered, task]);
-        if (!mapped) await prepareCommand(task, 'path-rebase', 'rebase-guest-paths', [destination, source, task, profile]);
-        if (!mapped && installed.toLowerCase() !== source.toLowerCase()) {
+        if (win95) await prepareCommand(task, 'hive-relocation', 'relocate-guest-hives', [destination, registered, task]);
+        await prepareCommand(task, 'path-rebase', 'rebase-guest-paths', [destination, source, task, profile]);
+        if (installed.toLowerCase() !== source.toLowerCase()) {
             await prepareCommand(task, win95 ? 'registered-path-rebase' : 'installed-root-rebase',
                 'rebase-guest-paths', [destination, installed, task, profile]);
         }
         await prepareCommand(task, 'driver-preparation', 'prepare-guest-ini', [destination, 'Drivers', task, profile, ...args]);
         const mouseSetting = win95 && MouseDriver ? fs.readFileSync(path.join(task, 'mouse-setting.txt'), 'latin1').trim() : '';
-        const mouseTarget = mouseSetting.toLowerCase() === path.join(mapped ? registered : destination, 'PATCH/MOUSE.DRV').toLowerCase() ?
+        const mouseTarget = mouseSetting.toLowerCase() === path.join(destination, 'PATCH/MOUSE.DRV').toLowerCase() ?
             'PATCH/MOUSE.DRV' : targets[4];
         const staged = args.map((file, index) => {
             if (file === '-') return null;

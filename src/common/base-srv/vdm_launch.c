@@ -75,7 +75,7 @@ static DWORD common_base_srv_wow_ready(HANDLE server,HANDLE parent)
     return code?code:ERROR_DLL_INIT_FAILED;
 }
 
-DWORD common_base_srv_launcher_vdm(common_base_srv_launch_scope *s,DWORD binary,PCWSTR app,PCWSTR cmd,PCWSTR directory,DWORD flags,BOOL wait)
+DWORD common_base_srv_launcher_vdm(common_base_srv_launch_scope *s,DWORD binary,PCWSTR app,PCWSTR cmd,DWORD flags,BOOL wait)
 {
     HANDLE server,parent=NULL,worker=NULL;
     DWORD error=common_base_srv_client_broker_process(&server);
@@ -93,7 +93,7 @@ DWORD common_base_srv_launcher_vdm(common_base_srv_launch_scope *s,DWORD binary,
         si.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
         si.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);
         si.hStdError=GetStdHandle(STD_ERROR_HANDLE);
-        if(!BaseCheckVDM(binary,app,cmd,directory,&a,&message,&task,flags,s->nested || GetConsoleCP(),&si))
+        if(!BaseCheckVDM(binary,app,cmd,NULL,&a,&message,&task,flags,s->nested || GetConsoleCP(),&si))
             error=GetLastError();
         else if(message.u.CheckVDM.VDMState==VDM_NOT_PRESENT)
             error=common_base_srv_client_start_vdm_worker(w.Buffer,w.Length/sizeof(WCHAR),

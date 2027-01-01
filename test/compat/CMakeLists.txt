@@ -121,48 +121,5 @@ target_include_directories(compat-console-relative-mouse-bridge-test PRIVATE "${
 target_compile_options(compat-console-relative-mouse-bridge-test PRIVATE /W4 /WX /UNDEBUG)
 add_test(NAME "compat.console.relative_mouse_bridge" COMMAND compat-console-relative-mouse-bridge-test)
 
-add_library(compat-guest-fs-file-test-inputs STATIC
-  "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_fs.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_oem.c")
-target_include_directories(compat-guest-fs-file-test-inputs PUBLIC "${CMAKE_SOURCE_DIR}/src" "${CMAKE_SOURCE_DIR}/src/compat/xp-abi")
-target_compile_options(compat-guest-fs-file-test-inputs PRIVATE /W4 /WX)
-target_link_libraries(compat-guest-fs-file-test-inputs PUBLIC ntdll pathcch)
-# The no-map command tests keep their read-only build fixtures. These
-# path units bind a separate copy of guest_fs to a virtual namespace.
-add_library(compat-guest-fs-memory STATIC
-  "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_fs.c"
-  "${CMAKE_SOURCE_DIR}/test/support/unit/mock_fs.c")
-target_compile_options(compat-guest-fs-memory PRIVATE /W4 /WX PUBLIC
-  "/FI${CMAKE_SOURCE_DIR}/test/support/unit/mock_fs.h")
-target_link_libraries(compat-guest-fs-memory PUBLIC compat-guest-fs-file-test-inputs)
-
-add_custom_target(compat-guest-fs-search-tests)
-foreach(profile IN ITEMS core binding)
-  set(target "compat-guest-fs-search-${profile}")
-  add_executable(${target} "guest-fs/guest_search_${profile}_test.c")
-  target_compile_options(${target} PRIVATE /W4 /WX)
-  target_link_libraries(${target} PRIVATE compat-guest-fs-memory)
-  add_dependencies(compat-guest-fs-search-tests ${target})
-  add_test(NAME "compat.guest-fs.search_${profile}" COMMAND ${target}
-    "<TEST_MOCK_ROOT:search-${profile}>" "<TEST_HOST_FILE>")
-  set_tests_properties("compat.guest-fs.search_${profile}" PROPERTIES TIMEOUT 40)
-endforeach()
-
-add_executable(compat-guest-fs-path-concurrency guest-fs/guest_path_concurrency_test.c)
-target_compile_options(compat-guest-fs-path-concurrency PRIVATE /W4 /WX)
-target_link_libraries(compat-guest-fs-path-concurrency PRIVATE compat-guest-fs-memory)
-add_test(NAME "compat.guest-fs.path_concurrency" COMMAND compat-guest-fs-path-concurrency
-  "<TEST_MOCK_ROOT:concurrency>")
-set_tests_properties("compat.guest-fs.path_concurrency" PROPERTIES TIMEOUT 40)
-
-add_executable(compat-guest-fs-path-contracts guest-fs/guest_path_contracts_test.c)
-target_compile_options(compat-guest-fs-path-contracts PRIVATE /W4 /WX)
-target_link_libraries(compat-guest-fs-path-contracts PRIVATE compat-guest-fs-memory)
-foreach(profile IN ITEMS paths temp files provider)
-  add_test(NAME "compat.guest-fs.contract_${profile}" COMMAND compat-guest-fs-path-contracts
-    "<TEST_MOCK_ROOT:contract-${profile}>" "${profile}")
-  set_tests_properties("compat.guest-fs.contract_${profile}" PROPERTIES TIMEOUT 40)
-endforeach()
-
 include(command/path_tests.cmake)
 add_custom_target(compat-module-tests)

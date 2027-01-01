@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop } from './runtime-package.mjs';
-import { guestWindowsPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 import { buildMouseTools, createWindowsMouseWitness } from '../multitask/windows-scheduling.mjs';
 
@@ -23,7 +23,6 @@ const task = log('copy');
 const { Destination: install } = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, OutputRoot: task,
     DriverImage: release('mltitask.386'), InstanceDriver: release('insignia.386'), MouseDriver });
 try {
-    const guest = guestWindowsPath(install);
     const patch = name => path.join(install, 'PATCH', name);
     await runGuestCommand('select-guest-launch', [install, task, '95', '0', Multitask, 'install'], out, 'select.log');
     const system = fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1');
@@ -34,9 +33,9 @@ try {
     const installed = hashFile(path.join(install, 'SYSTEM/MOUSE.DRV'));
     assert.equal(installed, hashFile(MouseDriver));
     const active = system.toLowerCase().split(/\r?\n/).map(line => line.trim());
-    assert.equal(active.includes('device=' + path.join(guest, 'PATCH/MLTITASK.386').toLowerCase()), Multitask === '1');
+    assert.equal(active.includes('device=' + path.join(install, 'PATCH/MLTITASK.386').toLowerCase()), Multitask === '1');
     const waitIndicator = startsIndicator(install, release(''));
-    const compiled = await runOwned('nasm.exe', ['-f', 'bin', '-DW31_INSTALL="' + guest + '"',
+    const compiled = await runOwned('nasm.exe', ['-f', 'bin', '-DW31_INSTALL="' + install + '"',
         ...(waitIndicator ? ['-DMV_WAIT_INDICATOR'] : []), '-DW31_EDITOR_ACTIONS="w9x-mouse.inc"', '-DW31_EDITOR_DATA="w9x-mouse.inc"',
         path.join(repo,'src/addon/test/win16/ntvdm64-386/win31_startup_contract.asm'), '-o', image], { cwd: import.meta.dirname, stdout: log('assemble.log'), stderr: log('assemble.err') });
     assert.equal(compiled.exit, 0, 'Mouse witness assembly failed');

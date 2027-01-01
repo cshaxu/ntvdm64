@@ -18,7 +18,6 @@
 #include <nt_vdd.h>
 #include "demlfn.h"
 #include "compat/include/guest_file_bindings_w.h" /* DIVERGENCE(T486): common guest filesystem boundary. */
-#include "compat/include/guest_nt_path_bindings.h" /* DIVERGENCE(T486): resolve guest names before NT conversion. */
 
 //
 // locally used function

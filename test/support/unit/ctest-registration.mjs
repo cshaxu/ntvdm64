@@ -96,8 +96,6 @@ function registration(cache, tree, dir, command, fields) {
             folders.push(folder);
             return workspace[1] + folder;
         }
-        const mock = /^<TEST_MOCK_ROOT:([\w-]+)>$/.exec(arg);
-        if (mock) return path.join(relocate(dir), mock[1]);
         const fixture = /^<TEST_WORK_DIR:([\w-]+)>$/.exec(arg);
         if (fixture) {
             const folder = path.join(relocate(dir), fixture[1]);
@@ -105,8 +103,8 @@ function registration(cache, tree, dir, command, fields) {
             return folder;
         }
         if (arg === '<TEST_HOST_FILE>') {
-            // Existing, verified host input outside the mapped root.
-            assert((folders.length === 1 || args[1].startsWith('<TEST_MOCK_ROOT:')) && args.indexOf(arg) === args.lastIndexOf(arg), 'Unexpected host witness');
+            // Existing, verified host input outside the fixture.
+            assert(folders.length === 1 && args.indexOf(arg) === args.lastIndexOf(arg), 'Unexpected host witness');
             return path.join(dir, 'CTestTestfile.cmake');
         }
         return arg;

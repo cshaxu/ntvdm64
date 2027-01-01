@@ -21,6 +21,7 @@ static NTSTATUS compat_base_test_check(PBASE_CHECKVDM_MSG c)
     COMPAT_BASE_TEST_CHECK(common_base_srv_decode_check_command(&input,&d,&s));
     BASE_CHECKVDM_MSG *q=&d.u.CheckVDM;
     COMPAT_BASE_TEST_CHECK(!strcmp(q->AppName,c->AppName) && !strcmp(q->CmdLine,"/?\r\n") && q->CmdLen==5);
+    COMPAT_BASE_TEST_CHECK(q->CurDirectoryLen && !strcmp(q->CurDirectory,c->CurDirectory) && q->CurDrive==c->CurDrive);
     COMPAT_BASE_TEST_CHECK(q->EnvLen==5 && !memcmp(q->Env,"A=B\0",5));
     COMPAT_BASE_TEST_CHECK(!strcmp(q->Reserved,"hotkey.42 test reserved") && !strcmp(q->Title,"Title") && !strcmp(q->Desktop,"default"));
     COMPAT_BASE_TEST_CHECK(c->ConsoleHandle==(compat_base_test_calls==2?INVALID_HANDLE_VALUE:compat_base_test_calls==1?(HANDLE)1:NULL));

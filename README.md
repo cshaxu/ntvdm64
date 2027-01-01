@@ -63,6 +63,12 @@ Windows 95 installer.
 
 ## Run a program
 
+Starting with 0.0.520, NTDOS uses the drives visible to the Windows user.
+It ignores existing ntvdm64.ini files and leaves them untouched. If C: used
+to point to a private folder, C: now means the host C: drive. Check batch
+files and installer destinations before running them. No files are migrated.
+VDMBOOT and VDMFAT retain their separate guest disk layout.
+
 Use `run16.exe` from a coherently deployed runtime package. Examples below
 assume its launcher is on `PATH` and the target programs are available. Extract
 `assets/DOS.zip` in a working directory for the DOS editor example.

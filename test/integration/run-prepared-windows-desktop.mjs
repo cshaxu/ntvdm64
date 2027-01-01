@@ -7,7 +7,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { mappedInstall, mapGuestDrive, guestWindowsPath } from './prepare-guest-probe-copy.mjs';
 import { runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { processRowsForCommand } from './observation/pinned-test-process.mjs';
 import { buildWindowInspector, readPrivateDesktopWindows } from './observation/private-desktop-windows.mjs';
@@ -34,10 +33,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     const install = fs.realpathSync(InstallRoot);
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
-    const mapped = Windows95 && mappedInstall.test(install);
-    assert(mapped || new RegExp(String.raw`^${shortPattern}\\[a-z0-9_.-]+$`, 'i').test(install), 'Require a dedicated short Windows installation copy');
-    const guest = guestWindowsPath(install);
-    const guestPatch = path.join(guest, 'PATCH');
+    assert(new RegExp(String.raw`^${shortPattern}\\[a-z0-9_.-]+$`, 'i').test(install), 'Require a dedicated short Windows installation copy');
+    const guestPatch = path.join(install, 'PATCH');
     const patch = path.join(install, 'PATCH');
     const win = path.join(install, 'WIN.INI');
     const config = path.join(patch, 'CONFIG.NT');
@@ -59,7 +56,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
     const mode = Windows95 ? '' : enhanced ? '/3' : '/S';
     const fields = fs.readFileSync(pifLog, 'utf8').toLowerCase().split(/\r?\n/);
-    const program = path.join(guest, Windows95 ? 'COMMAND.COM' : 'WIN.COM');
+    const program = path.join(install, Windows95 ? 'COMMAND.COM' : 'WIN.COM');
     if (Windows95) {
         const startup = fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii').trim().split(/\r?\n/);
         const pending = fs.existsSync(path.join(install, 'WININIT.INI'));
@@ -67,10 +64,10 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         assert(startup[1].startsWith(setter));
         assert.match(startup[1].slice(setter.length), /^[1-9][0-9]* [1-9][0-9]*$/);
         assert.deepEqual(startup.slice(2), ['if errorlevel 1 goto end',
-            ...(pending ? [path.join(guest, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
-            path.join(guest, 'WIN.COM'), ':end']);
+            ...(pending ? [path.join(install, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
+            path.join(install, 'WIN.COM'), ':end']);
     }
-    for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + guest,
+    for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + install,
         'ARGUMENTS=' + (Windows95 ? '/c ' + path.join(guestPatch, 'STARTWIN.BAT') : mode), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
         assert(fields.includes(field.toLowerCase()), 'Launch profile points to a different installation: ' + field);
     }
@@ -97,7 +94,6 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
             const ntvdm = path.join(binary, 'ntvdm.exe');
             const monitor = MatrixMonitor ? path.join(binary, 'matrix-monitor.exe') : undefined;
-            if (mapped) mapGuestDrive(stage, install);
             OnStage?.(stage);
             await RuntimeWatch?.beforeLaunch?.({ stage, binary, out, monitor, timeout: TimeoutMs, caseName: Case });
             // Win95 WIN.CMD puts its PATCH directory on the native launch PATH for addon DLLs.
@@ -126,9 +122,6 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 systemIniSha256: hashFile(system), winIniSha256: hashFile(win),
                 windowsProbeSha256: hashFile(probes[0]), dosProbeSha256: hashFile(probes[1]) };
             writeJson(path.join(out, Case + '.inputs.json'), inputs);
-            if (fs.existsSync(path.join(stage, 'ntvdm64.ini'))) {
-                fs.copyFileSync(path.join(stage, 'ntvdm64.ini'), path.join(out, Case + '.effective-drives.ini'));
-            }
             let observerPid, done = false;
             const controller = new AbortController();
             const started = Date.now();

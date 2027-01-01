@@ -9,13 +9,12 @@ src/compat/include/dos_jft.h,guest-fs,src/mvdm-host/dos/dem/demfile.c
 src/compat/include/guest_device_map_bindings.h,guest-fs,src/mvdm-host/dos/dem/demgset.c
 src/compat/include/guest_drive_bindings.h,guest-fs,src/mvdm-host/dos/command/cmdmisc.c
 src/compat/include/guest_environment.h,guest-fs,src/mvdm-host/dos/command/cmdenv.c
-src/compat/include/guest_file_bindings_a.h,guest-fs,src/mvdm-host/dos/command/cmdenv.c
+src/compat/include/guest_file_bindings_a.h,guest-fs,src/mvdm-host/dos/command/cmdredir.c
 src/compat/include/guest_file_bindings_w.h,guest-fs,src/mvdm-host/dos/dem/demlfn.c
-src/compat/include/guest_fs.h,guest-fs,src/mvdm-host/dos/command/cmdconf.c
+src/compat/include/guest_fs.h,guest-fs,src/mvdm-host/dos/dem/demdasd.c
 src/compat/include/guest_location.h,guest-memory,src/mvdm-host/dos/command/cmdmisc.c
 src/compat/include/guest_memory_access.h,guest-memory,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
 src/compat/include/guest_memory_lease.h,guest-memory,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
-src/compat/include/guest_nt_path_bindings.h,guest-fs,src/mvdm-host/dos/dem/demlfn.c
 src/compat/include/guest_oem_bindings.h,guest-fs,src/mvdm-host/oemuni/file.c
 src/compat/include/host_context.h,worker,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
 src/compat/include/mvdm_keyboard_history.h,console,src/mvdm-host/softpc.new/base/keymouse/keyba.c

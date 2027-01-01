@@ -10,6 +10,7 @@ static unsigned compat_command_test_checks, compat_command_test_transforms, comp
 static BOOL compat_command_test_fail_transform, compat_command_test_bad_transform, compat_command_test_extra_tail;
 static BOOL compat_command_test_fail_oem;
 static DWORD compat_command_test_prepare_error;
+static unsigned compat_command_test_service=COMPAT_COMMAND_SERVICE_EXECUTE;
 static char compat_command_test_expected_command[32], compat_command_test_expected_directory[32];
 static HANDLE compat_command_test_expected_streams[3];
 #define COMPAT_COMMAND_TEST_CHECK(x) do { ++compat_command_test_checks; if (!(x)) { fprintf(stderr,"line %u: %s\n",__LINE__,#x); exit(1); } } while (0)
@@ -57,7 +58,7 @@ DWORD compat_command_launch_prepare(unsigned int service, const char *command,
     const HANDLE streams[3], compat_command_launch **output)
 {
     ++compat_command_test_prepares;
-    COMPAT_COMMAND_TEST_CHECK(service == COMPAT_COMMAND_SERVICE_EXECUTE);
+    COMPAT_COMMAND_TEST_CHECK(service == compat_command_test_service);
     COMPAT_COMMAND_TEST_CHECK(!strcmp(command,compat_command_test_expected_command));
     COMPAT_COMMAND_TEST_CHECK(!strcmp(directory,compat_command_test_expected_directory));
     COMPAT_COMMAND_TEST_CHECK(bytes == sizeof("A=1\0COMSPEC=host\0"));
@@ -102,6 +103,14 @@ int main(void)
     COMPAT_COMMAND_TEST_CHECK(!compat_vm_command_launch_prepare_guest(&view,defaults,&result));
     COMPAT_COMMAND_TEST_CHECK(result==(compat_command_launch *)(ULONG_PTR)1);
     COMPAT_COMMAND_TEST_CHECK(!strcmp(command,"echo \x82") && !strcmp(directory,"C:\\\x82"));
+    compat_command_test_service=view.service=COMPAT_COMMAND_SERVICE_NONE;
+    view.directory="C:\\WORK";
+    strcpy_s(compat_command_test_expected_directory,sizeof compat_command_test_expected_directory,view.directory);
+    for(unsigned i=0;i<2;i++){
+        view.command=i?"APP /x":"\"C:\\APP.EXE\" /x";
+        strcpy_s(compat_command_test_expected_command,sizeof compat_command_test_expected_command,view.command);
+        COMPAT_COMMAND_TEST_CHECK(!compat_vm_command_launch_prepare_guest(&view,defaults,&result) && result);
+    }
     /* The transformer may count bytes beyond the first double NUL. */
     compat_command_test_extra_tail=TRUE; result=NULL;
     COMPAT_COMMAND_TEST_CHECK(!compat_vm_command_launch_prepare_guest(&view,defaults,&result));

@@ -13,11 +13,8 @@ test/compat/console/softpc_relative_mouse_bridge_test.c,DoMouseInterrupt Virtual
 test/compat/console/software_video_publisher_test.c,SetEvent,Windows SDK,platform macro and double
 test/compat/console/text_producer_test.c,compat_host_context_current,src/compat/console/console_win32.c,fixed declaration or double
 test/compat/console/v7_graphics_test.c,MvdmCloseConsoleHandle MvdmCreateConsoleScreenBuffer ntvdm_console_video_async,src/compat/console/dib.c,fixed declaration or double
-test/compat/guest-fs/drive_context.c,fixture_select_context,private-drives,linked fixture entry
-test/compat/guest-fs/guest_path_concurrency_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
-test/compat/guest-fs/guest_path_contracts_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
-test/compat/guest-fs/guest_search_binding_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
-test/compat/guest-fs/guest_search_core_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/guest-fs/application_test.c,GetFileAttributesW GetFullPathNameW,Windows SDK,command search namespace
+test/compat/guest-fs/guest_path_contracts_test.c,GetDiskFreeSpaceW GetVolumeInformationW GetVolumePathNameW,Windows SDK,volume query doubles
 test/compat/guest-fs/rtl_counted_oem_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
 test/compat/guest-fs/rtl_counted_oem_test.c,RtlOemStringToUnicodeString,src/compat/command/command_vm_capture.c,fixed declaration or double
 test/compat/guest-fs/rtl_counted_oem_test.c,RtlAllocateHeap RtlEqualUnicodeString,src/compat/guest-fs/guest_file_nt_interface.h,fixed declaration or double

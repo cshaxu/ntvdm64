@@ -3620,49 +3620,19 @@ WOM_DONE signals CPU_SIGIO_EVENT. The CCPU consumes returned headers, reads
 the physical DMA snapshot and handles IRQ and EOI. Mixer gain applies to new
 submissions without writing the host volume. See [S2](../../docs/etc/evidence/t501-s2.md).
 
-### T486 directory-drive bindings (delivery pending)
+## T520 host drive access
 
-These owner-authorized hooks route guest names to the shared compat resolver;
-no original file owns a second mapping table or search algorithm. Native host
-resource access remains classified separately. Configured failures never fall
-back to the covered host drive, and no runtime media is supplied automatically.
+The [T486 resolver](../../docs/etc/evidence/private-drives/central-filesystem-review-zh.md) was retired.
+COMMAND uses native temporary-file, short-name and image classification calls.
+DEM passes paths directly to NT and queries the native device map. The guest
+DefineDosDeviceW binding still rejects host mutations. OEM uses its original
+path bodies. Per-VM drive directories, console handles, volume-root queries,
+OEM conversion and package lookup remain separate services.
 
-| Original owner | Retained adaptation and reason |
-| --- | --- |
-| dos/command/cmdconf.c | Explicit guest deletion and short-name calls for generated guest-visible config files; the mixed package/guest unit is not globally rebound. |
-| dos/command/cmdenv.c | ANSI bindings keep guest TEMP directory operations in the mapped namespace. |
-| dos/command/cmdredir.c | ANSI bindings keep redirected and temporary filenames consistent with their guest consumers. |
-| dos/command/cmdexec.c | Classify the mapped image; capture its resolved image/cwd on the CPU before launching the asynchronous child. Preparation failure enters the existing failure path. |
-| dos/dem/demgset.c | Overlay ProcessDeviceMap queries from the selected guest context without changing the host map. |
-| dos/dem/demlfn.c | Bind Unicode filesystem operations and DOS-to-NT path conversion to the same resolver. |
-| dos/dem/demsrch.c | Resolve guest search names before NT conversion, avoiding a retained host cwd handle. |
-| oemuni/file.c | Shared OEM bindings and four narrow active-context entry hooks cover open/full-path/current-directory operations; existing nonmapped behavior remains available. |
-| oemuni/process.c | Bind the selected OEM path-returning operations through the same guest filesystem provider. |
-
-The implementation bodies live in compat/guest_drives, guest_fs, guest_oem,
-guest_nt_path, guest_device_map and the command launch adapters. Original
-algorithms and guest binaries are not copied into alternative implementations.
-[Current evidence and failed controls](../../docs/etc/evidence/private-drives/central-filesystem-review-zh.md)
-records exact package identities. Runtime35 mapping controls and Full33/33
-pass on its prior base, including repaired Win31 normal exit. The new base
-includes67ff9c46f; runtime36 is undergoing its own mapping/Full verification.
-Historical failures remain indexed and do not describe a new-package pass.
-
-
-## Mapped raw-volume boundary
-
-MVDM-HOST-DIV-912: `softpc.new/host/src/nt_fdisk.c`,
-`softpc.new/host/src/nt_rflop.c`, `dos/dem/demdasd.c` and
-`dos/dem/demioctl.c` retain original
-fixed/floppy algorithms and add narrow calls to the shared compat filesystem
-raw-volume policy before opening or reusing host volumes. Directory-backed
-letters and private SUBST have no raw-sector representation; context selection
-errors also fail closed. Hard-disk ordinal IDs are translated using the stored
-logical drive letter, not mistaken for DOS drive numbers. Native volume
-geometry fallback is rejected for mapped drives. Missing mapped BDS entries
-return the original DOS failure without opening a host direct-access dialog.
-No FORMAT/SYS/FDISK names
-are inspected. S3 runtime and installation acceptance remain in Current.
+MVDM-HOST-DIV-912 retains drive-index checks in demdasd.c, demioctl.c,
+nt_fdisk.c and nt_rflop.c, including cached-handle paths. Valid letters
+follow the original unconfigured disk and locking paths. No new permission
+or raw-volume fallback is granted by the removal.
 
 ## T491 native EMS section binding
 

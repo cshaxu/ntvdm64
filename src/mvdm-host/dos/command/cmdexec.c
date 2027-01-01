@@ -18,8 +18,6 @@
 #include "compat/include/command_native_child.h"
 #include "compat/include/thread_start_compat.h"
 #include "compat/include/command_process_binding.h"
-#include "compat/include/guest_fs.h" /* DIVERGENCE(T486): classify the guest-visible image. */
-#define GetBinaryTypeA compat_fs_GetBinaryTypeA
 #line 18
 
 //*****************************************************************************

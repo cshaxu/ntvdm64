@@ -1,5 +1,8 @@
 #pragma once
-#include "../guest-fs/guest_device_map_interface.h"
-#define NtQueryInformationProcess compat_guest_fs_query_process_information
-#include "guest_fs.h"
-#define GetDriveTypeA compat_guest_fs_get_drive_type_a
+#include <winternl.h>
+typedef struct {struct {DWORD DriveMap; UCHAR DriveType[32];} Query;} PROCESS_DEVICEMAP_INFORMATION;
+#define ProcessDeviceMap ((PROCESSINFOCLASS)23)
+#define DOSDEVICE_DRIVE_REMOVABLE DRIVE_REMOVABLE
+#define DOSDEVICE_DRIVE_FIXED DRIVE_FIXED
+#define DOSDEVICE_DRIVE_CDROM DRIVE_CDROM
+#define DOSDEVICE_DRIVE_RAMDISK DRIVE_RAMDISK

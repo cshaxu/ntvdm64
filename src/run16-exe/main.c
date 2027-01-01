@@ -7,7 +7,6 @@
 #include "common/base-srv/launcher_interface.h"
 #include "common/base-srv/scope_interface.h"
 #include "common/native-hook/context_interface.h"
-#include "common/protocol/command_environment_interface.h"
 #include "common/protocol/frontend_lifecycle_interface.h"
 #include "compat/include/guest_fs.h"
 
@@ -48,22 +47,6 @@ static DWORD run16_exe_connect_broker(void)
     return status;
 }
 
-/* A physical directory may have multiple guest aliases. */
-static PCWSTR run16_exe_command_directory(WCHAR *pair,DWORD capacity)
-{
-    DWORD length=GetEnvironmentVariableW(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W,pair,capacity);
-    if(!length)return NULL;
-    SetEnvironmentVariableW(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W,NULL);
-    if(length>=capacity)return NULL;
-    PWSTR host=wcschr(pair,L'|');
-    if(!host)return NULL;
-    *host++=0;
-    if(!((pair[0]>=L'a' && pair[0]<=L'z') || (pair[0]>=L'A' && pair[0]<=L'Z')) ||
-       pair[1]!=L':' || pair[2]!=L'\\')return NULL;
-    WCHAR cwd[MAX_PATH];
-    length=GetCurrentDirectoryW(ARRAYSIZE(cwd),cwd);
-    return length && length<ARRAYSIZE(cwd) && !_wcsicmp(cwd,host) ? pair : NULL;
-}
 static BOOL run16_exe_owns_console(void)
 {
     DWORD pid;
@@ -80,7 +63,7 @@ static DWORD run16_exe_detach_console(void)
     return 0;
 }
 
-static DWORD run16_exe_launch(common_base_srv_launch_scope *s,run16_exe_launch_options opt,const common_native_hook_context *ctx,BOOL seeded,PCWSTR cwd)
+static DWORD run16_exe_launch(common_base_srv_launch_scope *s,run16_exe_launch_options opt,const common_native_hook_context *ctx,BOOL seeded)
 {
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
     BOOL own=run16_exe_owns_console(),batch=FALSE;
@@ -117,7 +100,7 @@ static DWORD run16_exe_launch(common_base_srv_launch_scope *s,run16_exe_launch_o
         flags|=CREATE_SEPARATE_WOW_VDM;
     }
     if(!wow && (binary!=BINARY_TYPE_DOS || (own && !s->nested)))flags|=CREATE_NEW_CONSOLE;
-    return common_base_srv_launcher_vdm(s,binary,path,opt.command,s->nested && !wow ? cwd : NULL,flags,opt.wait);
+    return common_base_srv_launcher_vdm(s,binary,path,opt.command,flags,opt.wait);
 }
 
 /* Preserve the waiting launcher when its target handles a Console event. */
@@ -134,8 +117,6 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n",stderr);
         return ERROR_INVALID_PARAMETER;
     }
-    WCHAR pair[2*MAX_PATH+2];
-    PCWSTR cwd=run16_exe_command_directory(pair,ARRAYSIZE(pair));
     common_base_srv_launch_scope session={0};
     common_native_hook_context ctx={0};
     BOOL seeded=FALSE;
@@ -143,7 +124,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     if(!result && seeded && ctx.mode!=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)result=ERROR_INVALID_DATA;
     if(!result){
         common_base_srv_broker_run16_id=seeded ? ctx.run16_id : opt.run16_id;
-        result=SetConsoleCtrlHandler(run16_exe_hold_wait,TRUE) ? run16_exe_launch(&session,opt,&ctx,seeded,cwd) : GetLastError();
+        result=SetConsoleCtrlHandler(run16_exe_hold_wait,TRUE) ? run16_exe_launch(&session,opt,&ctx,seeded) : GetLastError();
     }
     DWORD restored=common_base_srv_launcher_finish(&session);
     DWORD failure=common_base_srv_client_failure(0);

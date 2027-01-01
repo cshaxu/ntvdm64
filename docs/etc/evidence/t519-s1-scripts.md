@@ -260,15 +260,15 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [build-device-map-query.cmd](../../../test/integration/private-drives/build-device-map-query.cmd) | 配套 |  |
+| `build-device-map-query.cmd` (T520 retired) | 配套 |  |
 | [build-fat-addon.cmd](../../../test/integration/private-drives/build-fat-addon.cmd) | 配套 | 是 |
-| [build-guest-paths.cmd](../../../test/integration/private-drives/build-guest-paths.cmd) | 配套 |  |
+| `build-guest-paths.cmd` (T520 retired) | 配套 |  |
 | [build-guest.cmd](../../../test/integration/private-drives/build-guest.cmd) | 配套 |  |
 | `03b1253c4c:test/integration/private-drives/build-native-launch.cmd` | 配套 |  |
 | `build-native-pair.cmd` | 配套 |  |
 | `build-nested-map.cmd`（已退役，见 [NESTCHK.COM 源码](../../../src/addon/test/dos/private-drives/nested-map.asm)） | 配套 |  |
-| [build-niddb-drives.cmd](../../../test/integration/private-drives/build-niddb-drives.cmd) | 配套 |  |
-| [build-niddb-selector.cmd](../../../test/integration/private-drives/build-niddb-selector.cmd) | 配套 |  |
+| `build-niddb-drives.cmd` (T520 retired) | 配套 |  |
+| `build-niddb-selector.cmd` (T520 retired) | 配套 |  |
 | `build-ordered-command.cmd` | 配套 |  |
 | `build-path-boundary.cmd` | 配套 |  |
 | [build-retire.cmd](../../../test/integration/private-drives/build-retire.cmd) | 配套 |  |

@@ -61,25 +61,22 @@ static size_t ntvdm_exe_entry_size(const BYTE *s,BOOL wide)
 static DWORD ntvdm_exe_child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
 {
     static const char *keys[]={COMMON_PROTOCOL_COMMAND_FRONTEND "=",COMMON_PROTOCOL_COMMAND_EXECUTION "=",
-        COMMON_PROTOCOL_CONSOLE_COMMAND_STREAMS_ENTRY,COMMON_PROTOCOL_CONSOLE_COMMAND_CWD "="};
+        COMMON_PROTOCOL_CONSOLE_COMMAND_STREAMS_ENTRY};
     BOOL wide=(r->flags&CREATE_UNICODE_ENVIRONMENT)!=0;
     size_t unit=wide ? sizeof(WCHAR) : 1;
-    if(r->guest_directory && (wide || !r->directory))return ERROR_INVALID_PARAMETER;
     const BYTE *env=r->environment;
     if(!env)env=wide ? (BYTE *)GetEnvironmentStringsW() : (BYTE *)GetEnvironmentStringsA();
     if(!env)return GetLastError();
     size_t size=0;
     while(ntvdm_exe_entry_size(env+size,wide)>unit)size+=ntvdm_exe_entry_size(env+size,wide);
-    size_t extra=r->guest_directory ? strlen(keys[3])+strlen(r->guest_directory)+strlen(r->directory)+2 : 0;
     char fields[192];
     int count=sprintf_s(fields,sizeof(fields),"%s%lx%c%s%lx%c%s%lu",keys[0],(ULONG)(ULONG_PTR)caps[0],0,
         keys[1],(ULONG)(ULONG_PTR)caps[1],0,keys[2],mask);
-    BYTE *dst=*out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,size+extra+(count+2)*unit);
+    BYTE *dst=*out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,size+(count+2)*unit);
     if(dst){
         for(const BYTE *p=env;p<env+size;){
             BOOL skip;
-            if(wide)skip=common_protocol_command_binding_entry((PCWSTR)p) ||
-                !_wcsnicmp((PCWSTR)p,COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W L"=",sizeof(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD));
+            if(wide)skip=common_protocol_command_binding_entry((PCWSTR)p);
             else {
                 unsigned i=0;
                 while(i<ARRAYSIZE(keys) && _strnicmp((PCSTR)p,keys[i],strlen(keys[i])))++i;
@@ -90,7 +87,6 @@ static DWORD ntvdm_exe_child_block(const compat_command_child_request *r,HANDLE 
             p+=n;
         }
         for(int i=0;i<=count;i++,dst+=unit)*dst=(BYTE)fields[i];
-        if(extra)sprintf_s((char *)dst,extra,"%s%s|%s",keys[3],r->guest_directory,r->directory);
     }
     if(!r->environment){
         if(wide)FreeEnvironmentStringsW((WCHAR *)env);

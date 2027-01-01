@@ -10,4 +10,4 @@ DWORD common_base_srv_launcher_finish(common_base_srv_launch_scope *);
 DWORD common_base_srv_launcher_wait(HANDLE server,HANDLE receipt);
 DWORD common_base_srv_launcher_submit(HANDLE, const common_codec_run16_native_start *,HANDLE *,HANDLE *,DWORD *);
 DWORD common_base_srv_launcher_native(common_base_srv_launch_scope *,PCWSTR app,PCWSTR cmd,DWORD type,BOOL wait);
-DWORD common_base_srv_launcher_vdm(common_base_srv_launch_scope *,DWORD binary,PCWSTR app,PCWSTR cmd,PCWSTR directory,DWORD flags,BOOL wait);
+DWORD common_base_srv_launcher_vdm(common_base_srv_launch_scope *,DWORD binary,PCWSTR app,PCWSTR cmd,DWORD flags,BOOL wait);

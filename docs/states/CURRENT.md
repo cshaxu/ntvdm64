@@ -2,28 +2,40 @@
 
 ## Current Work
 
-**Active: M0 T520 S1** Drive audit complete. Implementation pending.
+**Active: M0 T520 S4** Large passed. Finalize delivery.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T520 S1 P1, Ordinary |
-| Candidate Proposal | [Retire host drive mapping](../proposals/proposal-retire-host-drive-mapping-001.md) |
-| Original Owner Request | Admit the next queued task. |
-| Admission And Approval | [S1 findings](../proposals/proposal-retire-host-drive-mapping-001.md#s1-p1-audit-at-1207ce34a1). Audit only. |
-| Objective | Trace consumers and plan removal preserving default XP behavior. |
-| Non-goals | No code, user file, drive or VDMBOOT/VDMFAT changes. |
-| Reference Baseline | [T519 closure](../history/m0-t519-closure.md) at 7dce08bac2. |
-| Files And ABI Surface | Worker, compat, COMMAND, OEM, DEM, disk overrides, ABI and fixtures. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Compare mapped and default paths. Check documentation. |
-| Expected Markers | Consumers, contracts, removal order and production/C1/C2 estimates. |
-| Asset Needs | Repository only. |
-| Reporting Requirements | Host C visibility, stale INI, impact and rollback. |
-| Stop Conditions | Stop before implementation. |
-| Exit Criteria | Validation plan for stale INI, DOS, WOW, early Setup and multiple VMs. |
-| Similar-Issue Sweep | Per-VM paths, OEM, LFN, package lookup, raw access and SUBST. |
+| Identifier Mode | Numeric T520 S4 P1, Ordinary |
+| Candidate Proposal | [Drive retirement](../proposals/proposal-retire-host-drive-mapping-001.md) |
+| Original Owner Request | S2–S4, regression first, remove mapping, dual publish and Large. |
+| Admission And Approval | Owner approved S2–S4 after S1. |
+| Objective | Reconcile fixtures and verify delivery. |
+| Non-goals | No VDMBOOT, VDMFAT or user INI changes. |
+| Reference Baseline | S1 4c02159332. C1 zero, C2 1326/5553. |
+| Files And ABI Surface | Host, C2, tests, build graph. |
+| Applicable Rules | All project rules. |
+| Verification | Dual publish and Large. |
+| Expected Markers | 23/23 and both receipts. |
+| Asset Needs | Isolated package. |
+| Reporting Requirements | Production LOC, C1/C2, outcomes. |
+| Stop Conditions | Host mutation or expanded raw access. |
+| Exit Criteria | Two receipts, unchanged boot stack and all selected groups pass. |
+| Similar-Issue Sweep | CWD, command, OEM, SUBST, disk and fixtures. |
+
+## S3 Closure Record
+
+[Removal and XP comparison](../etc/evidence/t520-drives.md).
+
+## S2 Closure Record
+
+[Red before removal](../etc/evidence/t520-drives.md).
+
+## S1 Closure Record
+
+[Approved audit](../etc/evidence/t520-drives.md).
 
 ## T519 Closure Record
 

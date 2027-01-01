@@ -195,7 +195,7 @@ static compat_command_child_request ntvdm_exe_test_captured(void)
     return r;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
     compat_command_capture_input input={0};
     compat_command_capture *a=NULL,*b=NULL,*failed=NULL;
@@ -516,46 +516,6 @@ int main(int argc, char **argv)
         }
     }
 
-    if (argc == 2) {
-        WCHAR ini[MAX_PATH];
-        compat_guest_fs_drives *context = NULL;
-        char saved[32768],saved_command[32768];
-        DWORD attributes;
-        NTVDM_EXE_TEST_CHECK(MultiByteToWideChar(CP_ACP, 0, argv[1], -1, ini, MAX_PATH));
-        NTVDM_EXE_TEST_CHECK(!compat_guest_fs_drives_open(ini, &context));
-        compat_guest_fs_bind(context);
-        NTVDM_EXE_TEST_CHECK(compat_guest_fs_set_current_directory_w(L"C:\\WORK"));
-        NTVDM_EXE_TEST_CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
-        NTVDM_EXE_TEST_CHECK(ntvdm_exe_test_captured().service==COMPAT_COMMAND_SERVICE_INTERACTIVE && !ntvdm_exe_test_captured().service_tail);
-        NTVDM_EXE_TEST_CHECK(mvdm_command_native_child_prepare_launch() && !ntvdm_exe_test_captured().command);
-        mvdm_command_native_child_finish();
-        strcpy_s((char *)ntvdm_exe_test_memory+100,124,"C:\\MISSING.EXE\r");
-        NTVDM_EXE_TEST_CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,2));
-        NTVDM_EXE_TEST_CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_FILE_NOT_FOUND);
-        NTVDM_EXE_TEST_CHECK(!ntvdm_exe_test_captured().command);
-        mvdm_command_native_child_finish();
-        strcpy_s((char *)ntvdm_exe_test_memory+100,124,"C:\\APP.EXE /literal\r");
-        NTVDM_EXE_TEST_CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,2));
-        NTVDM_EXE_TEST_CHECK(mvdm_command_native_child_prepare_launch());
-        NTVDM_EXE_TEST_CHECK(ntvdm_exe_test_captured().command);
-        NTVDM_EXE_TEST_CHECK(strstr(ntvdm_exe_test_captured().command, "\" /literal"));
-        strcpy_s(saved_command,sizeof(saved_command),ntvdm_exe_test_captured().command);
-        NTVDM_EXE_TEST_CHECK(ntvdm_exe_test_captured().directory);
-        attributes = GetFileAttributesA(ntvdm_exe_test_captured().directory);
-        NTVDM_EXE_TEST_CHECK(attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
-        strcpy_s(saved, sizeof(saved), ntvdm_exe_test_captured().directory);
-        NTVDM_EXE_TEST_CHECK(compat_guest_fs_set_current_directory_w(L"C:\\"));
-        compat_guest_fs_bind(NULL);
-        compat_guest_fs_drives_close(context);
-        NTVDM_EXE_TEST_CHECK(!strcmp(saved, ntvdm_exe_test_captured().directory));
-        NTVDM_EXE_TEST_CHECK(ntvdm_exe_test_captured().guest_directory &&
-              !strcmp("C:\\WORK",ntvdm_exe_test_captured().guest_directory));
-        NTVDM_EXE_TEST_CHECK(!strcmp(saved_command,ntvdm_exe_test_captured().command));
-        mvdm_command_native_child_finish();
-        NTVDM_EXE_TEST_CHECK(!ntvdm_exe_test_captured().directory);
-        NTVDM_EXE_TEST_CHECK(!ntvdm_exe_test_captured().guest_directory);
-        NTVDM_EXE_TEST_CHECK(!ntvdm_exe_test_captured().command);
-    }
     NTVDM_EXE_TEST_CHECK(!mvdm_command_native_child_command());
     compat_guest_memory_lease_end(&ntvdm_exe_test_owner.guest_memory_lease);
     NTVDM_EXE_TEST_CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&ntvdm_exe_test_owner.host_context));

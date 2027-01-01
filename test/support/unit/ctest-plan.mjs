@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkedPath } from '../output-path.mjs';
 import { repo } from '../fixture-process.mjs';
 
 export function prepareCTestDirectories(tree, {properties, folders = []}) {
@@ -32,12 +31,6 @@ export function ctestPlan({ tests }, includesOwner) {
         if (!owner) continue;
         assert(name.startsWith(owner + '.'), 'CTest name does not match owner ' + owner + ': ' + name);
         assert(test.command?.length, 'Missing CTest command: ' + name);
-        if (/^compat\.guest-fs\.(?:search_|contract_|path_concurrency)/.test(name)) {
-            assert(/^compat-guest-fs-(?:search-[a-z0-9_-]+|path-(?:contracts|concurrency))\.exe$/i.test(
-                path.basename(test.command[0])), 'Unexpected guest filesystem test executable');
-            checkedPath(test.command[0], { buildOnly: true, cache: true });
-            checkedPath(test.command[1]);
-        }
         const labels = test.properties?.find(p => p.name === 'LABELS')?.value ?? [];
         assert(labels.includes('unit') && labels.includes(owner) && !labels.includes('integration'),
             'CTest labels do not match unit owner: ' + name);

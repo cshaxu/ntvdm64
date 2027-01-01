@@ -304,7 +304,7 @@ export function lendPackage(source) {
         if (!lease) continue;
         try {
             assert(!fs.existsSync(root), 'Occupied batch package: ' + root);
-            lease.save({id, original});
+            lease.save({id, original, attemptId:process.env.NTVDM_TEST_BATCH});
             fs.renameSync(original, root);
         } catch (error) {
             lease.release(!!lease.previous);

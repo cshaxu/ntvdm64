@@ -37,7 +37,6 @@ LONG VdmUnhandledExceptionFilter(PEXCEPTION_POINTERS);
 
 static ntvdm_exe_session ntvdm_exe_worker_session;
 static ntvdm_exe_dos_observer ntvdm_exe_worker_observer;
-static compat_guest_fs_drives *ntvdm_exe_worker_guest_drives;
 static ntvdm_exe_mvdm_vm_executor *ntvdm_exe_worker_vm_executor;
 static compat_wow_user_runtime ntvdm_exe_user=COMPAT_WOW_USER_RUNTIME_INITIALIZER;
 static compat_wow_user_session_binding ntvdm_exe_worker_wow_binding;
@@ -52,19 +51,12 @@ static DWORD ntvdm_exe_begin_character_io(ntvdm_exe_session *owner)
     return rc;
 }
 
-static DWORD ntvdm_exe_connect_drives(void)
+static DWORD ntvdm_exe_connect_services(void)
 {
     DWORD rc=common_base_srv_connect_execution(INFINITE);
     if(rc)return rc;
-    WCHAR *ini=malloc(32768*sizeof *ini);
-    if(!ini)return ERROR_NOT_ENOUGH_MEMORY;
-    rc=compat_guest_fs_product_path_w(L"ntvdm64.ini",ini,32768);
-    if(!rc)rc=compat_guest_fs_drives_open(ini,&ntvdm_exe_worker_guest_drives);
-    free(ini);
-    if(rc)return rc;
-    compat_guest_fs_bind(ntvdm_exe_worker_guest_drives);
     compat_guest_fs_open_provider(MvdmCreateFileW);
-    return ntvdm_exe_guest_fs_instances_begin(ntvdm_exe_worker_guest_drives);
+    return ntvdm_exe_guest_fs_instances_begin();
 }
 static int ntvdm_exe_mvdm_standalone_worker_cleanup(int result)
 {
@@ -88,10 +80,7 @@ static int ntvdm_exe_mvdm_standalone_worker_cleanup(int result)
     ntvdm_exe_worker_thread=FALSE;
     common_base_srv_client_disconnect_current();
     if(s->identity && !ntvdm_exe_session_dispose_with_reason(s,NULL,ntvdm_exe_console_client_end))return ERROR_BUSY;
-    compat_guest_fs_bind(NULL);
     compat_guest_fs_open_provider(NULL);
-    compat_guest_fs_drives_close(ntvdm_exe_worker_guest_drives);
-    ntvdm_exe_worker_guest_drives=NULL;
     return result;
 }
 static DWORD ntvdm_exe_mvdm_standalone_worker_begin(BOOL text)
@@ -105,7 +94,7 @@ static DWORD ntvdm_exe_mvdm_standalone_worker_begin(BOOL text)
        !ntvdm_exe_app_package_layout_validate_command_configuration_root(s))return ERROR_BAD_PATHNAME;
     ntvdm_exe_worker_shadow_registry=compat_wow_shadow_registry_initialize();
     if(!ntvdm_exe_worker_shadow_registry)return GetLastError();
-    DWORD rc=ntvdm_exe_connect_drives();
+    DWORD rc=ntvdm_exe_connect_services();
     if(!rc)rc=ntvdm_exe_worker_lifecycle_begin(s,text);
     if(!rc && text)rc=ntvdm_exe_mvdm_vm_executor_create(&ntvdm_exe_worker_vm_executor);
     if(rc)return rc;

@@ -299,7 +299,7 @@ try {
     console.log('Batch package', sourceRuntime, 'one candidate, no runtime copies');
 
     prepared('package');
-    const jobs = [];
+    const jobs = [], profiles = [];
     let nextLease = 0;
     function observe(job, phase) {
         if (phase === 'start') job.ticket = job.id + '#' + ++nextLease;
@@ -321,6 +321,7 @@ try {
     }
     function setupGate(name, perform, options = {}) {
         if (!schedule.start(name)) return;
+        if (options.profile) profiles.push(options.profile);
         const { dependsOn = [], group } = options;
         assert(options.width === undefined, 'Test width is fixed');
         // DOS, WOW and Win9x capture only their worker's process tree.
@@ -406,7 +407,21 @@ try {
         assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
     queueReadyMs = Date.now();
     deadline('queue', new Set(tiersByJob.values()).size);
-    await runGatePlan(jobs, gateLimit, observe);
+    // Keep runtime-only profiles out of immutable product and installation proofs.
+    const owned = [];
+    try {
+        for (const [name, data] of profiles) {
+            const file = path.join(sourceRuntime, name);
+            fs.writeFileSync(file, data, {flag:'wx'});
+            owned.push([file, data]);
+        }
+        await runGatePlan(jobs, gateLimit, observe);
+    } finally {
+        for (const [file, data] of owned) {
+            assert.equal(fs.readFileSync(file, 'utf8'), data, 'Runtime profile changed: ' + file);
+            fs.unlinkSync(file);
+        }
+    }
     assert.deepEqual(verifiedPackageManifest(sourceRuntime), productManifest.published, 'Published runtime changed');
     schedule.verify(timings);
     console.log('PASS ' + (requested.length ? 'targeted gates only (not complete ' + Suite + ')' :

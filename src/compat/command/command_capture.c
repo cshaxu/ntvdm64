@@ -7,7 +7,7 @@
 
 typedef struct compat_command_native_capture {
     compat_command_capture_view view;
-    char text[MAX_PATH],guest[MAX_PATH],cwd[MAX_PATH],args[124],resolved[2*MAX_PATH+4],vars[32768];
+    char text[MAX_PATH],cwd[MAX_PATH],args[124],vars[32768];
 } compat_command_capture_state;
 
 static BOOL compat_command_invalid(DWORD rc){SetLastError(rc);return FALSE;}
@@ -55,7 +55,7 @@ BOOL compat_command_capture_create(const compat_command_capture_input *in,compat
     compat_command_capture_state *c=calloc(1,sizeof *c);
     if(!c)return compat_command_invalid(ERROR_NOT_ENOUGH_MEMORY);
     compat_command_capture_view *v=&c->view;
-    v->command=c->text;v->environment=c->vars;v->directory=c->guest;
+    v->command=c->text;v->environment=c->vars;v->directory=c->cwd;
     v->default_drive=in->default_drive;v->service=in->service;
     if(compat_command_read_guest(in->vm_linear_base,in->standard_segment,in->standard_offset,v->standard_handles,sizeof v->standard_handles))
         v->environment_bytes=compat_command_environment_size(in->vm_linear_base,in->environment_segment,in->environment_offset,c->vars);
@@ -87,9 +87,8 @@ static BOOL compat_command_bind_child(compat_command_capture_input in)
     if(!ctx || ctx->mvdm_command_native_child || !compat_worker_host_context_register(ctx,compat_command_detach_child,ctx))return compat_command_invalid(ERROR_INVALID_STATE);
     compat_command_capture_state *c;
     if(!compat_command_capture_create(&in,&c))return FALSE;
-    WCHAR dos[MAX_PATH],host[MAX_PATH];
-    if(compat_guest_fs_directory_pair((BYTE)in.default_drive,dos,host) && compat_guest_fs_host_ansi(host,c->cwd,sizeof c->cwd) &&
-        WideCharToMultiByte(CP_ACP,0,dos,-1,c->guest,sizeof c->guest,NULL,NULL)){
+    WCHAR dos[MAX_PATH];
+    if(compat_guest_fs_directory((BYTE)in.default_drive,dos) && compat_guest_fs_host_ansi(dos,c->cwd,sizeof c->cwd)){
         ctx->mvdm_command_native_child=c;return TRUE;
     }
     DWORD err=GetLastError();free(c);return compat_command_invalid(err);
@@ -112,17 +111,14 @@ void compat_command_native_child_apply(compat_command_child_request *r)
 {
     compat_command_capture_state *c=compat_command_pending();
     if(c){
-        r->directory=c->cwd;r->guest_directory=c->guest;r->service=c->view.service;
+        r->directory=c->cwd;r->service=c->view.service;
         r->service_tail=r->service==COMPAT_COMMAND_SERVICE_EXECUTE?c->args:NULL;
-        if(!r->service && c->resolved[0])r->command=c->resolved;
     }
 }
 const ULONG *mvdm_command_native_child_prepare_launch(void)
 {
     compat_command_capture_state *c=compat_command_pending();
     if(!c){SetLastError(ERROR_INVALID_STATE);return NULL;}
-    if(!c->view.service && compat_guest_fs_active() &&
-        compat_guest_fs_map_command(c->text,c->vars,CP_OEMCP,c->resolved,sizeof c->resolved))return NULL;
     return c->view.standard_handles;
 }
 BOOL compat_command_native_child_is_dos(WORD ds,WORD si,WORD es)
@@ -168,6 +164,6 @@ DWORD compat_vm_command_snapshot(uint32_t address,uint32_t size,compat_command_c
     if(!ops->release_location(&bytes,FALSE))rc=ERROR_INVALID_ADDRESS;
     if(!rc && !compat_command_capture_create(&in,cmd))rc=GetLastError();
     if(rc){compat_vm_text_destroy(*text);*text=NULL;}
-    else StringCchPrintfA((*cmd)->guest,MAX_PATH,"%c:\\%s",'A'+in.default_drive,dir);
+    else StringCchPrintfA((*cmd)->cwd,MAX_PATH,"%c:\\%s",'A'+in.default_drive,dir);
     return rc;
 }

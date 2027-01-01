@@ -19,17 +19,6 @@ typedef struct {BYTE before[FIELD_OFFSET(PEB,ProcessParameters)];compat_guest_fs
 #undef NtCurrentPeb
 #define NtCurrentPeb() ((compat_guest_fs_oem_peb *)NtCurrentTeb()->ProcessEnvironmentBlock)
 #endif
-#define CreateDirectoryW compat_guest_fs_create_directory_w
-#define RemoveDirectoryW compat_guest_fs_remove_directory_w
-#define DeleteFileW compat_guest_fs_delete_file_w
-#define SetFileAttributesW compat_guest_fs_set_file_attributes_w
-#define MoveFileExW compat_guest_fs_move_file_ex_w
-#define GetFileAttributesW compat_guest_fs_get_file_attributes_w
-#define FindFirstFileW compat_guest_fs_find_first_file_w
-#define GetDriveTypeW compat_guest_fs_get_drive_type_w
 #define GetDiskFreeSpaceW compat_guest_fs_get_disk_free_space_w
 #define GetVolumeInformationW compat_guest_fs_get_volume_information_w
-#define GetShortPathNameW compat_guest_fs_get_short_path_name_w
-#define GetTempFileNameW compat_guest_fs_get_temp_file_name_w
-#define SearchPathW compat_guest_fs_search_path_w
 #include "../guest-fs/guest_oem_conversion_interface.h"

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { mapGuestDrive, guestWindowsPath, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 
 const { PackageRoot, InstallSource, Observer, OutputRoot, Multitask = '0', RejectNativeImage } =
@@ -59,12 +59,11 @@ try {
     if (RejectNativeImage) fields.push('@NATIVE@', patch('NATIVE.EXE'));
     await command(path.join(cache, 'win31-probe-paths.exe'), fields, 'path-binding.log');
     await command(path.join(gitRelease, 'PIF.EXE'), ['create', patch('ONLY.PIF'), '--title', 'Guest DOS',
-        '--program', path.join(guestWindowsPath(install), 'PATCH/ONLY.COM'), '--directory', path.join(guestWindowsPath(install), 'PATCH'), '--arguments', '', '--config', '', '--autoexec', '',
+        '--program', path.join(install, 'PATCH/ONLY.COM'), '--directory', path.join(install, 'PATCH'), '--arguments', '', '--config', '', '--autoexec', '',
         '--close-on-exit', '--w386-flags', '0x21002', '--min-memory', '128', '--max-memory', '640'], 'pif.log');
     await runGuestCommand('prepare-guest-witness', [install, out, '-', 'load', 'only'], out, 'load.log');
 
     const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
-        mapGuestDrive(stage, install);
         const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
             TEMP: patch('TEMP'), TMP: patch('TEMP'), ...ownedDesktop,
             MVDM_OBSERVER_SERIAL_NTVDM: path.join(binary, 'ntvdm.exe') };

@@ -1,4 +1,10 @@
-# W9XFAT contracts and integration tests
+# Historical W9XFAT contracts and integration tests
+
+> **Retired launch instructions.** Do not run the private-drive commands below.
+> Their DOS payloads use fixed drive letters that can now resolve to real host
+> files. T520 removed the private host mapping contract. The examples describe
+> historical evidence only. Use the [current test entry points](../../README.md)
+> for NTDOS on L1 and VDMBOOT guest disks on L4 and L5.
 
 The [driver](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c) owns the FAT view.
 L0 exercises the x86 provider against in-memory directory records and sectors.

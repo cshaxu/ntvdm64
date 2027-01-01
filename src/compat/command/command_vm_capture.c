@@ -1,5 +1,5 @@
 #include "compat/command/mvdm_command_text_interface.h"
-#include "compat/include/guest_fs.h"
+#include "../xp-abi/ntrtl.h"
 
 static USHORT compat_command_environment_length(PCSTR p,size_t limit)
 {
@@ -35,15 +35,6 @@ DWORD compat_command_prepare_text(PCSTR text,PCSTR vars,PANSI_STRING cmd,PANSI_S
     }
     RtlFreeAnsiString(env);RtlFreeAnsiString(cmd);return rc;
 }
-static DWORD compat_command_host_directory(PCSTR src,PSTR dst,int cap)
-{
-    WCHAR logical[MAX_PATH],physical[MAX_PATH];
-    if(!MultiByteToWideChar(CP_OEMCP,0,src,-1,logical,MAX_PATH) || !compat_guest_fs_path_pair(logical,NULL,physical))return GetLastError();
-    DWORD flags=GetFileAttributesW(physical);
-    if(flags==INVALID_FILE_ATTRIBUTES)return GetLastError();
-    if(!(flags&FILE_ATTRIBUTE_DIRECTORY))return ERROR_DIRECTORY;
-    return compat_guest_fs_host_ansi(physical,dst,cap)?0:GetLastError();
-}
 DWORD compat_vm_command_launch_prepare_guest(const compat_command_capture_view *src,const HANDLE fallback[3],compat_command_launch **result)
 {
     if(!result)return ERROR_INVALID_PARAMETER;
@@ -54,15 +45,11 @@ DWORD compat_vm_command_launch_prepare_guest(const compat_command_capture_view *
     ANSI_STRING cmd,vars,dir={0};
     DWORD rc=compat_command_prepare_text(src->command,src->environment,&cmd,&vars);
     if(rc)return rc;
-    char path[2*MAX_PATH],image[2*MAX_PATH+256];
-    BOOL active=compat_guest_fs_active();
-    rc=active?compat_command_host_directory(src->directory,path,sizeof path):compat_command_from_oem(src->directory,&dir);
-    BOOL map=active && src->service==COMPAT_COMMAND_SERVICE_NONE;
-    if(!rc && map)rc=compat_guest_fs_map_command(cmd.Buffer,src->environment,CP_ACP,image,sizeof image);
+    rc=compat_command_from_oem(src->directory,&dir);
     if(!rc){
         HANDLE io[3];
         for(int k=0;k<3;k++)io[k]=src->standard_handles[k]==MAXDWORD?fallback[k]:ULongToHandle(src->standard_handles[k]);
-        rc=compat_command_launch_prepare(src->service,map?image:cmd.Buffer,vars.Buffer,vars.Length,active?path:dir.Buffer,io,result);
+        rc=compat_command_launch_prepare(src->service,cmd.Buffer,vars.Buffer,vars.Length,dir.Buffer,io,result);
     }
     RtlFreeAnsiString(&dir);RtlFreeAnsiString(&vars);RtlFreeAnsiString(&cmd);
     return rc;

@@ -1,16 +1,39 @@
-#include "compat/include/guest_fs.h"
+#include <nt.h>
 #include <stdio.h>
 #include <wchar.h>
 #include <string.h>
+#include "compat/include/guest_fs.h"
 #define COMPAT_GUEST_FS_TEST_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
-/* Fail the first mapping only. A fallback to PATH would incorrectly find APP.EXE. */
-static DWORD compat_guest_fs_test_deny_once(void *context,compat_guest_fs_drives **selected)
+
+/* Resolve against a fixed working directory without changing the process. */
+static DWORD WINAPI compat_guest_fs_test_full(PCWSTR name,DWORD cap,PWSTR path,PWSTR *leaf)
 {
-    compat_guest_fs_select_provider(NULL,NULL);
-    (void)context;
-    (void)selected;
-    return ERROR_ACCESS_DENIED;
+    WCHAR full[MAX_PATH];
+    if(name[1]!=L':'){
+        if(swprintf_s(full,MAX_PATH,L"C:\\WORK\\%ls",name)<0)return 0;
+        name=full;
+    }
+    return GetFullPathNameW(name,cap,path,leaf);
 }
+
+static DWORD WINAPI compat_guest_fs_test_attributes(PCWSTR path)
+{
+    static PCWSTR const images[]={
+        L"C:\\APP.EXE",L"C:\\WORK\\ORDER.COM",L"C:\\WORK\\ORDER.EXE",L"C:\\WORK\\LOCAL.PIF",L"C:\\LOCAL.COM",
+        L"C:\\BATCH.BAT",L"C:\\SHORT.PIF",L"C:\\WORK\\RAW",L"C:\\WORK\\LATE",L"C:\\LATE.COM",L"C:\\SKIP.EXE",
+        L"C:\\WORK\\HERE.EXE",L"C:\\BIN.1\\FILE.EXE",L"C:\\Program Files\\APP.EXE",L"C:\\\x00e9\\OEM.EXE",
+        L"C:\\DENIED.COM"
+    };
+    if(!_wcsicmp(path,L"C:\\WORK\\SKIP.EXE"))return FILE_ATTRIBUTE_DIRECTORY;
+    for(unsigned i=0;i<ARRAYSIZE(images);i++)
+        if(!_wcsicmp(path,images[i]))return FILE_ATTRIBUTE_NORMAL;
+    SetLastError(!_wcsicmp(path,L"C:\\WORK\\DENIED.COM")?ERROR_ACCESS_DENIED:ERROR_FILE_NOT_FOUND);
+    return INVALID_FILE_ATTRIBUTES;
+}
+
+#define GetFullPathNameW compat_guest_fs_test_full
+#define GetFileAttributesW compat_guest_fs_test_attributes
+#include "../../../src/compat/guest-fs/guest_fs.c"
 
 static int compat_guest_fs_test_candidate_search(void)
 {
@@ -34,7 +57,7 @@ static int compat_guest_fs_test_candidate_search(void)
     WCHAR found[MAX_PATH],expected[MAX_PATH],dir[80];
     int failed=0;
     for(unsigned i=0;i<ARRAYSIZE(cases);i++){
-        COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_path_pair(cases[i].image,NULL,expected));
+        COMPAT_GUEST_FS_TEST_CHECK(!wcscpy_s(expected,MAX_PATH,cases[i].image));
         COMPAT_GUEST_FS_TEST_CHECK(sprintf_s(line,sizeof line,"%s%s",cases[i].token,tail)>0);
         PCSTR args=compat_guest_fs_executable(line,"PATH=C:\\WORK;C:\\\0",CP_ACP,found);
         if(!args || _wcsicmp(found,expected) || strcmp(args,tail)){
@@ -46,60 +69,25 @@ static int compat_guest_fs_test_candidate_search(void)
     COMPAT_GUEST_FS_TEST_CHECK(WideCharToMultiByte(CP_OEMCP,0,L"PATH=C:\\\x00e9",-1,env,sizeof env-1,NULL,NULL));
     COMPAT_GUEST_FS_TEST_CHECK(MultiByteToWideChar(CP_OEMCP,0,env,-1,dir,ARRAYSIZE(dir)));
     if(!wcscmp(dir,L"PATH=C:\\\x00e9")){
-        COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_path_pair(L"C:\\\x00e9\\OEM.EXE",NULL,expected));
+        COMPAT_GUEST_FS_TEST_CHECK(!wcscpy_s(expected,MAX_PATH,L"C:\\\x00e9\\OEM.EXE"));
         if(!compat_guest_fs_executable("OEM",env,CP_ACP,found) || _wcsicmp(found,expected)){
             fprintf(stderr,"FAIL PATH ANSI=%u OEM=%u\n",GetACP(),GetOEMCP());
             failed=1;
         }
     }
-    compat_guest_fs_select_provider(compat_guest_fs_test_deny_once,NULL);
-    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("APP","PATH=C:\\\0",CP_ACP,found) && GetLastError()==ERROR_ACCESS_DENIED && !*found);
+    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("DENIED","PATH=C:\\\0",CP_ACP,found) && GetLastError()==ERROR_ACCESS_DENIED && !*found);
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("C:\\\"Program Files\\APP.EXE","",CP_ACP,found) && GetLastError()==ERROR_INVALID_NAME);
     return failed;
 }
 
-int wmain(int argc,WCHAR **argv)
+int main(void)
 {
-    compat_guest_fs_drives *drives=NULL;
-    WCHAR output[32768];
-    DWORD attributes;
-    char command[1024];
-    COMPAT_GUEST_FS_TEST_CHECK(argc==2 || argc==3);
-    if(argc==3){
-        COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_drives_open(argv[1],&drives)==ERROR_NO_UNICODE_TRANSLATION);
-        COMPAT_GUEST_FS_TEST_CHECK(!drives);
-        puts("PASS unsupported INI BOM rejected without context");
-        return 0;
-    }
-    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_drives_open(argv[1],&drives));
-    compat_guest_fs_bind(drives);
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_set_current_directory_w(L"C:\\WORK"));
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_executable("C:\\APP.EXE","",CP_ACP,output));
-    WCHAR logical[MAX_PATH];
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_search_path_w(L"C:\\",L"APP",L".exe",MAX_PATH,logical,NULL));
-    COMPAT_GUEST_FS_TEST_CHECK(!_wcsicmp(logical,L"C:\\APP.exe") && _wcsicmp(output,logical));
-    attributes=GetFileAttributesW(output);
-    COMPAT_GUEST_FS_TEST_CHECK(attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY));
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_executable("APP","PATH=C:\\\0",CP_ACP,output));
+    WCHAR output[MAX_PATH];
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_executable("C:\\APP.EXE","",CP_ACP,output) && !_wcsicmp(output,L"C:\\APP.EXE"));
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_executable("APP","PATH=;\"C:\\WORK\";;\"C:\\\";\0",CP_ACP,output));
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("APP","PATH=C:\\WORK\0",CP_ACP,output)&&GetLastError()==ERROR_FILE_NOT_FOUND && !*output);
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("C:\\MISSING.EXE","PATH=C:\\\0",CP_ACP,output)&&GetLastError()==ERROR_FILE_NOT_FOUND && !*output);
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable("APP","",CP_ACP,output)&&GetLastError()==ERROR_FILE_NOT_FOUND && !*output);
-    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_map_command(" \t\"C:\\APP.EXE\"  \"arg with spaces\" C:\\data & x","",CP_ACP,command,sizeof(command)));
-    COMPAT_GUEST_FS_TEST_CHECK(command[0]=='"' && strstr(command,"\"  \"arg with spaces\" C:\\data & x"));
-    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_map_command("APP /x","PATH=C:\\\0",CP_ACP,command,sizeof(command)));
-    COMPAT_GUEST_FS_TEST_CHECK(strstr(command,"\" /x"));
-    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_map_command(" C:\\APP.EXE","",CP_ACP,command,sizeof(command)));
-    COMPAT_GUEST_FS_TEST_CHECK(command[0]=='"' && strstr(command,"APP.EXE\""));
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_map_command(" \t","",CP_ACP,command,sizeof(command))==ERROR_INVALID_NAME && !*command);
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_map_command("C:\\MISSING.EXE untouched","",CP_ACP,command,sizeof(command))==ERROR_FILE_NOT_FOUND && !*command);
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_map_command("\"C:\\APP.EXE","",CP_ACP,command,sizeof(command))==ERROR_INVALID_NAME && !*command);
-    COMPAT_GUEST_FS_TEST_CHECK(GetFileAttributesW(L"C:\\Windows\\System32\\cmd.exe")!=INVALID_FILE_ATTRIBUTES);
-    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_map_command("C:\\Windows\\System32\\cmd.exe /c echo hidden","",CP_ACP,command,sizeof(command))==ERROR_FILE_NOT_FOUND && !*command);
-    int failed=compat_guest_fs_test_candidate_search();
-    compat_guest_fs_bind(NULL);
-    compat_guest_fs_drives_close(drives);
-    if(failed)return 1;
-    puts("PASS guest application explicit/PATH/extension/missing isolation");
-    return 0;
+    COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_executable(" \t","",CP_ACP,output)&&GetLastError()==ERROR_INVALID_NAME && !*output);
+    return compat_guest_fs_test_candidate_search();
 }

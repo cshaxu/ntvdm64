@@ -115,24 +115,20 @@ try {
 }
 
 // Simulate abrupt exit after the copier starts, then a failed takeover and a retry.
-const disk = path.join(task, 'w95c');
-const windows = path.join(disk, 'WINDOWS');
-fs.mkdirSync(path.join(windows, 'PATCH'), { recursive: true });
-fs.writeFileSync(path.join(windows, 'PATCH/ROOT.DOS'), 'C:\\WINDOWS');
 const helper = new URL('../prepare-guest-probe-copy.mjs', import.meta.url).href;
 const attemptCopy = () => spawnSync(process.execPath, ['--input-type=module', '-e', `
     import fs from 'node:fs';
     import path from 'node:path';
-    import { withWin9xRuntime } from '${helper}';
-    const [, disk, task] = process.argv;
-    await withWin9xRuntime(null, null, disk, task, (_, [, drive, mode]) => {
-        if (mode !== '--owned' || fs.readFileSync(path.join(drive, '.ntvdm64-guest-owner'), 'utf8') !== task)
-            throw Error('Missing guest owner before copy');
-        fs.writeFileSync(path.join(drive, 'partial'), 'interrupted');
-        fs.writeFileSync(path.join(task, 'interrupted-drive'), drive);
-        process.exit(0);
-    });
-`, disk, task], {encoding: 'utf8', timeout: 30000});
+    import { freshShortGuestPath, createGuestInstall } from '${helper}';
+    const [, source, task] = process.argv;
+    const drive = freshShortGuestPath(6);
+    createGuestInstall(drive, task, source);
+    if (fs.readFileSync(path.join(drive, '.ntvdm64-guest-owner'), 'utf8') !== task)
+        throw Error('Missing guest owner before copy');
+    fs.writeFileSync(path.join(drive, 'partial'), 'interrupted');
+    fs.writeFileSync(path.join(task, 'interrupted-drive'), drive);
+    process.exit(0);
+`, source, task], {encoding: 'utf8', timeout: 30000});
 const interrupted = attemptCopy();
 assert.equal(interrupted.status, 0, interrupted.stderr);
 const drive = fs.readFileSync(path.join(task, 'interrupted-drive'), 'utf8');
@@ -148,10 +144,10 @@ try {
     busy.stdin.end();
     await closed;
 }
-const recovered = freshGuestProbePath('95', windows);
-assert.equal(path.dirname(recovered), drive);
+const recovered = freshShortGuestPath(6);
+assert.equal(recovered, drive);
 assert(!fs.existsSync(drive));
-removeGuestProbeCopy(recovered, task, windows);
+removeGuestProbeCopy(recovered, task, source);
 results.push('Interrupted disk copy, busy takeover refusal and successful retry');
 
 fs.writeFileSync(path.join(source, 'WIN.COM'), 'fixture');

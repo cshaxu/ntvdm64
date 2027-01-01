@@ -1,4 +1,10 @@
-# Directory drive tests
+# Historical Directory drive tests
+
+> **Retired launch instructions.** Do not run the private-drive commands below.
+> Their DOS payloads use fixed drive letters that can now resolve to real host
+> files. T520 removed the private host mapping contract. The examples describe
+> historical evidence only. Use the [current test entry points](../../README.md)
+> for NTDOS on L1 and VDMBOOT guest disks on L4 and L5.
 
 Run from repository root. CMake and CMD build the fixtures. The JavaScript
 runners own test processes, observations and cleanup.

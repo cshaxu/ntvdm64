@@ -11,7 +11,7 @@ struct compat_command_child_request {
     BOOL inherit;
     DWORD flags;
     LPVOID environment;
-    LPCSTR directory,guest_directory;
+    LPCSTR directory;
     LPSTARTUPINFOA startup;
     LPPROCESS_INFORMATION process;
     unsigned service;

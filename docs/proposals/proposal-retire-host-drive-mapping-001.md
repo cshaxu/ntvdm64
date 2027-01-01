@@ -1,12 +1,14 @@
 # Retire ntvdm64.ini and host-side private drive mapping
 
-Admitted as [M0 T520 S1](../states/CURRENT.md) for audit and planning.
-Implementation follows separate approval of the removal plan.
+S1 closed at 4c02159332. The owner approved [S2 through S4](../states/CURRENT.md)
+including the coupled mirror reduction and test-first delivery.
+
+[Delivery and measured differences](../etc/evidence/t520-drives.md).
 
 ## S1 starting point
 
-The production literal in [worker startup](../../src/ntvdm-exe/softpc/mvdm_standalone_worker.c)
-leads from ntvdm_exe_connect_drives to compat_guest_fs_drives_open.
+At 1207ce34a1 the production literal in [worker startup](../../src/ntvdm-exe/softpc/mvdm_standalone_worker.c)
+led from ntvdm_exe_connect_drives to compat_guest_fs_drives_open.
 An error returns before the file provider and per-VM instances are initialized.
 Audit those consumers separately from parsing the mapping. Removing the entire
 startup function would also remove the execution service connection.

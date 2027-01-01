@@ -435,7 +435,7 @@ const profiles = {
     'oem-bounded-units': {
         worker: true, component: 'mvdm-host', freezeAfterBuild: true,
         cases: [
-            ['dbcs', 'mvdm-host/oemuni/oemuni_dbcs_fixture.c', 'MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS'],
+            ['dbcs', 'mvdm-host/oemuni/oemuni_dbcs_fixture.c', 'SEARCH_CP932_OUTPUT_CAPACITY_FILEPART_PASS'],
             ['expand-failure', 'mvdm-host/oemuni/oemuni_expand_failure_fixture.c', 'S37_ENV_CONVERSION_FAILURE_ORDER_OK'],
             ['font', 'mvdm-host/oemuni/oemuni_font_fixture.c', 'S37_FONT_ORIGINAL_OEM_CONVERSION_RESULT_FAILURE_TEB_REUSE_OK'],
             ['font-retry', 'mvdm-host/dos/dem/oemuni_font_retry_fixture.c', /S37_DEM_FONT_RETRY scenario=\d+ creates=\d+ removes=\d+ posts=\d+ errors=\d+ PASS/],
@@ -532,7 +532,7 @@ const profiles = {
     'raw-disk-boundary': {
         worker: true, component: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
         cases: [one('raw-disk-boundary-fixture', [
-            'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
+            'PASS original fixed/floppy read-write-verify-format: invalid drive denied before open and cached I/O; native traps sensitive; no real volume opened'
         ], { source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
         after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest-fs/guest_fs.c',
             ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']

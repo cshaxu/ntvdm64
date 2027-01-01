@@ -2,10 +2,4 @@
 #include "guest_fs.h"
 #undef GetWindowsDirectory
 #define GetWindowsDirectory NtvdmGetWindowsDirectoryA
-#define CreateDirectoryA compat_guest_fs_create_directory_a
-#define GetFileAttributesA compat_guest_fs_get_file_attributes_a
-#define DeleteFileA compat_fs_DeleteFileA
 #define CreateFileA compat_guest_fs_create_file_a
-#define GetTempFileNameA compat_guest_fs_get_temp_file_name_a
-#define GetShortPathNameA compat_fs_GetShortPathNameA
-#define GetEnvironmentVariableA compat_guest_fs_temp_env

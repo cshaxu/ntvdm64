@@ -50,7 +50,6 @@ src/compat/console/vga.c,NtvdmConsoleTextColours,src/mvdm-host/softpc.new/host/s
 src/compat/console/vga.c,ntvdm_console_video_async,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
 src/compat/console/vga_text.c,NtvdmConsoleTextRequested NtvdmConsoleUpdateTextConfiguration,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
 src/compat/console/vga_text.c,NtvdmConsoleUpdateText,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
-src/compat/guest-fs/guest_device_map_interface.h,DOSDEVICE_DRIVE_CDROM DOSDEVICE_DRIVE_FIXED DOSDEVICE_DRIVE_RAMDISK DOSDEVICE_DRIVE_REMOVABLE PROCESS_DEVICEMAP_INFORMATION ProcessDeviceMap,src/mvdm-host/dos/dem/demgset.c,frozen client token
 src/compat/guest-fs/guest_drive.c,SetVDMCurrentDirectories,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
 src/compat/guest-fs/guest_environment.c,mvdm_softpc_config_path_to_ansi,src/mvdm-host/softpc.new/host/src/nt_pif.c,frozen client token
 src/compat/guest-fs/guest_environment.c,mvdm_softpc_project_wow_initial_environment,src/mvdm-host/dos/command/cmdenv.c,frozen client token
@@ -64,11 +63,7 @@ src/compat/guest-fs/guest_file_nt_interface.h,FILE_FS_DEVICE_INFORMATION FILE_RE
 src/compat/guest-fs/guest_file_nt_interface.h,FileBothDirectoryInformation PFILE_BOTH_DIR_INFORMATION RtlCreateUnicodeString,src/mvdm-host/dos/dem/demsrch.c,frozen client token
 src/compat/guest-fs/guest_file_nt_interface.h,OBJECT_NAME_INFORMATION,src/mvdm-host/dos/dem/demerror.c,frozen client token
 src/compat/guest-fs/guest_file_nt_interface.h,RtlEqualUnicodeString,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
-src/compat/guest-fs/guest_fs.c,compat_fs_DeleteFileA compat_fs_GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
-src/compat/guest-fs/guest_fs.c,compat_fs_GetBinaryTypeA,src/mvdm-host/dos/command/cmdexec.c,frozen client token
-src/compat/guest-fs/guest_fs.c,compat_guest_file_create_oem compat_guest_fs_active,src/mvdm-host/oemuni/file.c,frozen client token
 src/compat/guest-fs/guest_fs.c,compat_guest_fs_raw_disk_allowed,src/mvdm-host/dos/dem/demdasd.c,frozen client token
-src/compat/guest-fs/guest_oem.c,compat_fs_GetCurrentDirectoryOem compat_fs_GetFullPathNameOem compat_fs_SetCurrentDirectoryOem,src/mvdm-host/oemuni/file.c,frozen client token
 src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToCountedOemString,src/mvdm-host/dos/dem/demlfn.c,frozen client token
 src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToOemSize,src/mvdm-host/oemuni/file.c,frozen client token
 src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToOemString,src/mvdm-host/dos/command/cmdconf.c,frozen client token
@@ -94,24 +89,12 @@ src/compat/include/console_text.h,NtvdmConsoleTextColours NtvdmConsoleTextReques
 src/compat/include/console_text.h,NtvdmConsoleUpdateText ntvdm_console_video_async,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
 src/compat/include/dem_restart_hint.h,DEM_RESTART_HINT DemCaptureRestartHint DemFindRestartHint,src/mvdm-host/dos/dem/demsrch.c,frozen client token
 src/compat/include/dos_jft.h,DemFreeJftSlot DemMapJft,src/mvdm-host/dos/dem/demfile.c,frozen client token
-src/compat/include/guest_device_map_bindings.h,GetDriveTypeA,src/compat/include/guest_nt_path_bindings.h,Windows macro binding
-src/compat/include/guest_device_map_bindings.h,NtQueryInformationProcess,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/include/guest_device_map_bindings.h,DOSDEVICE_DRIVE_CDROM DOSDEVICE_DRIVE_FIXED DOSDEVICE_DRIVE_RAMDISK DOSDEVICE_DRIVE_REMOVABLE PROCESS_DEVICEMAP_INFORMATION ProcessDeviceMap,src/mvdm-host/dos/dem/demgset.c,frozen client token
 src/compat/include/guest_drive_bindings.h,GetEnvironmentVariableA SetEnvironmentVariableA,src/mvdm-host/oemuni/process.c,frozen client token
-src/compat/include/guest_drive_bindings.h,SetCurrentDirectoryA,src/addon/test/host/win32-directory.h,Windows macro binding
 src/compat/include/guest_environment.h,mvdm_softpc_project_wow_initial_environment,src/mvdm-host/dos/command/cmdenv.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,CreateDirectoryA,src/mvdm-host/wow32/wkgthunk.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,CreateFileA,src/mvdm-host/dos/dem/demioctl.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,DeleteFileA,src/mvdm-host/dos/dem/demfile.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,GetEnvironmentVariableA,src/mvdm-host/oemuni/process.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,GetFileAttributesA,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
-src/compat/include/guest_file_bindings_a.h,GetTempFileNameA,src/addon/tools-exe/cab/cab.c,Windows macro binding
+src/compat/include/guest_file_bindings_a.h,CreateFileA,src/mvdm-host/dos/command/cmdredir.c,Windows macro binding
 src/compat/include/guest_file_bindings_a.h,GetWindowsDirectory,src/mvdm-host/dos/command/cmdredir.c,frozen client token
-src/compat/include/guest_file_bindings_w.h,CreateDirectoryW CreateFileW DefineDosDeviceW DeleteFileW FindFirstFileW GetCompressedFileSizeW GetFileAttributesW GetShortPathNameW MoveFileW QueryDosDeviceW RemoveDirectoryW SetFileAttributesW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
-src/compat/include/guest_file_bindings_w.h,GetDriveTypeW,src/mvdm-host/dos/dem/demgset.c,frozen client token
-src/compat/include/guest_fs.h,compat_fs_DeleteFileA compat_fs_GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
-src/compat/include/guest_fs.h,compat_fs_GetBinaryTypeA,src/mvdm-host/dos/command/cmdexec.c,frozen client token
-src/compat/include/guest_fs.h,compat_fs_GetCurrentDirectoryOem compat_fs_GetFullPathNameOem compat_fs_SetCurrentDirectoryOem compat_guest_file_create_oem compat_guest_fs_active,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/include/guest_file_bindings_w.h,CreateFileW DefineDosDeviceW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
 src/compat/include/guest_fs.h,compat_guest_fs_raw_disk_allowed,src/mvdm-host/dos/dem/demdasd.c,frozen client token
 src/compat/include/guest_location.h,mvdm_guest_location mvdm_guest_location_copy_to_guest mvdm_guest_location_set_real_mode,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
 src/compat/include/guest_location.h,mvdm_guest_location_acquire mvdm_guest_location_lease mvdm_guest_location_release,src/mvdm-host/dos/dem/demhndl.c,frozen client token
@@ -120,16 +103,9 @@ src/compat/include/guest_memory_access.h,mvdm_softpc_guest_memory_acquire mvdm_s
 src/compat/include/guest_memory_access.h,mvdm_softpc_guest_memory_copy_from mvdm_softpc_guest_memory_copy_to mvdm_softpc_guest_memory_range_valid,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
 src/compat/include/guest_memory_lease.h,GUEST_MEMORY_ACCESS_READ GUEST_MEMORY_ACCESS_WRITE,src/mvdm-host/dos/dem/demhndl.c,frozen client token
 src/compat/include/guest_memory_lease.h,guest_memory_lease guest_memory_lease_context guest_memory_lease_discard guest_memory_lease_prepare guest_memory_lease_publish guest_memory_lease_validate,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
-src/compat/include/guest_nt_path_bindings.h,GetDriveTypeA,src/compat/include/guest_device_map_bindings.h,Windows macro binding
-src/compat/include/guest_nt_path_bindings.h,GetFileAttributesA,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
-src/compat/include/guest_nt_path_bindings.h,RtlDosPathNameToNtPathName_U RtlGetFullPathName_U,src/mvdm-host/dos/dem/demlfn.c,frozen client token
-src/compat/include/guest_oem_bindings.h,ARGUMENT_PRESENT GetDiskFreeSpaceW GetVolumeInformationW MoveFileExW PCURDIR RtlAcquirePebLock RtlReleasePebLock RtlUnicodeStringToOemSize,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/include/guest_oem_bindings.h,ARGUMENT_PRESENT CreateFileW GetDiskFreeSpaceW GetVolumeInformationW NtCurrentPeb PCURDIR RtlAcquirePebLock RtlAllocateHeap RtlEqualUnicodeString RtlReleasePebLock RtlUnicodeStringToOemSize,src/mvdm-host/oemuni/file.c,frozen client token
 src/compat/include/guest_oem_bindings.h,CURDIR,src/compat/include/guest_oem_bindings.h,SDK or legacy declaration
-src/compat/include/guest_oem_bindings.h,CreateDirectoryW CreateFileW DeleteFileW FindFirstFileW GetFileAttributesW GetShortPathNameW RemoveDirectoryW RtlAllocateHeap SetFileAttributesW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
-src/compat/include/guest_oem_bindings.h,GetDriveTypeW,src/mvdm-host/dos/dem/demgset.c,frozen client token
-src/compat/include/guest_oem_bindings.h,GetSystemDirectoryW GetTempFileNameW GetWindowsDirectoryW SearchPathW,src/mvdm-host/oemuni/process.c,frozen client token
-src/compat/include/guest_oem_bindings.h,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
-src/compat/include/guest_oem_bindings.h,RtlEqualUnicodeString,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/include/guest_oem_bindings.h,GetSystemDirectoryW GetWindowsDirectoryW,src/mvdm-host/oemuni/process.c,frozen client token
 src/compat/include/host_context.h,compat_host_context compat_host_context_active compat_host_context_current,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
 src/compat/include/mvdm_keyboard_history.h,mvdm_keyboard_history mvdm_keyboard_history_clear_ring mvdm_keyboard_history_pending nt_keyboard_history,src/mvdm-host/softpc.new/base/keymouse/keyba.c,frozen client token
 src/compat/include/mvdm_keyboard_history.h,mvdm_keyboard_history_age mvdm_keyboard_history_begin mvdm_keyboard_history_end,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token

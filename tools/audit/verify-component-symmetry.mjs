@@ -410,7 +410,9 @@ function compatRegistrations(files, failures) {
     }
   }
   const built = graph.join('\n');
-  if (cases.size < 26 || !built.includes('include(command/path_tests.cmake)')) failures.push('missing compat test registration');
+  if (!built.includes('include(command/path_tests.cmake)') ||
+      !cases.has('compat.guest-fs.application_lookup') || !cases.has('compat.guest-fs.drive_boundary') ||
+      !cases.has('compat.command.guest_launch')) failures.push('missing compat test registration');
   for (const [, target] of built.matchAll(/add_executable\(([\w-]+)/g))
     if (!commands.has(target)) failures.push('missing compat test registration ' + target);
   for (const file of files.keys()) {

@@ -111,7 +111,7 @@ export function claim(dir, kind) {
 }
 
 // After the suite Job closes, quarantine only slots left by this run.
-export function retireInterruptedSlots(attemptId) {
+export function retireInterruptedSlots(attemptId, delivery) {
     assert(attemptId);
     for (const name of fs.readdirSync(current)) {
         if (!/^\.owner-[a-f0-9]{24}\.json$/.test(name)) continue;
@@ -120,7 +120,10 @@ export function retireInterruptedSlots(attemptId) {
         const media = record.kind === 'media' && ['dos','win31'].includes(path.basename(record.dir))
             && path.dirname(record.dir) === short;
         const scratch = record.kind === 'scratch' && path.dirname(record.dir) === current;
-        if (!scratch && !media && !(record.kind === 'runtime' && shortSlot.test(record.dir))) continue;
+        const product = delivery && record.kind === 'product' && path.dirname(record.dir) === short
+            && /^winnt(?:[1-9]|1[0-5])?$/.test(path.basename(record.dir))
+            && record.original === path.resolve(delivery, 'package');
+        if (!product && !scratch && !media && !(record.kind === 'runtime' && shortSlot.test(record.dir))) continue;
         const lease = claim(record.dir, record.kind);
         if (!lease) continue;
         let keep = true;
@@ -128,7 +131,12 @@ export function retireInterruptedSlots(attemptId) {
             if (lease.previous?.attemptId !== attemptId) continue;
             if (fs.existsSync(record.dir)) {
                 assert.equal(identity(record.dir), lease.previous.id, 'Replaced runtime slot');
-                if (media || scratch) cleanTree(record.dir);
+                if (product) {
+                    const target = checkedPath(lease.previous.original, {buildOnly:true});
+                    assert.equal(target, path.resolve(delivery, 'package'));
+                    assert(!fs.existsSync(target), 'Candidate destination occupied');
+                    fs.renameSync(record.dir, target);
+                } else if (media || scratch) cleanTree(record.dir);
                 else {
                     const dir = fs.mkdtempSync(path.join(current, 'failed-test-'));
                     fs.renameSync(record.dir, path.join(dir, 'slot-' + path.basename(record.dir)));

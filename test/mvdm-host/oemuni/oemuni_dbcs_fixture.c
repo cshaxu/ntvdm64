@@ -6,15 +6,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-#define UNIT_FS_DECLARATIONS_ONLY
-#include "../../support/unit/mock_fs.h"
 #include "compat/include/guest_oem_bindings.h"
 #include "compat/include/guest_drive_bindings.h"
 
 /* Test-only CP932 boundary: never changes the host/system code page. */
 static const WCHAR mvdm_host_oemuni_test_full_path[] = L"C:\\\x8868\\x.txt";
 static int mvdm_host_oemuni_test_path_mode;
-static int mvdm_host_oemuni_test_mapped_search;
 static NTSTATUS mvdm_host_oemuni_test_conversion_status;
 static ULONG NTAPI mvdm_host_oemuni_test_fixed_path(PCWSTR input, ULONG bytes, PWSTR output, PWSTR *part)
 {
@@ -84,7 +81,6 @@ static ULONG NTAPI mvdm_host_oemuni_test_fixed_current(ULONG bytes, PWSTR output
 static DWORD WINAPI mvdm_host_oemuni_test_fixed_search(LPCWSTR path, LPCWSTR name, LPCWSTR extension,
     DWORD chars, LPWSTR output, LPWSTR *part)
 {
-    if(mvdm_host_oemuni_test_mapped_search)return compat_guest_fs_search_path_w(path,name,extension,chars,output,part);
     (void)path; (void)name; (void)extension;
     return mvdm_host_oemuni_test_fixed_path(L"", chars * sizeof(WCHAR), output, part) / sizeof(WCHAR);
 }
@@ -154,41 +150,22 @@ static BOOL WINAPI mvdm_host_oemuni_test_fixed_volume(LPCWSTR root, LPWSTR volum
 #include "../../../src/mvdm-host/oemuni/file.c"
 #include "../../../src/mvdm-host/oemuni/process.c"
 
-/* The original OEM wrapper now reaches the real mapped search core. Only the
- * output codec is CP932-substituted; this is not a native CP932-host claim. */
-static int mvdm_host_oemuni_test_mapped_search_case(void)
+static int mvdm_host_oemuni_test_search_capacity(void)
 {
-    WCHAR cwd[2048],backing[2048],ini[2048];
-    CHAR output[64],expected[64],*part;DWORD n,cap;int result=40;
-    compat_guest_fs_drives *context=NULL;HANDLE file=INVALID_HANDLE_VALUE;
-    if(!GetCurrentDirectoryW(2048,cwd))goto done;
-    swprintf_s(backing,2048,L"%ls\\search-backing",cwd);
-    swprintf_s(ini,2048,L"%ls\\search.ini",cwd);
-    if(!unit_directory(backing,NULL) || !unit_profile(L"Drives",L"C",backing,ini))goto done;
-    if(compat_guest_fs_drives_open(ini,&context))goto done;
-    compat_guest_fs_bind(context);
-    if(!compat_guest_fs_create_directory_w(L"C:\\\x8868",NULL))goto done;
-    file=compat_guest_fs_open_w(mvdm_host_oemuni_test_full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
-    if(file==INVALID_HANDLE_VALUE)goto done;
-    unit_close(file);file=INVALID_HANDLE_VALUE;
-    if(!compat_guest_fs_set_current_directory_w(L"C:\\\x8868"))goto done;
-    mvdm_host_oemuni_test_mapped_search=1;
+    CHAR output[64],expected[64],*part;DWORD n,cap;
+    mvdm_host_oemuni_test_path_mode=0;
     n=(DWORD)WideCharToMultiByte(932,0,mvdm_host_oemuni_test_full_path,-1,expected,64,NULL,NULL);
-    if(n!=12)goto done;
+    if(n!=12)return 40;
     for(cap=0;cap<=13;++cap){
         DWORD actual;
         memset(output,0x5a,sizeof(output));part=NULL;
         actual=SearchPathOem(NULL,"x.txt",NULL,cap,cap?output:NULL,&part);
-        if(actual!=(cap<n?n:n-1) || mvdm_host_oemuni_test_outstanding)goto done;
-        if(cap<n){if(output[0]!=0x5a)goto done;}
-        else if(memcmp(output,expected,n) || part!=output+6 || strcmp(part,"x.txt") || output[n]!=0x5a)goto done;
+        if(actual!=(cap<n?n:n-1) || mvdm_host_oemuni_test_outstanding)return 40;
+        if(cap<n){if(output[0]!=0x5a)return 40;}
+        else if(memcmp(output,expected,n) || part!=output+6 || strcmp(part,"x.txt") || output[n]!=0x5a)return 40;
     }
-    if(SearchPathOem("C:\\Windows","win.ini",NULL,64,output,NULL) || mvdm_host_oemuni_test_outstanding)goto done;
-    puts("MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS");result=0;
-done:
-    mvdm_host_oemuni_test_mapped_search=0;compat_guest_fs_bind(NULL);
-    if(file!=INVALID_HANDLE_VALUE)unit_close(file);
-    compat_guest_fs_drives_close(context);return result;
+    puts("SEARCH_CP932_OUTPUT_CAPACITY_FILEPART_PASS");
+    return 0;
 }
 
 int main(void)
@@ -416,5 +393,5 @@ int main(void)
         if (!SetEnvironmentVariableW(L"S37_ENV_DBCS",NULL)) return 35;
         puts("S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK");
     }
-    return mvdm_host_oemuni_test_mapped_search_case();
+    return mvdm_host_oemuni_test_search_capacity();
 }

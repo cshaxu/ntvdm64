@@ -28,8 +28,7 @@ VOID TerminateVDM(VOID)
 {
 }
 
-/* This fixture owns a host-only temp directory. The guest path mapper is
- * covered by the private-drives fixture; these bind to real Win32 I/O. */
+/* The redirection fixture uses its own host temporary directory. */
 BOOL cmdCreateTempEnvironmentVar(LPSTR name, DWORD name_length, LPSTR buffer, DWORD size)
 {
     DWORD length;
@@ -44,18 +43,6 @@ HANDLE compat_guest_fs_create_file_a(LPCSTR name, DWORD access, DWORD share,
     LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE template_file)
 {
     return CreateFileA(name, access, share, security, disposition, flags, template_file);
-}
-
-BOOL compat_fs_DeleteFileA(LPCSTR name)
-{
-    return DeleteFileA(name);
-}
-
-UINT compat_guest_fs_get_temp_file_name_a(LPCSTR directory, LPCSTR prefix, UINT unique, LPSTR name)
-{
-    char temp[MAX_PATH];
-    if (!GetTempPathA(sizeof(temp), temp) || lstrcmpiA(directory, temp)) ExitProcess(11);
-    return GetTempFileNameA(directory, prefix, unique, name);
 }
 
 static USHORT fixture_ax;

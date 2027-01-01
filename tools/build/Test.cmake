@@ -79,6 +79,11 @@ function(run_suite)
   endif()
   if(test_release AND NOT LEVEL STREQUAL "small")
     file(RENAME "${NTVDM_WORK}/winnt" "${out}/package" NO_REPLACE)
+  elseif(NOT status STREQUAL "0" AND DEFINED batch AND "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
+    # A hard stop skips the queue owner's finally. The desktop Job has now exited.
+    execute_process(COMMAND node --input-type=module -e
+      "import {retireInterruptedSlots} from './test/support/output-path.mjs'; retireInterruptedSlots(process.env.NTVDM_TEST_BATCH, process.env.NTVDM_DELIVERY_TEST_ROOT)"
+      COMMAND_ERROR_IS_FATAL ANY)
   endif()
   set(inventory_args "")
   if((LEVEL STREQUAL "small" OR status STREQUAL "0")

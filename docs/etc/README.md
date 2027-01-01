@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T520 host drive retirement](evidence/t520-drives.md).
+
 [T518 S11 firmware ownership](evidence/t518-s11.md) and
 [Windows 9x editor findings](evidence/t518-s11-nine.md).
 [T519 integration suite plan](operations/t519-integration-suites.md) and

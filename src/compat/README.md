@@ -7,8 +7,8 @@ and ABI declarations. See the [ownership rules](../../docs/rules/CODING.md). The
 
 - The worker owns host_context. Arena views and leases translate guest storage.
   CPU execution stays in mvdm-host.
-- guest-fs resolves virtual drives per guest. Command capture preserves
-  guest arguments separately from the resolved executable.
+- guest-fs keeps per-VM drive directories and searches DOS programs on ordinary host paths.
+  COMMAND captures the working directory before native launch. Guest SUBST cannot alter host devices.
 - BaseSrv stages submissions and receipts. The broker owns service
   lifetime and completion. VM continuations own suspended work and I/O.
 - console and vm stage text for frontend projection.

@@ -9,7 +9,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { checkedPath, claim, scratchDirectory, shortScratch, retireInterruptedSlots, identity } from './output-path.mjs';
 import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-process.mjs';
-import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
 
 test('interrupted scratch recovery respects both batch identity and live owners', () => {
@@ -29,6 +29,29 @@ test('interrupted scratch recovery respects both batch identity and live owners'
     assert(fs.existsSync(dir));
     retireInterruptedSlots(id);
     assert(!fs.existsSync(dir));
+});
+
+test('a borrowed delivery returns only to its own vacant package path', () => {
+    const attemptId = 'lend-' + process.pid;
+    const delivery = path.join(shortScratch, 'current', attemptId);
+    const original = path.join(delivery, 'package');
+    const dir = path.join(shortScratch, 'winnt15');
+    const lease = claim(dir, 'product');
+    assert(lease && !lease.previous && !fs.existsSync(dir));
+    fs.mkdirSync(delivery);
+    fs.mkdirSync(dir);
+    const id = identity(dir);
+    lease.save({id, attemptId, original});
+    lease.release(true);
+    retireInterruptedSlots(attemptId, path.dirname(delivery));
+    assert(!fs.existsSync(original));
+    fs.mkdirSync(original);
+    assert.throws(() => retireInterruptedSlots(attemptId, delivery), /occupied/);
+    fs.rmdirSync(original);
+    retireInterruptedSlots(attemptId, delivery);
+    assert.equal(identity(original), id);
+    fs.rmdirSync(original);
+    fs.rmdirSync(delivery);
 });
 
 test('expired suite kills a blocked leader and its owned descendant', () => {
@@ -210,34 +233,6 @@ test('setup and scratch reclaim a killed owner', async () => {
         for (const dir of [second, recovered]) if (dir) removeGuestProbeCopy(dir, task);
         fs.rmSync(task, {recursive: true});
     }
-});
-
-test('Win95, Win98 and Me reserve independent C: roots and preserve DOS paths', () => {
-    const task = scratchDirectory('mapped-drive-check');
-    try {
-        for (const [version, name] of [['95', 'w95c'], ['98', 'w98c'], ['me', 'wmec']]) {
-            const win = path.join(task, name, 'WINDOWS');
-            fs.mkdirSync(path.join(win, 'PATCH'), {recursive: true});
-            fs.writeFileSync(path.join(win, 'PATCH/ROOT.DOS'), 'C:\\WINDOWS\r\n');
-            const first = freshGuestProbePath(version, win);
-            const second = freshGuestProbePath(version, win);
-            let reused;
-            try {
-                assert.equal(guestWindowsPath(first), 'C:\\WINDOWS');
-                assert.equal(guestWindowsPath(second), 'C:\\WINDOWS');
-                assert.equal(path.dirname(path.dirname(first)).toLowerCase(), path.resolve(shortScratch).toLowerCase());
-                assert(path.basename(path.dirname(first)).startsWith(name));
-                assert.notEqual(first, second);
-                removeGuestProbeCopy(first, task, win);
-                reused = freshGuestProbePath(version, win);
-                const index = dir => Number(path.basename(path.dirname(dir)).slice(name.length));
-                assert(index(reused) <= index(first));
-            } finally {
-                removeGuestProbeCopy(reused ?? first, task, win);
-                removeGuestProbeCopy(second, task, win);
-            }
-        }
-    } finally { fs.rmSync(task, {recursive: true}); }
 });
 
 test('a new runtime overwrites matching files in place and drops obsolete inputs', () => {

@@ -17,7 +17,7 @@ export function prepare(wants, graph) {
     graph('x64', 'worker', 'ntvwm-presentation-test.exe');
 }
 
-export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options, products }) {
+export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options, products, sourceRuntime }) {
     setupGate('basic-tools', async lease => {
         await join([checkTools(lease, join, products), lease(verifyTools, 'tool-cli')]);
     }, {group: true});
@@ -47,5 +47,8 @@ export function register({ setupGate, node, join, report, integration, sourceArg
             ...['vt', 'presentation', 'return'].map(name =>
                 lease(() => projectTerminal(observer, out, name), 'dos-' + name, null))]);
         checkPair(starts);
-    }, { group: true });
+    }, { group: true,
+        // A stale directory from an older installation must not prevent COMMAND from starting.
+        profile: ['ntvdm64.ini', '[Drives]\r\nC=' + path.join(sourceRuntime, 'removed') + '\r\n']
+    });
 }

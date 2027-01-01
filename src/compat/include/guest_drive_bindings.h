@@ -2,4 +2,3 @@
 #include "guest_fs.h"
 #define GetEnvironmentVariableA compat_guest_fs_env_get
 #define SetEnvironmentVariableA compat_guest_fs_env_set
-#define SetCurrentDirectoryA compat_guest_fs_set_current_directory_a

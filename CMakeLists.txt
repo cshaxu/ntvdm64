@@ -73,7 +73,7 @@ set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests m
   mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test ntvwm-native-text-test
   compat-console-video-buffer-test run16-image-admission-test
   monitor-trace-view-test compat-worker-debug-registers-test compat-console-text-video-binding-test compat-console-relative-mouse-bridge-test
-  compat-guest-fs-search-tests compat-guest-fs-path-concurrency compat-guest-fs-path-contracts)
+  compat-guest-fs-path-contracts)
 add_custom_target(unit-test-binaries DEPENDS ${unit_inputs})
 # Use the same test/<owner> boundary as CTest discovery.
 include(tools/build/LayerScope.cmake)

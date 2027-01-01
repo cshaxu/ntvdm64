@@ -50,11 +50,6 @@ foreach(path IN ITEMS src src/mvdm-host/inc src/mvdm-host/oemuni
   string(APPEND oem_test_profile " /I\"${NTVDM_REPO}/${path}\"")
 endforeach()
 string(APPEND oem_test_profile " /I\"${oem_test_dir}\"")
-# File contracts exercise the real drive resolver with a private memory namespace.
-worker_unit("obj/tests/oem/memory-fs.obj" "${NTVDM_REPO}/test/support/unit/mock_fs.c" "${oem_test_profile} /Gy /std:c11")
-worker_unit("obj/tests/oem/memory-provider.obj" "${NTVDM_REPO}/src/compat/guest-fs/guest_fs.c"
-  "${oem_test_profile} /Gy /std:c11 /FI\"${NTVDM_REPO}/test/support/unit/mock_fs.h\"")
-set(oem_memory "obj/tests/oem/memory-fs.obj" "obj/tests/oem/memory-provider.obj")
 function(oem_test name source profile)
   set(object "obj/tests/oem/${name}.obj")
   worker_unit("${object}" "${NTVDM_REPO}/${source}" "${profile}")
@@ -71,9 +66,7 @@ foreach(kind IN ITEMS family failure)
   oem_test("oemuni-${kind}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c"
     "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 endforeach()
-oem_test(oem-mapped-boundary-fixture test/integration/private-drives/oem-boundary.c
-  "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
-oem_test(oemuni-dbcs-fixture test/mvdm-host/oemuni/oemuni_dbcs_fixture.c "${oem_test_profile}" ${oem_memory})
+oem_test(oemuni-dbcs-fixture test/mvdm-host/oemuni/oemuni_dbcs_fixture.c "${oem_test_profile}")
 foreach(kind IN ITEMS expand_failure font)
   string(REPLACE "_" "-" name "${kind}")
   oem_test("oemuni-${name}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c" "${oem_test_profile}")
@@ -99,7 +92,7 @@ oem_test(oemuni-pif-parser-fixture test/mvdm-host/softpc-new/host/src/oemuni_pif
   "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-caller-fixture test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
-  "obj/command/cmdpif.obj" "obj/oemuni/file.obj" "obj/oemuni/process.obj" ${oem_memory})
+  "obj/command/cmdpif.obj")
 # Original disk call paths with test-only native I/O traps (never host volumes).
 oem_projection(raw-dem-dpm.inc src/mvdm-host/dos/dem/demioctl.c
   "if (!demGetDiskFreeSpace(Drive," "if (!DeviceIoControl(hVolume," FALSE)
@@ -112,7 +105,7 @@ oem_projection(raw-floppy-handles.inc src/mvdm-host/softpc.new/host/src/nt_rflop
 oem_projection(raw-floppy-io.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
   "ULONG nt_floppy_read(BYTE drive" "int DiskOpenRetry(char chDrive)" FALSE)
 oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c
-  "${oem_test_profile}" ${oem_memory})
+  "${oem_test_profile}")
 worker_group(oem-bounded-units
   "oemuni-dbcs-fixture.exe" "oemuni-expand-failure-fixture.exe"
   "oemuni-font-fixture.exe" "oemuni-font-retry-fixture.exe" "oemuni-media-fixture.exe"
