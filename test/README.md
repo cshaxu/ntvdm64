@@ -89,8 +89,10 @@ queue and removes the stage. An explicit run ID selects a published delivery.
 Neither entry publishes to the installed system.
 
 Only build/.ccache and build/.ninja may contain persistent compiler caches.
-Use Path/current for delivery and logs, Path/fixtures for read-only baselines,
-and Path for short guest slots. Keep OpenWatcom (openwatcom/binnt64), the
+Use Path/current for delivery and logs and Path/fixtures for read-only baselines.
+Follow the [fixed media and installation paths](../docs/rules/EXECUTION.md#test-io-by-tier)
+under Path/test-io (L0–L2), Path/test-l3 (L3) and Path/test-l4 (L4).
+Keep OpenWatcom (openwatcom/binnt64), the
 pinned Unicorn wheel (unicorn) and headless-run under ignored assets/toolchains.
 Install the latter with cmake -P tools/build/InstallHeadlessRun.cmake. Missing or
 invalid settings, non-cache build entries and over-budget trees fail the gate.
@@ -277,7 +279,7 @@ VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
 | Directory | System | First required by |
 | --- | --- | --- |
 |  `assets/setups/msdos{330,500,622,700,710,800}.zip` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
-| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own test.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
+| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit under test-l3, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
 | `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 

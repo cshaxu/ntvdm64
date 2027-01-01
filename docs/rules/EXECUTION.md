@@ -1145,17 +1145,28 @@ admission for the same checkout and configuration. Protect fixtures and .tools
 as inputs. Publication and Git retain separate destination checks. Individual
 test files including sparse files must stay within 512,000,000 bytes.
 
-For every build and test round, reuse the same disposable paths wherever
-possible. Default to `<temp-root>/current/` for repository scratch output and
-`<temp-root>/` for short-path integration work. The case workspace
-uses one hexadecimal character below this root (0 through f).
-COMMAND did not reach a prompt with the longer n100 child on this host.
-Use `w101`, `w203`, `w30` and `w31` under `<temp-root>` for Windows 1.01,
-2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
-Only a live reservation permits the next decimal suffix (e.g. `w31`,
-`w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
-setup media, build fixtures and evidence separate from installations.
-For installed VDMBOOT systems, copy the entire boot disk under the
+### Test I/O by tier
+
+Resolve every path below relative to `[temp] Path` in `test.ini`.
+Apply the same layout to targeted runs, combined runs and retries.
+Route writable case data for L0–L2 to `test-io/`, L3 to `test-l3/`
+and L4 to `test-l4/`. Allocate space only when needed. Pure L0 cases
+and their runner still use memory and pipes without creating files.
+
+| Tier | Guest | Extracted setup media | Installed system |
+| --- | --- | --- | --- |
+| L3 | Windows 1.01 | `test-l3/ewin101` | `test-l3/w101m` |
+| L3 | Windows 2.03 | `test-l3/ewin203` | `test-l3/w203` |
+| L4 | Windows 3.0 | `test-l4/ewin30` | `test-l4/w30` |
+| L4 | Windows 3.1 | `test-l4/ewin31` | `test-l4/w31` |
+| L4 | Chinese Windows 3.2 | `test-l4/pwin32` | `test-l4/w32` |
+
+Use these exact host paths without intermediate slots or suffixes.
+Schedule conflicting users of a fixed path after its owner releases it.
+Keep guest-visible paths unchanged. Fixed names do not authorize reuse
+of prior installation results. Apply the existing cleanup and proof rules.
+Keep delivery work under `current/` and shared inputs in their own roots.
+For L5 installed VDMBOOT systems, copy the entire boot disk under the
 owned slot in `<temp-root>/`. Keep the guest Windows directory and
 hives unchanged. Never map or boot the original disk directly.
 Apply the same ownership, reuse and immediate cleanup rules.
@@ -1168,7 +1179,7 @@ Keep the persistent caches above. Use the existing runners and ownership
 checks. Validate the destination before creating directories, locks or files.
 Build tools must anchor outputs to this checkout. Node fixtures and CMD
 launchers share test/support/output-path.mjs. Reject traversal, aliases
-and linked destinations. Allocate another reusable slot only for a live
+and linked destinations. For nonfixed paths, allocate another slot only for a live
 owner. Recover abandoned disposable slots at the original path after
 checking ownership, directory identity and applicable process checks.
 Unknown ownership, unsafe contents and unreviewed receipts stop reuse.
@@ -1189,21 +1200,15 @@ new result or overwrite another run's files. Reuse the path, not the
 disposable contents. Release handles and remove transient files immediately
 after their last use, including on failure, timeout and cancellation.
 
-Every other build child is disposable: task scripts, probes, logs, captures,
-test media, staging, old configure trees and old output packages. The active
+The active
 task records its temporary root, owner, wall-clock/size/no-progress budgets
 before running. Remove each disposable output as soon as its last consumer
 finishes. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.
 
-Owner clarification 2026-12-13: all integration tests, including targeted
-runs and Full, require short paths for runtime packages and working copies
-of guest installations and media. These are an explicit exception to the
-repository-build-only rule above. Use the shared staging and guest-copy
-helpers to allocate and clean owned directories under `<temp-root>`. Keep
-temporary probes, compiler output, logs and evidence under repository
-`build/`. Do not introduce parallel copies or execute these integration
-fixtures from long repository paths.
+Use the shared staging and guest-copy helpers for short DOS-addressable
+working paths under the assigned tier root. Do not introduce parallel
+copies or execute integration fixtures from long repository paths.
 
 Owner clarification 2026-12-14. Every test and diagnostic run must clean
 its own temporary files under `<temp-root>` on success, failure,

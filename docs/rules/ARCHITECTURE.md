@@ -66,6 +66,8 @@ Exact selections cannot certify a full delivery. Keep downstream impact
 selection for changes distinct from exact owner selection.
 
 Assign each integration scenario by the product capability it proves.
+The owning tier determines the [writable test root](EXECUTION.md#test-io-by-tier)
+independently of which other tiers run in the same batch.
 The A–F component layers determine product build scope and L0 unit scope.
 L0 contains unit tests only. Use memory inputs, in-process doubles for
 external dependencies and pipe results. Pure cases and their runner must
