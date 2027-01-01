@@ -26,7 +26,7 @@
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "e85392bfd086479a56386ebb9ad881ed89fc94bf783a3284f20f8e457cebce08"
+      "sha256" : "f36a35d347b25ff61511738d200f14e2708e35bbcab30cd597853c323f8817be"
     }
   ],
   "tools" :
@@ -94,4 +94,58 @@
   ]
 ,
 "sha256":"6F5480EE20DCC37B3A4439EAA34440C75D84CCCF05688A2A4AB7B860DCE933A8"}
+,
+{
+  "acceptance" : "candidate",
+  "architecture" : "profile",
+  "file" : "VDMBOOT.PIF",
+  "id" : "vdmboot-pif",
+  "source" : "tools/build/addon/CMakeLists.txt",
+  "sourceSha256" : "F36A35D347B25FF61511738D200F14E2708E35BBCAB30CD597853C323F8817BE",
+  "sources" :
+  [
+    {
+      "path" : "src/addon/tools-exe/pif/pif.c",
+      "sha256" : "8377047d9decdcb8c0fc9bc3a4cb4acfd3a9839f4d0479583148b51aee57603b"
+    },
+    {
+      "path" : "src/compat/runtime/storage_interface.h",
+      "sha256" : "22d1ebd6d8598767f4d698cb430e14e24050f96eabe2e4f80cb82bb84159a786"
+    },
+    {
+      "path" : "src/lib-win32/file/output_interface.h",
+      "sha256" : "47e08c30c34a1a3180509050b5801f4482524c6fecdfd893bc8ade32f063f161"
+    },
+    {
+      "path" : "src/lib/MANIFEST.sha256",
+      "sha256" : "587de9c80e3269d4166e64beda0100da3bb397f205d8d7dd75e571d57b77a038"
+    },
+    {
+      "path" : "tools/build/VerifySharedImport.cmake",
+      "sha256" : "a78c361aa50a115bcf0acf893b0529b014b87e23cb85440ff6d4a973a444b644"
+    },
+    {
+      "path" : "src/non-mvdm/public/internal/shell/inc/pif.h",
+      "sha256" : "e697987832ca857c5f5b489515ec1b2265d9e20c24b3a2b541cce8422f11052e"
+    },
+    {
+      "path" : "tools/build/addon/CMakeLists.txt",
+      "sha256" : "f36a35d347b25ff61511738d200f14e2708e35bbcab30cd597853c323f8817be"
+    },
+    {
+      "path" : "tools/build/BuildTree.cmake",
+      "sha256" : "bcb08108e7e97e362d559bdcd8922cf13c40e154f6259a7918e84c1e21183640"
+    },
+    {
+      "path" : "tools/build/addon/publish-addons.cmd.in",
+      "sha256" : "98600f4f41d94c9c4bb536a288bef2d73388b445b2293fb653b01c9be63040f9"
+    },
+    {
+      "path" : "tools/build/addon/check-destination.cmd",
+      "sha256" : "3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"
+    }
+  ],
+  "tools" : []
+,
+"sha256":"1B79D1B94532A54CE653C18E3442519D248C67D394B08001AE43E2A92B881EC4"}
 ]}
