@@ -37,20 +37,18 @@ function compressedFolder(bytes, table, index) {
 
 // The payload and its catalogue can add separate folders to one cabinet.
 // A split folder must stay last so its continuation still uses the same bytes.
-export function verifyOriginalStreams(source, target) {
-    const original = fs.readFileSync(source);
-    const adapted = fs.readFileSync(target);
+export function verifyOriginalStreams(original, adapted, name) {
     const old = header(original);
     const next = header(adapted);
-    assert(original.subarray(30, old.table).equals(adapted.subarray(30, next.table)), 'Cabinet linkage changed: ' + source);
+    assert(original.subarray(30, old.table).equals(adapted.subarray(30, next.table)), 'Cabinet linkage changed: ' + name);
     const added = next.folders - old.folders;
-    assert(added >= 0 && added <= 2, 'Unexpected folder count: ' + target);
+    assert(added >= 0 && added <= 2, 'Unexpected folder count: ' + name);
     for (let i = 0; i < old.folders; ++i) {
         const expected = compressedFolder(original, old.table, i);
         const index = (old.flags & 2) && i === old.folders - 1 ? i + added : i;
         const actual = compressedFolder(adapted, next.table, index);
-        assert(expected.metadata.equals(actual.metadata), 'Original compression metadata changed: ' + source);
-        assert(expected.data.equals(actual.data), 'Original compressed bytes changed: ' + source);
+        assert(expected.metadata.equals(actual.metadata), 'Original compression metadata changed: ' + name);
+        assert(expected.data.equals(actual.data), 'Original compressed bytes changed: ' + name);
     }
 }
 
@@ -83,7 +81,7 @@ export async function verifyCabinetRejection(product, root) {
     assert(name, 'Synthetic cabinet missing');
     fs.writeFileSync(path.join(input, 'predrv.inf'), '[Setup.CABS.CRC]\r\n' + name + ',65536\r\n');
     await pack(media);
-    fs.copyFileSync(path.join(process.env.NTVDM_TEMP,'fixtures/media/pwin98/SETUP.EXE'),path.join(media,'SETUP.EXE'));
+    fs.writeFileSync(path.join(media,'SETUP.EXE'),'');
     assert.match(await reject('stale'), /Source checksum mismatch/);
     fs.writeFileSync(path.join(media, name), 'Not a cabinet or signed catalogue');
     await reject('malformed');

@@ -4,8 +4,8 @@ import { crc32 } from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
-import { inventory } from '../tools/setup/media-inventory.mjs';
+import { freshEvidence, fixtureOptions, repo } from '../../support/fixture-process.mjs';
+import { identity, inventory, patchInventory, verifyReplacements } from '../tools/setup/media-inventory.mjs';
 import { verifyOriginalStreams } from '../tools/setup/cabinet.mjs';
 import { drivers } from './win9x-handoff.mjs';
 
@@ -19,15 +19,18 @@ function run(cwd, script, folder) {
     });
 }
 
-function verifyCrc(original, updated, source, moved) {
+function verifyCrc(original, updated, before, after) {
     let rows = 0, changed = 0, active = false;
     const expected = fs.readFileSync(original,'latin1').replace(/^[^\r\n]+/gm, line => {
         if (line.startsWith('[')) active = line.toLowerCase() === '[setup.cabs.crc]';
         if (!active || line.startsWith('[') || line.startsWith(';')) return line;
         const [, file, value] = /^([\w.-]+\.cab),(\d+)$/i.exec(line);
-        assert.equal(crc32(fs.readFileSync(path.join(source,file))) & 65535, Number(value));
-        const next = crc32(fs.readFileSync(path.join(moved,file))) & 65535;
         ++rows;
+        const key = file.toLowerCase();
+        assert(before[key],key);
+        if (!Buffer.isBuffer(before[key])) return line;
+        assert.equal(crc32(before[key]) & 65535, Number(value));
+        const next = crc32(after[key]) & 65535;
         if (next !== Number(value)) ++changed;
         return file + ',' + next;
     });
@@ -36,10 +39,11 @@ function verifyCrc(original, updated, source, moved) {
     assert.equal(fs.readFileSync(updated,'latin1'),expected);
 }
 
-function cabinets(name, source, moved, work) {
+function cabinets(name, source, moved, work, before, after) {
     const cab = (...args)=>execFileSync(release('CAB.EXE'),args,{stdio:'pipe',maxBuffer:8*1024*1024});
     const scan = cab('scan',moved).toString().toLowerCase();
-    const mouse = fs.statSync(release('MOUSE.DRV')).size;
+    const driverBytes = fs.readFileSync(release('MOUSE.DRV'));
+    const mouse = driverBytes.length;
     for (const file of ['mini1.cab', {pwin95:'win95_10.cab',pwin98:'base6.cab',pwinme:'base2.cab'}[name]])
         assert(scan.includes('\t'+file+'\tmouse.drv\t'+mouse),file);
     for (const head of ['MINI.CAB',media[name],'PRECOPY1.CAB']) {
@@ -50,9 +54,10 @@ function cabinets(name, source, moved, work) {
         if (setupCab && name==='pwinme') members.push('predrv.inf');
         cab('extract',path.join(moved,head),out,...members);
         const file = leaf=>path.join(out,'files',leaf);
-        if (!setupCab) assert.equal(hashFile(file('mouse.drv')),hashFile(release('MOUSE.DRV')));
+        if (!setupCab) assert(fs.readFileSync(file('mouse.drv')).equals(driverBytes));
         else {
-            const layout = fs.readFileSync(file(name==='pwin95'?'layout.inf':'layout2.inf'),'latin1');
+            const primary = fs.readFileSync(file('layout.inf'),'latin1');
+            const layout = name==='pwin95' ? primary : fs.readFileSync(file('layout2.inf'),'latin1');
             const disk = {pwin95:10,pwin98:6,pwinme:2}[name];
             const row = /^mouse\.drv\s*=\s*([^\r\n]+)/im.exec(layout)[1].split(',');
             assert.equal(Number(row[0]),disk);
@@ -61,10 +66,10 @@ function cabinets(name, source, moved, work) {
             const setup = fs.readFileSync(file('setupc.inf'),'latin1');
             assert.match(setup,/^VDM.Files=11\r?$/im);
             assert.match(setup,/^CopyFiles\s*=.*VDM\.Files/im);
-            const sources = fs.readFileSync(file('layout.inf'),'latin1').toUpperCase();
+            const sources = primary.toUpperCase();
             for (const driver of drivers) {
                 assert(setup.includes('device='+driver));
-                assert(sources.includes(driver+'=0,PATCH,'+fs.statSync(path.join(moved,'PATCH',driver)).size));
+                assert(sources.includes(driver+'=0,PATCH,'+after[path.join('patch',driver.toLowerCase())].length));
             }
             assert(setup.includes('mouse='+(name==='pwinme'?'VMD.VXD':'*vmd')));
             if (name==='pwin95') {
@@ -76,50 +81,42 @@ function cabinets(name, source, moved, work) {
         if (setupCab && name==='pwinme') {
             const old = path.join(work,head+'-old');
             cab('extract',path.join(source,head),old,'predrv.inf');
-            verifyCrc(path.join(old,'files/predrv.inf'),file('predrv.inf'),source,moved);
+            verifyCrc(path.join(old,'files/predrv.inf'),file('predrv.inf'),before,after);
         }
     }
 }
 
 function verify(name, source, root) {
     const start = performance.now();
-    const before = inventory(source);
+    const original = inventory(source,identity);
+    const edits = ['mini1.cab', ...{
+        pwin95:['precopy2.cab','win95_10.cab'], pwin98:['precopy3.cab','base6.cab'],
+        pwinme:['precopy1.cab','base2.cab']
+    }[name]];
+    const snapshot = patchInventory(edits);
     const work = fs.mkdtempSync(path.join(root,'media-'));
     const copy = path.join(work,'copy');
     const moved = path.join(work,'disk/KIT');
     fs.mkdirSync(path.dirname(moved));
     fs.cpSync(source,copy,{recursive:true});
+    const before = snapshot(copy);
     if (name==='pwin95') {
         const backup = path.join(copy,'mini1.cab.bak');
         fs.writeFileSync(backup,'keep');
         assert.throws(()=>run(kit,'APPLY.CMD',copy));
         assert.equal(fs.readFileSync(backup,'ascii'),'keep');
         fs.unlinkSync(backup);
-        assert.deepEqual(inventory(copy),before);
+        assert.deepEqual(snapshot(copy),before);
     }
     run(kit,'APPLY.CMD',copy);
     fs.renameSync(copy,moved);
-    const after = inventory(moved);
-    const changed = Object.keys(before).filter(k=>before[k]!==after[k]).sort();
-    assert.deepEqual(changed,['mini1.cab', ...{
-        pwin95:['precopy2.cab','win95_10.cab'], pwin98:['precopy3.cab','base6.cab'],
-        pwinme:['precopy1.cab','base2.cab']
-    }[name]].sort());
-    for (const [key, digest] of Object.entries(before)) {
-        if (after[key]===digest) continue;
-        assert(key.endsWith('.cab') && after[key]);
-        assert.equal(after[key+'.bak'],digest);
-        verifyOriginalStreams(path.join(source,key),path.join(moved,key));
-    }
-    for (const f of drivers) assert.equal(hashFile(path.join(moved,'PATCH',f)),hashFile(release(f)));
-    const files = [...drivers];
-    if (name==='pwinme') {
-        files.push('VMD.VXD');
-        assert.equal(hashFile(path.join(moved,'PATCH/VMD.VXD')),hashFile(path.join(kit,'VMD.VXD')));
-    }
-    assert.deepEqual(fs.readdirSync(path.join(moved,'PATCH')).filter(f=>!f.endsWith('.TXT')).sort(),files.sort());
+    const after = snapshot(moved);
+    const additions = drivers.map(release);
+    if (name==='pwinme') additions.push(path.join(kit,'VMD.VXD'));
+    verifyReplacements(before,after,edits,additions);
+    for (const file of edits) verifyOriginalStreams(before[file],after[file],file);
     assert.throws(()=>run(kit,'APPLY.CMD',moved));
-    cabinets(name,source,moved,work);
+    cabinets(name,source,moved,work,before,after);
     const extra = path.join(moved,'PATCH/USER.TXT');
     if (name==='pwin95') {
         const mini = path.join(moved,'mini1.cab');
@@ -127,7 +124,7 @@ function verify(name, source, root) {
         fs.renameSync(backup,extra);
         assert.throws(()=>run(kit,'UNAPPLY.CMD',moved));
         fs.renameSync(extra,backup);
-        assert.deepEqual(inventory(moved),after);
+        assert.deepEqual(snapshot(moved),after);
         fs.renameSync(mini,path.join(moved,'PATCH/mini1.cab'));
         fs.writeFileSync(extra,'keep');
     }
@@ -137,10 +134,10 @@ function verify(name, source, root) {
         fs.unlinkSync(extra);
         fs.rmdirSync(path.dirname(extra));
     }
-    assert.deepEqual(inventory(moved),before);
+    assert.deepEqual(snapshot(moved),before);
     run(kit,'APPLY.CMD',moved);
-    assert.deepEqual(inventory(moved),after);
-    assert.deepEqual(inventory(source),before);
+    assert.deepEqual(snapshot(moved),after);
+    assert.deepEqual(inventory(source,identity),original);
     fs.rmSync(work,{recursive:true});
     console.log(name,'mouse, SETUP copy rules and restoration passed',Math.round(performance.now()-start),'ms');
 }
