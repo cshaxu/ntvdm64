@@ -2,32 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T521 S3** XP retail VDD recovery.
+**Active: M0 T521 S4** DOS companion profiles.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S3 P1, Ordinary |
+| Identifier Mode | Numeric T521 S4 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Restore retail VCDEX and VJOY and evaluate NTVDMD. |
-| Admission And Approval | Owner authorized the x86 ABI repair, retirement of all three private builds and unused mirrors, validation and dual publication. |
-| Objective | Separate guest originals from versioned products. |
-| Non-goals | No XP network stack import. Keep VDMREDIR built locally. |
-| Reference Baseline | 44ea57ae82, release 0.0.521, protocol 84. |
-| Files And ABI Surface | Guest media, adjacent DLL loader, worker graph, tests and publication. |
+| Original Owner Request | Restore XP sibling and search-path PIF discovery. |
+| Admission And Approval | Owner authorized companion profiles and dual publication. |
+| Objective | Pass the profile separately from the application and command tail. |
+| Non-goals | No program-name branching in host code, no NTDOS change. |
+| Reference Baseline | b2c8bfd128, release 0.0.521, protocol 84. |
+| Files And ABI Surface | BaseCheckVDM and boot addon packaging. Existing ABI. |
 | Applicable Rules | All project rules. |
-| Verification | Loader regression, device dispatch, debugger comparison, publication recovery and Large 23/23 passed in t521s3p1p. |
-| Expected Markers | [One-time replacement and ABI comparison](../etc/evidence/t521-s3.md). |
-| Asset Needs | XP Professional SP3 x86 VOL X14-73974. |
-| Reporting Requirements | Separate no-device evidence from physical hardware. |
-| Stop Conditions | Do not retire NTVDMD without equivalent context restoration. |
+| Verification | [Launcher policy and dual publication](../etc/evidence/t521-s4.md). Large 23/23 passed in t521s4p1d. |
+| Expected Markers | Application, profile and argument tail remain distinct. |
+| Asset Needs | VDMBOOT.PIF beside COM and DLL. |
+| Reporting Requirements | Distinguish configuration discovery from worker isolation. |
+| Stop Conditions | No launch-order changes. |
 | Exit Criteria | Verified dual publication and clean remote synchronization. |
-| Similar-Issue Sweep | One-time installed image replacement complete. Removed old publication aliases, legacy journal fallback and migration-only tests. |
+| Similar-Issue Sweep | Check renamed DOS applications and explicit profiles. |
+
+## S3 Closure Record
+
+[Retail VDDs](../etc/evidence/t521-s3.md) at b2c8bfd128. Dual publication and Large 23/23 passed.
 
 ## S2 Closure Record
 
-[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S4 through S6.
+[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S5 through S7.
 
 ## S1 Closure Record
 

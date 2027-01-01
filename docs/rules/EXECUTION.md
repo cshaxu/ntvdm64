@@ -34,12 +34,12 @@ publication at the other. Never count a failed write as an occupied skip.
 A failed product gate invalidates that build at every selected destination.
 Keep the selected targets stable across verification and rollback.
 
-T521 S2 promotes VDMBOOT.COM and VDMFAT.DLL to a required runtime pair.
+VDMBOOT.COM, VDMFAT.DLL and VDMBOOT.PIF form the boot runtime.
 Their build and digests remain in the addon manifest. Host delivery publishes
-both to assets/release and O:\WINNT\SYSTEM32, includes them in isolated
+all three to assets/release/addon.vdmboot and O:\WINNT\SYSTEM32, includes them in isolated
 packages and restores them together. A first publication must roll back
 to absence on failure. The occupied-runtime exception above still applies.
-Only these two authored addons are exempt from the destination rule below.
+Only these three authored addons are exempt from the destination rule below.
 
 Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
 publication target. Do not publish or copy project `src/addon` products or
@@ -309,7 +309,7 @@ for routine publication. Review the resulting files and verify the
 manifest and applicable tests. This does not expand the scope of
 source changes or supersede an explicit publication hold.
 
-Changes to either boot runtime payload require host dual publication.
+Changes to any boot runtime file require host dual publication.
 For all other addons, addon-only work does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then
@@ -317,7 +317,7 @@ commit/push. If the work changes any of the ten host product components,
 apply the host delivery and Full rules above. Addon acceptance must still
 identify the actual published binaries and preserve original guest inputs.
 
-Record the two boot payloads separately in assets/release/addon.vdmboot/manifest.json.
+Record the three boot files separately in assets/release/addon.vdmboot/manifest.json.
 The runtime uses those same bytes at both destinations. Keep retired driver images out of
 publication. See the [T521 record](../etc/evidence/t521-s1.md).
 

@@ -23,24 +23,25 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 ## Sequence
 
 1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
-   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S7.
+   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S8.
 2. S2 [rebuild win9x-setup](../etc/evidence/t521-s2.md) from win95-setup.
    Verify reversible mouse CAB preparation and first-restart deployment.
-   Check bindings on each real installation in S4 through S6.
+   Check bindings on each real installation in S5 through S7.
 3. S3 [restore XP retail VCDEX, VJOY and NTVDMD](../etc/evidence/t521-s3.md),
    retain local VDMREDIR and verify both deployment paths.
-4. S4 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+4. S4 [recover DOS companion PIF lookup](../etc/evidence/t521-s4.md) and publish VDMBOOT.PIF.
+5. S5 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
-5. S5 prove Windows 98 and separately SE. Capture the first rejected write
+6. S6 prove Windows 98 and separately SE. Capture the first rejected write
    and verify persisted data after restart before attributing a failure
    to reboot signaling.
-6. S6 prove Me on SPC486 through hardware and system configuration,
+7. S7 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-7. S7 audit remaining legacy fixtures after S2 retired the old kit.
+8. S8 audit remaining legacy fixtures after S2 retired the old kit.
    Preserve useful CAB preparation and independent checks. Confirm that
    no supported installer requires the six images retired in S1.
-8. S8 run fresh installations in L5 and the installed-system matrix.
+9. S9 run fresh installations in L5 and the installed-system matrix.
    Preserve audio, LFN, two DOS VMs, input, display, persistence and
    shutdown. Validate retained Win3.x paths, double publication, Large,
    cleanup and remote synchronization. Report gaps by edition.

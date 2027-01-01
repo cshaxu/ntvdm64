@@ -12,7 +12,7 @@ Host VDD DLLs and native installation utilities execute outside the guest.
 
 | Component | Sources and output | tools/build-addon.cmd target |
 | --- | --- | --- |
-| [Directory boot](vdmboot/README.md) | VDMBOOT.COM and VDMFAT.DLL | vdmboot |
+| [Directory boot](vdmboot/README.md) | VDMBOOT.COM, VDMBOOT.PIF and VDMFAT.DLL | vdmboot |
 | [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 | w9xlfn |
 | [w9xtimer](win9x-drv/w9xtimer/README.md) | W9XTIMER.386 and W9XTIMER.DLL | w9xtimer, w9xtimer-vdd |
 | insignia-386 | insignia.asm → insignia.386 | insignia |

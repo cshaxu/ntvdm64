@@ -35,14 +35,14 @@ async function run(id, stage, bin, _, empty, processPid) {
     const cwd = path.join(stage, id.length === 3 ? id : 'DOS');
     fs.mkdirSync(cwd);
     const home = files(cwd);
-    for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
+    for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL', 'VDMBOOT.PIF']) {
         const source = addonPath(input.BootRoot, name);
         if (kernels.has(id)) {
             assert(!home.has(name));
             assert.equal(hashFile(path.join(bin,name)),hashFile(source));
             continue;
         }
-        home.copy(source, name);
+        if (name !== 'VDMBOOT.PIF') home.copy(source, name);
     }
     const volumes = [];
     function disk(name, version = '622') {

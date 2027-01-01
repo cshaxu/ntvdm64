@@ -12,6 +12,27 @@ static PCWSTR compat_base_shorten(PCWSTR path,PWSTR buf)
     DWORD n=GetShortPathNameW(path,buf,MAX_PATH);
     return !n || n>=MAX_PATH?path:buf;
 }
+/* XP BaseCheckVDM searches next to the application before SearchPathW.
+ * A companion supplies settings only. Keep the original image and tail. */
+static PCWSTR compat_base_companion(PCWSTR file,PWSTR profile)
+{
+    PCWSTR dot=wcsrchr(file,L'.');
+    if(!dot || dot-file>MAX_PATH-5)return NULL;
+    WCHAR candidate[MAX_PATH];
+    size_t stem=dot-file;
+    memcpy(candidate,file,stem*sizeof *file);
+    memcpy(candidate+stem,L".pif",sizeof L".pif");
+    DWORD attr=GetFileAttributesW(candidate);
+    if(attr!=INVALID_FILE_ATTRIBUTES && !(attr&FILE_ATTRIBUTE_DIRECTORY)){
+        memcpy(profile,candidate,(stem+5)*sizeof *file);
+        return profile;
+    }
+    PCWSTR name=wcsrchr(candidate,L'\\');
+    if(!name)name=wcsrchr(candidate,L':');
+    if(!name)return NULL;
+    DWORD n=SearchPathW(NULL,name+1,L".pif",MAX_PATH,profile,NULL);
+    return n && n<MAX_PATH?profile:NULL;
+}
 static PCWSTR compat_base_arguments(PCWSTR command)
 {
     PCWSTR p=command+wcsspn(command,L" \t");
@@ -50,8 +71,10 @@ BOOL BaseCheckVDM(ULONG type,PCWSTR file,PCWSTR cmd,PCWSTR cwd,ANSI_STRING *env,
     memcpy(&si,startup,sizeof si);
     BASE_CHECKVDM_MSG q={.StartupInfo=&si,.CodePage=GetOEMCP(),.dwCreationFlags=options,
         .BinaryType=type&~BINARY_SUBTYPE_MASK,.Env=env->Buffer,.EnvLen=env->Length};
-    PCWSTR strings[]={compat_base_arguments(cmd),compat_base_shorten(file,app),compat_base_shorten(cwd,dir),startup->lpDesktop,startup->lpTitle,hotkey?hotkey:startup->lpReserved};
-    PSTR storage=NULL, *fields[]={&q.CmdLine,&q.AppName,&q.CurDirectory,&q.Desktop,&q.Title,&q.Reserved};
+    WCHAR profile[MAX_PATH];
+    PCWSTR companion=type==BINARY_TYPE_DOS?compat_base_companion(file,profile):NULL;
+    PCWSTR strings[]={compat_base_arguments(cmd),compat_base_shorten(file,app),compat_base_shorten(cwd,dir),startup->lpDesktop,startup->lpTitle,hotkey?hotkey:startup->lpReserved,companion};
+    PSTR storage=NULL, *fields[]={&q.CmdLine,&q.AppName,&q.CurDirectory,&q.Desktop,&q.Title,&q.Reserved,&q.PifFile};
     DWORD error=0,total=2;
     USHORT bytes[ARRAYSIZE(strings)]={0};
     for(unsigned i=0;i<ARRAYSIZE(strings);i++)if(strings[i]){
@@ -72,6 +95,7 @@ BOOL BaseCheckVDM(ULONG type,PCWSTR file,PCWSTR cmd,PCWSTR cwd,ANSI_STRING *env,
     q.DesktopLen=bytes[3];q.TitleLen=bytes[4];q.ReservedLen=bytes[5];
     si.lpTitle=q.Title;si.lpReserved=q.Reserved;si.lpDesktop=q.Desktop;
     if(pif){q.PifFile=q.AppName;q.PifLen=q.AppLen;}
+    else q.PifLen=bytes[6];
     if(*cwd && cwd[1]==':')q.CurDrive=(USHORT)((*cwd|32)-'a');
     if(type==BINARY_TYPE_WIN16)q.ConsoleHandle=INVALID_HANDLE_VALUE;
     else if(attached && !(options&(CREATE_NEW_CONSOLE|CREATE_SEPARATE_WOW_VDM)))q.ConsoleHandle=(HANDLE)1;

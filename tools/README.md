@@ -8,8 +8,8 @@ Tool source and operator scripts live here. Generated objects, listings,
 logs and probes belong under repository build/. Independently compiled
 add-on utilities and drivers are published under assets/release, with
 one manifest.json per directory. Host binaries and the hook license live in core.
-Drivers, utilities and boot images live in addon.drivers, addon.tools and addon.vdmboot. Host publication also installs VDMBOOT.COM and
-VDMFAT.DLL into SYSTEM32 as a pair. Vendored original tools
+Drivers, utilities and boot images live in addon.drivers, addon.tools and addon.vdmboot. Host publication also installs VDMBOOT.COM,
+VDMFAT.DLL and VDMBOOT.PIF together into SYSTEM32. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
 Build and test preparation must follow the

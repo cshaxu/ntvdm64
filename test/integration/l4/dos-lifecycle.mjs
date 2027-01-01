@@ -100,7 +100,7 @@ export async function ownership(ctx, peer) {
     assert.equal(savedStat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
     home.lines('TOKEN', 'two');
     home.lines('GO.TXT', 'restart');
-    await launch('restart', ['VDMBOOT.COM', d.root], 35);
+    await launch('restart', ['VDMBOOT.PIF', d.root], 35, { shared: true });
     check('two');
     assert.equal(d.read('ACK'), 'restart');
     assert.deepEqual(fs.readFileSync(d.file('RESULT.BIN')), data);
@@ -119,6 +119,7 @@ export async function policy(ctx) {
     home.copy(home.file('VDMBOOT.COM'), 'RENAMED.COM');
     for (const app of ['VDMBOOT', 'RENAMED'])
         await launch(app, [app + '.COM', d.root], 32, { shared: true });
+    await launch('extensionless', ['VDMBOOT', d.root], 32, { shared: true });
     await launch('missing', ['VDMBOOT.COM', home.file('MISSING')], 18);
     home.lines('DENY.BAT', '@echo off', 'POLICY.COM', 'if errorlevel 41 goto end', 'if not errorlevel 40 goto end',
         'VDMBOOT.COM', 'if errorlevel 8 goto end', 'if not errorlevel 7 goto end',
@@ -148,6 +149,12 @@ export async function dosOnly(ctx) {
         await launch(tag, [pif], exit);
     }
     await restricted('lower', 'POLICY', '', 41);
+    const app = home.file('APPS/POLICY.COM');
+    fs.mkdirSync(path.dirname(app));
+    home.copy(home.file('POLICY.COM'), 'APPS/POLICY.COM');
+    await launch('profile-search', [app], 41);
+    home.copy(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), 'APPS/POLICY.PIF');
+    await launch('profile-local', [app], 40);
     await restricted('restricted', 'VDMBOOT', d.root, 0);
     assert.equal(d.read('RESULT'), 'DENY');
     assert(!home.has('HOST'));

@@ -89,8 +89,12 @@ consumers. The five integration tiers have the following boundaries.
 | L1 | Basic DOS, text Win32 and basic tools | Report DOS, Win32 and real tool workflows separately. L1 exclusively owns real NTVWM carrier, terminal, GUI and return checks. |
 | L2 | NTVDM provides Windows on Windows (WOW) | Run Win16 applications through WOW, including mixed launches that exercise WOW. Observe only the peer effects needed for WOW isolation, handoff or recovery. |
 | L3 | NTDOS supports early Windows | Run Windows 1.01 and 2.03 on NTDOS. |
-| L4 | VDMBOOT supports standalone DOS and Windows 3.x | Launch VDMBOOT.COM by name through the staged SYSTEM32 on PATH from a directory without either boot file. Boot original MS-DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 as standalone systems. Run Windows 3.0, 3.1 and Chinese 3.2 on MS-DOS 6.22. Include VDMBOOT coexistence scenarios here. |
+| L4 | VDMBOOT supports standalone DOS and Windows 3.x | Launch VDMBOOT.COM by name through the staged SYSTEM32 on PATH from a directory without local boot files. Boot original MS-DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 as standalone systems. Run Windows 3.0, 3.1 and Chinese 3.2 on MS-DOS 6.22. Include VDMBOOT coexistence scenarios here. |
 | L5 | VDMBOOT and the Windows 9x add-on drivers support Windows 9x | Run Windows 95, 98 and Me with the respective DOS boot system and required W9X drivers. |
+
+Host code must never special-case the VDMBOOT name or path. Resolve
+DOS companions by application name in the application directory, then
+by Win32 search. Keep profile discovery separate from console ownership.
 
 A standalone MS-DOS 7.x or 8.0 boot counts toward L4. L5 requires running
 Windows 9x itself. A Win16 executable running inside a booted Windows system

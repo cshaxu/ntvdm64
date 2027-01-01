@@ -26,7 +26,7 @@
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "f36a35d347b25ff61511738d200f14e2708e35bbcab30cd597853c323f8817be"
+      "sha256" : "8dfb4b72a226cdb64bb2ef7667d74b6e8b39f9e3ff2a049c33c77e902151548e"
     }
   ],
   "tools" :
@@ -96,24 +96,26 @@
 "sha256":"6F5480EE20DCC37B3A4439EAA34440C75D84CCCF05688A2A4AB7B860DCE933A8"}
 ,
 {
-  "acceptance": "candidate",
-  "architecture": "profile",
-  "file": "VDMBOOT.PIF",
-  "id": "vdmboot-pif",
-  "source": "src/addon/vdmboot/profile.asm",
-  "sourceSha256": "7790858FE8D1AC04D3E4B17FC7ADC4C7DDC331019016C0C8489321281A58C024",
-  "sources": [
+  "acceptance" : "candidate",
+  "architecture" : "profile",
+  "file" : "VDMBOOT.PIF",
+  "id" : "vdmboot-pif",
+  "source" : "src/addon/vdmboot/profile.asm",
+  "sourceSha256" : "7790858FE8D1AC04D3E4B17FC7ADC4C7DDC331019016C0C8489321281A58C024",
+  "sources" :
+  [
     {
-      "path": "src/addon/vdmboot/profile.asm",
-      "sha256": "7790858fe8d1ac04d3e4b17fc7adc4c7ddc331019016c0c8489321281a58c024"
+      "path" : "src/addon/vdmboot/profile.asm",
+      "sha256" : "7790858fe8d1ac04d3e4b17fc7adc4c7ddc331019016c0c8489321281a58c024"
     }
   ],
-  "tools": [
+  "tools" :
+  [
     {
-      "path": "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
-      "sha256": "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+      "path" : "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+      "sha256" : "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
     }
-  ],
-  "sha256": "B8B8F7216ACFCCC73D18286BA7B183B1908D16F3E200862C55FD9A5B0EEA4B0F"
-}
+  ]
+,
+"sha256":"B8B8F7216ACFCCC73D18286BA7B183B1908D16F3E200862C55FD9A5B0EEA4B0F"}
 ]}

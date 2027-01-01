@@ -1,7 +1,7 @@
 # Directory boot for original DOS kernels
 
-Host delivery installs VDMBOOT.COM and the x86 VDMFAT.DLL beside
-RUN16.EXE in SYSTEM32 and publishes the same pair in assets/release/addon.vdmboot.
+Host delivery installs VDMBOOT.COM, VDMBOOT.PIF and the x86 VDMFAT.DLL beside
+RUN16.EXE in SYSTEM32 and publishes the same files in assets/release/addon.vdmboot.
 Keep SYSTEM32 on the host PATH. The addon publisher alone refreshes the
 repository artifacts. Use host delivery to update the installed runtime.
 
@@ -9,11 +9,17 @@ Supply original IO.SYS, MSDOS.SYS and COMMAND.COM in the directory.
 Use a plain local absolute DOS path with short names, no spaces or
 quotes. Use CONFIG.SYS with LASTDRIVE=Z for host drive access. From any
 working directory without a shadowing local executable, open CMD and
-use START without /B to give run16 its own console.
+launch the profile explicitly. Alternatively, use START without /B for
+the COM file. Choose one of these commands.
 
 ~~~bat
+run16.exe VDMBOOT.PIF O:\DOS622
 start "" /wait run16.exe VDMBOOT.COM O:\DOS622
 ~~~
+
+A same-name profile supplies settings to an ordinary DOS application.
+It does not request a separate console. In an existing shared console,
+bare VDMBOOT and VDMBOOT.COM can therefore return 32.
 
 The directory becomes guest C. Changes can write through to real files.
 Do not use a host volume root, an installed system, links or valuable
