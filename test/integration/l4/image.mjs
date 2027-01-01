@@ -44,7 +44,7 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     add(path.join(release,'addon.drivers'),...drivers);
     add(path.join(release,'addon.vdmboot'),'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
-    add(path.join(repo,'assets/release/addon.tools'),'HASH.EXE','INI.EXE','SZDD.EXE');
+    add(path.join(repo,'assets/release/addon.tools'),'INI.EXE','SZDD.EXE');
     const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime,view));
     // The guest imports modes only with --installed, never during SETUP.
     return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view});

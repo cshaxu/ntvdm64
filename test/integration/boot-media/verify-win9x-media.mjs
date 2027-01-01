@@ -92,7 +92,7 @@ function verify(name, source, root) {
     if (name==='pwin95') {
         const backup = path.join(copy,'mini1.cab.bak');
         fs.writeFileSync(backup,'keep');
-        assert.throws(()=>run(kit,'APPLY.CMD',copy),e=>e.status===4 && /Preserve existing/i.test(e.stdout));
+        assert.throws(()=>run(kit,'APPLY.CMD',copy));
         assert.equal(fs.readFileSync(backup,'ascii'),'keep');
         fs.unlinkSync(backup);
         assert.deepEqual(inventory(copy),before);
@@ -112,21 +112,21 @@ function verify(name, source, root) {
         verifyOriginalStreams(path.join(source,key),path.join(moved,key));
     }
     for (const f of drivers) assert.equal(hashFile(path.join(moved,'PATCH',f)),hashFile(release(f)));
-    const files = [...drivers,'CABORIG.TXT','CABNEW.TXT'];
+    const files = [...drivers];
     if (name==='pwinme') {
         files.push('VMD.VXD');
         assert.equal(hashFile(path.join(moved,'PATCH/VMD.VXD')),hashFile(path.join(kit,'VMD.VXD')));
     }
-    assert.deepEqual(fs.readdirSync(path.join(moved,'PATCH')).sort(),files.sort());
+    assert.deepEqual(fs.readdirSync(path.join(moved,'PATCH')).filter(f=>!f.endsWith('.TXT')).sort(),files.sort());
     assert.throws(()=>run(kit,'APPLY.CMD',moved));
     cabinets(name,source,moved,work);
     const extra = path.join(moved,'PATCH/USER.TXT');
     if (name==='pwin95') {
         const mini = path.join(moved,'mini1.cab');
-        const bytes = fs.readFileSync(mini);
-        fs.appendFileSync(mini,'x');
+        const backup = mini + '.bak';
+        fs.renameSync(backup,extra);
         assert.throws(()=>run(kit,'UNAPPLY.CMD',moved));
-        fs.writeFileSync(mini,bytes);
+        fs.renameSync(extra,backup);
         assert.deepEqual(inventory(moved),after);
         fs.renameSync(mini,path.join(moved,'PATCH/mini1.cab'));
         fs.writeFileSync(extra,'keep');

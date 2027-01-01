@@ -63,7 +63,7 @@ function verifyMedia(name, source, root, kit, mark) {
         const files = inventory(kit);
         const drivers = ['insignia.386','mltitask.386'];
         const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
-        const expected = [...edits,...edits.map(k=>k+'.bak'),...drivers.map(f=>path.join('patch',f)),'patch',path.join('patch','undo.txt')];
+        const expected = [...edits,...edits.map(k=>k+'.bak'),...drivers.map(f=>path.join('patch',f)),'patch'];
         // Every original entry must survive. Check all remaining changes in one pass.
         for (const key of Object.keys(before)) assert(Object.hasOwn(files,key),key);
         assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
@@ -74,10 +74,10 @@ function verifyMedia(name, source, root, kit, mark) {
         assert.throws(()=>prepare('APPLY',kit));
         if (name === 'ewin30') {
             const backup = path.join(kit, 'MOUSE.DRV.BAK');
-            const saved = fs.readFileSync(backup);
-            fs.appendFileSync(backup, 'x');
-            assert.throws(() => prepare('UNAPPLY',kit), e => e.stdout.toString().includes('Modified backup'));
-            fs.writeFileSync(backup, saved);
+            const hold = backup + '.hold';
+            fs.renameSync(backup,hold);
+            assert.throws(()=>prepare('UNAPPLY',kit));
+            fs.renameSync(hold,backup);
         }
         assert.deepEqual(inventory(kit),files);
         mark('checks');

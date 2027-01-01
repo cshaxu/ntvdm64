@@ -42,9 +42,9 @@ for %%F in (%EDIT%) do (
 for %%F in (%ADD%) do if exist %%F exit /b 2
 mkdir PATCH || exit /b 3
 call :prepare || goto discard
+:publish
 for %%F in (%EDIT%) do ren %%F %%F.BAK || goto rollback
-for %%F in (%EDIT%) do move /y PATCH\%%F %%F >nul || goto rollback
-call :receipt >PATCH\UNDO.TXT || goto rollback
+for %%F in (%EDIT%) do move /-y PATCH\%%F %%F <nul >nul || goto rollback
 exit /b 0
 
 :rollback
@@ -81,31 +81,25 @@ if "%PROFILE%"=="32" (
 del PATCH\DISKS PATCH\ORIGINAL PATCH\TEMPLATE
 exit /b 0
 
-:receipt
-for %%F in (%EDIT% PATCH\INSIGNIA.386 PATCH\MLTITASK.386 SETUP.INF.BAK %SYS%.BAK %MOUSE%.BAK) do "%BIN%\addon.tools\HASH.EXE" %%F || exit /b 4
-exit /b 0
-
 :undo
-if not exist PATCH\UNDO.TXT exit /b 2
-for %%F in (%EDIT% CHECK.TXT) do if exist PATCH\%%F exit /b 2
-call :receipt >PATCH\CHECK.TXT || goto mismatch
-"%SystemRoot%\System32\fc.exe" /b PATCH\UNDO.TXT PATCH\CHECK.TXT >nul || goto mismatch
-del PATCH\CHECK.TXT
+for %%F in (%ADD%) do if not exist PATCH\%%F exit /b 2
+for %%F in (%EDIT%) do (
+    if not exist %%F.BAK exit /b 2
+    if exist %%F if exist PATCH\%%F exit /b 2
+)
 rem Keep the patched set until every original has its old name back.
-for %%F in (%EDIT%) do move /y %%F PATCH\ >nul || goto recover
+for %%F in (%EDIT%) do if exist %%F move /-y %%F PATCH\ <nul >nul || goto recover
 for %%F in (%EDIT%) do ren %%F.BAK %%F || goto recover
 call :clear
 exit /b %errorlevel%
 
 :clear
-for %%F in (%EDIT% %ADD% UNDO.TXT %*) do if exist PATCH\%%F del /q PATCH\%%F
+for %%F in (%EDIT% %ADD% %*) do if exist PATCH\%%F (
+    del /q PATCH\%%F
+    if exist PATCH\%%F exit /b 5
+)
 rd PATCH 2>nul
 exit /b 0
-
-:mismatch
-del PATCH\CHECK.TXT
-echo Modified backup or driver.
-exit /b 4
 
 :recover
 for %%F in (%EDIT%) do if not exist %%F.BAK ren %%F %%F.BAK || exit /b 5
@@ -123,118 +117,43 @@ if exist W9XSETUP.BIN if exist BASE2.CAB (
     set "PROFILE=ME"
 )
 if exist PRECOPY1.CAB if not defined PROFILE (echo Unsupported Windows cabinet layout.& exit /b 2)
-set "TARGET=%CD%"
 set "PATCH=%CD%\PATCH"
 set "WORK=%PATCH%\WORK"
-set "HASH=%BIN%\addon.tools\HASH.EXE"
-if defined RESTORE goto cab_restore
+set "ADD=W9XTIMER.386 W9XLFN.386 INSIGNIA.386 MLTITASK.386"
+set "EDIT="
+if defined RESTORE goto restore_cabs
 mkdir PATCH || exit /b 3
-for %%F in (W9XTIMER.386 W9XLFN.386 INSIGNIA.386 MLTITASK.386) do copy /b "%BIN%\addon.drivers\%%F" PATCH\ >nul || goto cab_fail
-call :prepare_cabs "%TARGET%" "%WORK%" "%BIN%\addon.tools\CAB.EXE" "%BIN%\addon.drivers\MOUSE.DRV" "%BIN%\addon.tools\INI.EXE" || goto cab_fail
->"%PATCH%\CABORIG.TXT" type nul
->"%PATCH%\CABNEW.TXT" type nul
-for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do call :record "%%~fF" || goto cab_fail
-for %%I in ("%PATCH%\CABORIG.TXT") do if %%~zI==0 goto cab_fail
+for %%F in (%ADD%) do copy /b "%BIN%\addon.drivers\%%F" PATCH\ >nul || goto cab_fail
+call :prepare_cabs "%CD%" "%WORK%" "%BIN%\addon.tools\CAB.EXE" "%BIN%\addon.drivers\MOUSE.DRV" "%BIN%\addon.tools\INI.EXE" || goto cab_fail
+for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do (
+    if exist "%%~nxF.BAK" (echo Preserve existing %%~nxF.BAK& goto cab_fail)
+    move "%%~fF" PATCH\ >nul || goto cab_fail
+    >>PATCH\CABS.TXT echo %%~nxF
+    if errorlevel 1 goto cab_fail
+)
 rd /s /q "%WORK%"
 if exist "%WORK%" goto cab_fail
-for /f "usebackq tokens=2 delims=|" %%F in ("%PATCH%\CABNEW.TXT") do (
-  ren "%%F" "%%F.BAK" || goto cab_rollback
-  move /-y "PATCH\%%F" "%%F" <nul >nul || goto cab_rollback
-)
-exit /b 0
-
-:cab_rollback
-call :cab_restore
-exit /b 4
+call :cab_names || goto cab_fail
+goto publish
 
 :cab_fail
 rd /s /q "%PATCH%"
 exit /b 4
 
-:record
-call :hash "%TARGET%\%~nx1" || exit /b 1
-set "ORIGINAL=%DIGEST%"
-call :hash "%~1" || exit /b 1
-if /i "%ORIGINAL%"=="%DIGEST%" exit /b 0
-if exist "%TARGET%\%~nx1.BAK" (echo Preserve existing %~nx1.BAK& exit /b 1)
-move "%~1" "%PATCH%\%~nx1" >nul || exit /b 1
->>"%PATCH%\CABORIG.TXT" echo %ORIGINAL%^|%~nx1
-if errorlevel 1 exit /b 1
->>"%PATCH%\CABNEW.TXT" echo %DIGEST%^|%~nx1
-exit /b %errorlevel%
-:hash
-"%BIN%\addon.tools\HASH.EXE" "%~1" >"%WORK%\hash.txt" || exit /b 1
-set "DIGEST="
-set /p "DIGEST="<"%WORK%\hash.txt"
-if not defined DIGEST exit /b 1
+:restore_cabs
+call :cab_names || exit /b 2
+goto undo
+
+:cab_names
+if not exist PATCH\CABS.TXT exit /b 1
+findstr /i /r /v /x "[a-z0-9_][a-z0-9_-]*\.cab" PATCH\CABS.TXT >nul
+if not errorlevel 1 exit /b 1
+if errorlevel 2 exit /b 1
+for /f %%F in (PATCH\CABS.TXT) do call set "EDIT=%%EDIT%% %%F"
+if not defined EDIT exit /b 1
+set "ADD=%ADD% CABS.TXT"
+if "%PROFILE%"=="ME" set "ADD=%ADD% VMD.VXD"
 exit /b 0
-
-:cab_restore
-for %%F in (CABORIG.TXT CABNEW.TXT) do if not exist "%PATCH%\%%F" (echo Missing recovery metadata: %%F& exit /b 2)
-rem Reject empty, malformed or unpaired lists before moving any cabinet.
-for %%F in (CABORIG.TXT CABNEW.TXT) do (
-  for %%I in ("%PATCH%\%%F") do if %%~zI==0 goto fail
-  findstr /i /r /v /x "[0-9a-f][0-9a-f]*|[a-z0-9_.-][a-z0-9_.-]*\.cab" "%PATCH%\%%F" >nul
-  if errorlevel 2 goto fail
-  if not errorlevel 1 goto fail
-)
-set /a COUNT=0 >nul
-for /f "usebackq tokens=1,2 delims=|" %%H in ("%PATCH%\CABORIG.TXT") do call :check "%%I" "%%H" || goto fail
-for /f "usebackq tokens=2 delims=|" %%I in ("%PATCH%\CABNEW.TXT") do set /a COUNT-=1 >nul
-if not "%COUNT%"=="0" goto fail
-rem A single same-volume move restores the original and consumes its backup.
-rem Already restored or never reached rows are verified but need no move.
-for /f "usebackq tokens=2 delims=|" %%I in ("%PATCH%\CABORIG.TXT") do (
-  if exist "%TARGET%\%%I.BAK" move /y "%TARGET%\%%I.BAK" "%TARGET%\%%I" >nul || goto fail
-  if exist "%PATCH%\%%I" del /q "%PATCH%\%%I" || goto fail
-)
-if "%PROFILE%"=="ME" if exist "%PATCH%\VMD.VXD" del /q "%PATCH%\VMD.VXD"
-for %%F in (INSIGNIA.386 MLTITASK.386 w9xlfn.386 w9xtimer.386 CABORIG.TXT CABNEW.TXT) do if exist "%PATCH%\%%F" (
-  del /q "%PATCH%\%%F"
-  if exist "%PATCH%\%%F" exit /b 5
-)
-echo Windows cabinets restored. Unrelated PATCH contents are retained.
-rd "%PATCH%" 2>nul
-exit /b 0
-
-:check
-set "NEW="
-for /f "usebackq tokens=1,2 delims=|" %%H in ("%PATCH%\CABNEW.TXT") do if /i "%%I"=="%~1" (
-  if defined NEW exit /b 1
-  set "NEW=%%H"
-)
-if not defined NEW exit /b 1
-set "OLD=%~2"
-if "%OLD:~63,1%"=="" exit /b 1
-if "%NEW:~63,1%"=="" exit /b 1
-if not "%OLD:~64%%NEW:~64%"=="" exit /b 1
-set "FOUND="
-for /f "usebackq tokens=2 delims=|" %%I in ("%PATCH%\CABORIG.TXT") do if /i "%%I"=="%~1" (
-  if defined FOUND exit /b 1
-  set "FOUND=1"
-)
-set /a COUNT+=1 >nul
-if exist "%PATCH%\%~1" call :verify "%PATCH%\%~1" "%NEW%" || exit /b 1
-if not exist "%TARGET%\%~1.BAK" goto original
-call :verify "%TARGET%\%~1.BAK" "%~2" || exit /b 1
-if not exist "%TARGET%\%~1" exit /b 0
-call :verify "%TARGET%\%~1" "%NEW%" "%~2"
-exit /b %errorlevel%
-:original
-call :verify "%TARGET%\%~1" "%~2"
-exit /b %errorlevel%
-
-:verify
-set "DIGEST="
-for /f "delims=" %%H in ('""%HASH%" "%~1""') do set "DIGEST=%%H"
-if not defined DIGEST exit /b 1
-if /i "%DIGEST%"=="%~2" exit /b 0
-if /i "%DIGEST%"=="%~3" exit /b 0
-echo File changed or backup invalid: %~1
-exit /b 1
-:fail
-echo Restore failed. Keep the remaining backups and recovery metadata for retry.
-exit /b 4
 
 :prepare_cabs
 setlocal
@@ -303,16 +222,8 @@ goto parent
 call :head "%~1"
 if exist "%WORK%\payload\%HEAD%" exit /b 0
 set "CHAIN=%HEAD%"
-set "DELTA=--changed-only"
-rem A second pass over the same set needs the entire chain as its input.
-for /f "usebackq tokens=2 delims=	" %%F in ("%WORK%\catalogues.tsv") do call :shared_chain "%%F"
-"%CAB%" replace "%MEDIA%\%CHAIN%" "%WORK%\payload\%CHAIN%" %DELTA% --replace mouse.drv "%MOUSE%"
+"%CAB%" replace "%MEDIA%\%CHAIN%" "%WORK%\payload\%CHAIN%" --changed-only --replace mouse.drv "%MOUSE%"
 exit /b %errorlevel%
-
-:shared_chain
-call :head "%~1"
-if /i "%HEAD%"=="%CHAIN%" set "DELTA="
-exit /b 0
 
 :open_catalogue
 call :head "%~1"
@@ -392,16 +303,15 @@ for /f "usebackq tokens=1,5 delims=	" %%A in ("%WORK%\mouse.tsv") do (
 )
 
 :rebuild
-set "SOURCE=%MEDIA%"
-if exist "%WORK%\payload\%CAT_ROOT%" set "SOURCE=%WORK%\payload\%CAT_ROOT%"
 rem Include every previously edited catalog when rebuilding this cabinet set.
 if not exist "%WORK%\catalogs\%CAT_ROOT%\changed.txt" >"%WORK%\catalogs\%CAT_ROOT%\changed.txt" type nul
 >>"%WORK%\catalogs\%CAT_ROOT%\changed.txt" echo %CAT_NAME%	%INPUT%
 set "REPLACEMENTS="
+if exist "%WORK%\payload\%CAT_ROOT%" set REPLACEMENTS=--replace mouse.drv "%MOUSE%"
 for /f "usebackq tokens=1,* delims=	" %%A in ("%WORK%\catalogs\%CAT_ROOT%\changed.txt") do call :catalog_arg "%%A" "%%B"
 rem CAB.EXE owns output sets. Each intermediate result uses a fresh directory.
 set /a SERIAL+=1 >nul
-"%CAB%" replace "%SOURCE%\%CAT_ROOT%" "%WORK%\result-%SERIAL%" --changed-only %REPLACEMENTS% || exit /b 1
+"%CAB%" replace "%MEDIA%\%CAT_ROOT%" "%WORK%\result-%SERIAL%" --changed-only %REPLACEMENTS% || exit /b 1
 if exist "%WORK%\sets\%CAT_ROOT%" (
   rem Move aside only the prior result created by this invocation.
   move "%WORK%\sets\%CAT_ROOT%" "%WORK%\previous-%SERIAL%" >nul || exit /b 1
