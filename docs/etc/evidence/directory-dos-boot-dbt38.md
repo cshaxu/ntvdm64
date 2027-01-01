@@ -62,7 +62,7 @@ MOUSE.DRV. The mouse test uses synthetic frontend events on a private desktop.
    media to W101C/SETUP. Select the [published mouse driver](../../../src/addon/mouse-drv/README.md)
    in that copy only, preserving original media separately. Match its hash.
    Put the listed guest BAT and SYS text in W101C before launching.
-2. Copy [W9XFAT](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c) into
+2. Copy [W9XFAT](t521-retired-drivers.zip) into
    scratch as w9xfat.c and apply geometry.diff there, never to production.
    Restore one leading space for unified-diff context lines if formatting
    removed it. Adapt the include directory, the scratch result.log path and

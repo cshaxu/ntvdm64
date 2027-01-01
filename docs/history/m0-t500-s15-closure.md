@@ -110,7 +110,7 @@ run showed the editors and saved both files, but verification detected
 an external change to the source W9XCORE.386. Exclude that run. Replaying
 the frozen old source also produced empty files.
 
-The concurrent [driver revision](../../src/addon/win9x-drv/w9xcore/sys/README.md)
+The concurrent [driver revision](../etc/evidence/t521-retired-drivers.zip)
 2f8968b80 changed W9XCORE, the Win95 setup scripts and their profile
 test. It did not change the host, MLTITASK, RPC, CPU or XP inputs.
 The owner requested verification with the latest copies. Preserved short

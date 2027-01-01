@@ -136,7 +136,7 @@ that put the return address exactly on a page boundary. The site guard
 rejects such a caller correctly. Rebuilt the instruction fixtures.
 RMM and core passed directly. node test/addon/verify-units.mjs
 with a fresh output root passed all 34 groups in 84486 ms.
-See [RMM tests](../../../test/addon/win9x-drv/w9xcore/386/rmm-machine-test.c).
+See [RMM tests](t521-retired-drivers.zip).
 
 ## Parallel DOS regression, first revision
 

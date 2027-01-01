@@ -254,7 +254,7 @@ historical pair as a finding, never silently change the pair or patch it.
    takeover, and isolation from an existing session. A new instance ID alone
    does not prove exclusive ownership. Distinguish abort from user exit.
 2. After exclusive handoff, prove persistent directory-backed C:.
-   Reuse [W9XFAT](../../src/addon/win9x-drv/w9xfat/dll/README.md). Prove
+   Reuse [W9XFAT](../etc/evidence/t521-retired-drivers.zip). Prove
    create, extend, truncate, overwrite, rename, delete, attributes, times,
    nested directories, FAT copies, free space, flush and reboot consistency.
    Check out-of-order sector writes, full disk, interrupted setup, host

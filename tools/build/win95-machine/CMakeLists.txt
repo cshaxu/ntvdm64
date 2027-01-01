@@ -13,49 +13,25 @@ set(sdk "${CMAKE_CURRENT_BINARY_DIR}/sdk")
 include(sdk.cmake)
 
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(addons "${repo}/src/addon/win9x-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 include(../VerifySharedImport.cmake)
 add_subdirectory("${repo}/src/lib" shared/lib EXCLUDE_FROM_ALL)
 add_executable(win95-machine-tests
   "${repo}/test/addon/machine/machine.c"
   "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
-  "${repo}/test/addon/dos-device-machine-test.c"
   "${repo}/test/addon/tools-com/nlsset-machine-test.c"
   "${repo}/test/addon/vdmboot/vdmboot-machine-test.c"
   "${repo}/test/addon/win1x-win2x-drv/pehook16-exe/pehook-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/insignia-386/insignia-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/mltitask-386/mltitask-machine-test.c"
   "${repo}/test/addon/win9x-drv/w9xlfn/386/lfncmp-machine-test.c"
-  "${repo}/test/addon/win9x-drv/w9xcore/386/rmm-machine-test.c"
-  "${repo}/test/addon/win9x-drv/w9xcore/386/ios-machine-test.c"
-  "${repo}/test/addon/win9x-drv/w9xcore/sys/compat-machine-test.c"
-  "${repo}/test/addon/win9x-drv/w9xcore/sys/jft-machine-test.c"
   "${repo}/test/addon/win9x-drv/w9xlfn/386/jft-machine-test.c"
-  "${repo}/test/addon/win3x-win95-drv/krnlexec-sys/krnl-machine-test.c"
-  "${repo}/test/addon/win9x-drv/w9xcore/386/pdb-machine-test.c"
   "${repo}/test/addon/win9x-drv/w9xtimer/386/timer-machine-test.c")
 target_include_directories(win95-machine-tests PRIVATE "${repo}/test/addon/machine" "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
 target_link_libraries(win95-machine-tests PRIVATE lib-storage "${sdk}/unicorn/lib/unicorn.lib")
 
 find_program(nasm NAMES nasm REQUIRED)
-set(core_dir "${addons}/w9xcore/386")
-set(core_fixture "${repo}/test/addon/win9x-drv/w9xcore/386/payload.asm")
-function(machine_payload name define)
-  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin"
-    COMMAND "${nasm}" -w-other -f bin "-D${define}=1" "-I${core_dir}/"
-      -o "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin" "${core_fixture}"
-    DEPENDS "${core_fixture}" "${core_dir}/w9xcore.asm" "${core_dir}/rmm.asm"
-      "${core_dir}/ios.asm" "${core_dir}/pdb.asm" "${nasm}" VERBATIM)
-  add_custom_target(${name}-payload DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin")
-endfunction()
-machine_payload(rmm RMM_TEST)
-machine_payload(ios TSR_TEST)
-machine_payload(pdb PDB_TEST)
-machine_payload(core CORE_TEST)
-add_dependencies(win95-machine-tests rmm-payload ios-payload pdb-payload core-payload)
-
 include("${CMAKE_CURRENT_LIST_DIR}/../addon/LfnSources.cmake")
 function(addon_fixture name owner source)
   set(driver "${repo}/src/addon/${owner}")
@@ -79,8 +55,6 @@ addon_fixture(pehook win1x-win2x-drv/pehook16-exe pehook16.asm)
 addon_fixture(insignia win3x-win95-drv/insignia-386 insignia.asm)
 addon_fixture(mltitask win3x-win95-drv/mltitask-386 mltitask.asm)
 addon_fixture(lfncmp win9x-drv/w9xlfn/386 w9xlfn.asm)
-addon_fixture(jft win9x-drv/w9xcore/sys jft.asm)
 addon_fixture(lfnjft win9x-drv/w9xlfn/386 w9xlfn.asm jft-payload.asm)
-addon_fixture(krnl win3x-win95-drv/krnlexec-sys krnlexec.asm)
 
 addon_fixture(tmrcmp win9x-drv/w9xtimer/386 w9xtimer.asm)

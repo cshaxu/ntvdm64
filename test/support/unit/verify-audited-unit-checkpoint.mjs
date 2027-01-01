@@ -17,8 +17,7 @@ import { verifyCTest } from './verify-unit-ctest.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 
-export function unitMedia(view, inputs) {
-    if (includesOwner('addon')) inputs.set('WINNT/SYSTEM32/NTIO.SYS', null);
+export function unitMedia(view) {
     if (view && unitPublication().keys['classifier-media']) {
         for (const {stamp, digest} of publishedProof('classifier-media').inputs) {
             const [file] = stamp;
@@ -29,13 +28,13 @@ export function unitMedia(view, inputs) {
     return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
 }
 
-export async function unitGate(root, limit, inputs, write = console.log, persist = false) {
+export async function unitGate(root, limit, write = console.log, persist = false) {
     const foundation = scope === 'all' ? await checkFoundation(root, limit, write) : undefined;
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
             deadline('start', 'L0', gate.id);
             try {
-                gate.summary = {...await runUnitCheckpoint(root, submit, write, limit, persist, inputs), foundation};
+                gate.summary = {...await runUnitCheckpoint(root, submit, write, limit, persist), foundation};
             } finally {
                 deadline('finish', 'L0', gate.id);
             }
@@ -77,7 +76,7 @@ function hostTime() {
 
 function sum(items, value) { return items.reduce((total, item) => total + value(item), 0); }
 
-async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist, inputs) {
+async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist) {
     const queueReadyMs = Date.now();
     const before = hostTime();
     const start = performance.now();
@@ -104,7 +103,7 @@ async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist, inpu
         ...exact && !publishedProof('ctest-shared-source').plans[0].tests.some(test => includesOwner(test.name.split('.')[0])) ? [] : [ctest],
         ...includesOwner('addon') ? [{name:'addon', priority:unitLayer('addon'), async run(root) {
             const { verifyAddon } = await import('../../addon/verify-units.mjs');
-            return verifyAddon(root, {inputs});
+            return verifyAddon(root);
         }}] : [],
         ...native.selectedCases.length ? [host] : [],
         ...Object.keys(plan).length ? [replay] : []
@@ -259,8 +258,7 @@ function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared,
         ...item,
         disposition: item.reused ? 'reused' : 'executed',
         lane: lane.name === 'native-host' ? (item.profile ? 'native-contracts' : 'host-objects') : lane.name,
-        cpuProfile: lane.profiles?.[index] ?? lane.cpuProfile ?? 'shared',
-        ...(item.suite === 'w9xfat-provider-unit' ? {images: ['W9XFAT.DLL']} : {})
+        cpuProfile: lane.profiles?.[index] ?? lane.cpuProfile ?? 'shared'
     })));
     outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
     outsideSelection.push(...(report.compileOnly ?? []).map(profile => ({
@@ -335,7 +333,7 @@ if (import.meta.main) {
     const { OutputRoot } = fixtureOptions(['OutputRoot']);
     const limit = await prepareSuiteDesktop();
     delete process.env.NTVDM_TEST_MEDIA;
-    const gate = await unitGate(OutputRoot, limit, undefined, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
+    const gate = await unitGate(OutputRoot, limit, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
     deadline('queue', 1);
     await runGatePlan([gate], limit);
     console.log('unit-summary', JSON.stringify(gate.summary));

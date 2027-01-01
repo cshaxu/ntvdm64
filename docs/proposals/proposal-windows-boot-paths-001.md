@@ -20,7 +20,8 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 
 ## Sequence
 
-1. S1 inventory old and new consumers, media identities and gaps.
+1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
+   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S6.
 2. S2 establish installation regressions and a common reversible kit.
    Prove each required driver is installed by Setup. Supply the host DLLs
    beside the boot runtime. Verify the LFN and timer bindings on each
@@ -33,11 +34,9 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    to reboot signaling.
 5. S5 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-6. S6 remove superseded drivers, old win95-setup and exclusive consumers
-   from source, build, packaging, tests, manifests, release and guides.
-   Target W9XCORE.SYS/.386, W9XFAT.SYS/.DLL and KRNLEXEC.SYS. Check
-   SFTCON.SYS against remaining Windows 3.x users before retirement.
-   Migrate independent acceptance assertions before dropping an old path.
+6. S6 retire the old win95-setup kit and remaining legacy launch fixtures.
+   Preserve useful CAB preparation and independent checks. Confirm that
+   no supported installer requires the six images retired in S1.
 7. S7 run fresh installations in L5 and the installed-system matrix.
    Preserve audio, LFN, two DOS VMs, input, display, persistence and
    shutdown. Validate retained Win3.x paths, double publication, Large,

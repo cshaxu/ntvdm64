@@ -825,14 +825,6 @@ const profiles = {
         })],
         after: ['src/vdmredir-dll/mvdm_redirector_dll_entry.c']
     },
-    'w9xfat-provider-unit': {
-        component: 'addon',
-        cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/,
-            /failed scan rollback, oversize rejection/, /mapped sector write\/readback/], {
-            args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
-        })],
-        after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
-    },
     'softpc-sync': {
         worker: true, component: 'lib', target: 'softpc-sync-test.exe',
         after: ['src/lib/base/sync.c', 'src/lib/base/win32/sync.c',

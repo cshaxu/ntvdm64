@@ -9,4 +9,4 @@ and Windows 3.x on L4, and Windows 9x on L5. L4 and L5 use VDMBOOT and
 VDMFAT. Neither depends on a host drive profile.
 
 The guest tree copier and setup VxD helpers have separate consumers.
-See the [W9XFAT contract](fat-addon.md) for the addon test boundary.
+See the [retired driver archive](../../../docs/etc/evidence/t521-s1.md).

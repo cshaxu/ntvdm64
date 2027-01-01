@@ -302,19 +302,16 @@ for routine publication. Review the resulting files and verify the
 manifest and applicable tests. This does not expand the scope of
 source changes or supersede an explicit publication hold.
 
-Owner clarification 2026-12-04: addon-only work, including W9XFAT, does not
+Owner clarification 2026-12-04: addon-only work does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then
 commit/push. If the work changes any of the thirteen host product components,
 apply the host delivery and Full rules above. Addon acceptance must still
 identify the actual published binaries and preserve original guest inputs.
 
-FAT compatibility is owned by two addon components: `w9xfat-sys` produces
-W9XFAT.SYS and `w9xfat-dll` produces the x86 W9XFAT.DLL. Publish separate
-source/tool receipts for both in `assets/release/addon-manifest.json`; retire
-FATADD.SYS/FATADD.DLL from that output. Neither belongs to the thirteen host
-components, the shared host installation, or assets/WINNT.zip. The win95-setup tools consume the
-paired images from assets/release.
+Publish VDMBOOT.COM and VDMFAT.DLL as addons with separate receipts in
+assets/release/addon-manifest.json. Keep retired driver images out of
+publication. See the [T521 record](../etc/evidence/t521-s1.md).
 
 ## Production-file Full checkpoint
 

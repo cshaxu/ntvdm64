@@ -289,7 +289,7 @@ final-exit.before.png仍显示桌面，不能声明正常退出。配置、输�
 
 ## 外挂独立构建与边界回归
 
-新增可重复构建入口和 [原生契约说明](../../../../test/integration/private-drives/fat-addon.md)。
+新增可重复构建入口和 [原生契约说明](../t521-retired-drivers.zip)。
 最终原生测试通过Unicode路径/OEM437名字、真实文件写入读回、私有引导数据
 持久化、分区/BPB保护、拒绝文件增长/FAT修改，以及非法CHS和INT25扇区偏移
 回绕负对照。移除两个新增请求边界检查的诊断副本在同测试第50行失败，

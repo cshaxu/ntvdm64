@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T521 Win9x Setup inventory](evidence/t521-s1.md).
+[T521 Win9x Setup inventory](evidence/t521-s1.md) and [retired driver ZIP](evidence/t521-retired-drivers.zip).
 
 [T520 host drive retirement](evidence/t520-drives.md).
 

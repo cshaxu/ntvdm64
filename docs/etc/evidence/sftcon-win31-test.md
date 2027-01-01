@@ -9,8 +9,8 @@ SFT data field. It does not modify NTDOS/NTIO files or original guest source,
 or promote a production release. Active T485 audit work and unrelated edits
 remain separate and unchanged by this experiment.
 
-Sources: [driver](../../../src/addon/win3x-drv/sftcon-sys/sftcon.asm),
-[contract](../../../src/addon/win3x-drv/sftcon-sys/README.md),
+Sources: [driver](t521-retired-drivers.zip),
+[contract](t521-retired-drivers.zip),
 `test/integration/sftcon_probe.asm` (fe9c5acb87),
 `test/integration/verify-sftcon.mjs` (fe9c5acb87).
 

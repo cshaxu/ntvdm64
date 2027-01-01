@@ -4,7 +4,7 @@ import path from 'node:path';
 import { buildEnvironment, fixtureOptions, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson }
     from '../support/fixture-process.mjs';
 import { checkedPath } from '../support/output-path.mjs';
-import { buildMachine, machine, machineBuild, runMachine } from './machine/machine.mjs';
+import { buildMachine, machine, machineBuild } from './machine/machine.mjs';
 
 import { verifyAddonTools } from './tools-exe/verify-tools.mjs';
 
@@ -124,23 +124,8 @@ async function verifyVdds(signal, pipe) {
     return cases;
 }
 
-async function verifyInstructions(output, build, pipe, signal, inputs) {
-    const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
+async function verifyInstructions(fixtureSha256, pipe, signal) {
     const cases = [];
-    for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
-        const started = performance.now();
-        const out = path.join(output, name + '-instructions');
-        const receipt = await observe(out, capture => runMachine({ Case: name, out, build, capture, signal,
-            ntio: inputs?.get('WINNT/SYSTEM32/NTIO.SYS'),
-            Driver: name === 'compat' && unitInput(path.join(compatBuild, image)),
-            Listing: name === 'compat' && unitInput(path.join(compatBuild, 'w9xcore-sys.lst')) }));
-        cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
-            images: [image], elapsedMs: Math.round(performance.now() - started),
-            inputs: pipe ? undefined : [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
-                { id: 'payload', sha256: receipt.payloadSha256 }] });
-    }
-
-    const { fixtureSha256 } = build;
     const payloads = [];
     function add(name, mode, image, payload, marker) {
         payloads.push({name, mode, image, payload: unitInput(payload), marker});
@@ -154,24 +139,13 @@ async function verifyInstructions(output, build, pipe, signal, inputs) {
         const payload = path.join(repo, 'assets/test/dos', file);
         add(name, 'mouse', 'MOUSE.DRV', payload, 'fixture exit=0 ' + marker);
     }
-    for (const [id, target] of [['w9xfat', 'w9xfat-sys'], ['sftcon', 'sftcon']]) {
-        const name = id.toUpperCase();
-        const payload = path.join(repo, 'build/.ninja/addon', target, name + '.SYS');
-        add(id + '-device-request', id, name + '.SYS', payload,
-            'PASS ' + name + ' DOS request, duplicate refusal and initialization');
-    }
     for (const [id, mode, image, marker] of [
         ['pehook', 'pehook', 'pehook16.exe', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
         ['insignia', 'insignia', 'insignia.386', 'PASS INSIGNIA mouse query and VM registration lifetime'],
         ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation, waits and notification status'],
         ['tmrcmp', 'tmrcmp', 'w9xtimer.386', 'PASS TMRCMP98 initialization, rollback, epoch and register preservation'],
         ['lfncmp', 'lfncmp', 'w9xlfn.386', 'PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages'],
-        ['jft', 'jft', 'w9xcore.sys', 'PASS COMPAT95 JFT allocation, DOS migration, rollback, lifecycle tokens and dispatch'],
-        ['lfnjft', 'lfnjft', 'w9xlfn.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration'],
-        ['rmm', 'rmm-unit', 'w9xcore.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
-        ['core', 'core-unit', 'w9xcore.386', 'PASS W9XCORE reservation, hook order, partial initialization and diagnostics'],
-        ['pdb', 'pdb-unit', 'w9xcore.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
-        ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
+        ['lfnjft', 'lfnjft', 'w9xlfn.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration']
     ]) {
         add(id + '-instructions', mode, image, path.join(machineBuild, id + '.bin'), marker);
     }
@@ -219,30 +193,21 @@ const scenarios = {
     'pif-root': ['relocated PIF and invalid options', 'partial relocation or mutation after rejection'],
     szdd: ['boundary lengths and existing outputs', 'expand round trip mismatch or overwrite'],
     winpath: ['literal paths and Win3.1 PROGMAN.INI variants', 'incorrect replacement, DBCS discovery or conflict acceptance'],
-    'compat-instructions': ['real-mode image, listing offsets and NTIO', 'DOS driver initialization, vector or request failure'],
-    'ios-instructions': ['IOS instruction image', 'invalid IOS initialization or service dispatch'],
     'mouse-real': ['M101TEST.COM', 'real-mode mouse dispatch failure'],
     'mouse-reflector': ['M31TEST.COM', 'mouse reflection mismatch'],
     'mouse-reentry': ['M31REENT.COM', 'nested mouse callback corruption'],
     'mouse-previous-owner': ['M31PM.COM', 'previous mouse owner not restored'],
-    'w9xfat-device-request': ['W9XFAT.SYS requests', 'invalid initialization or duplicate device acceptance'],
-    'sftcon-device-request': ['SFTCON.SYS requests', 'invalid initialization or duplicate device acceptance'],
     'pehook-instructions': ['PEHOOK16 classification and launch vectors', 'wrong target, parameters or refusal'],
     'insignia-instructions': ['mouse query and VM registration', 'incorrect response or registration lifetime'],
     'mltitask-instructions': ['generation, admission and notification vectors', 'stale VM admitted or wait status lost'],
     'tmrcmp-instructions': ['timer setup and rollback', 'epoch or register corruption'],
     'lfncmp-instructions': ['INT 21h and volume/source buffers', 'wrong routing or buffer ownership'],
-    'jft-instructions': ['DOS migration and PSP handles', 'allocation or lifecycle rollback failure'],
     'lfnjft-instructions': ['exit token and predecessor chain', 'wrong VM identity or client restoration'],
-    'rmm-instructions': ['adapter views, caller and VM pairs', 'invalid pairing, chaining or bounds'],
-    'core-instructions': ['reservation, hook ordering and partial initialization', 'bad diagnostics or rollback'],
-    'pdb-instructions': ['PSP chain and cache layouts', 'invalid acceptance or flag corruption'],
-    'krnl-instructions': ['kernel NE image and six mutations', 'invalid NE contract accepted'],
     'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
     'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
 };
 
-export async function verifyAddon(root, {pipe = true, inputs} = {}) {
+export async function verifyAddon(root, {pipe = true} = {}) {
     const start = performance.now();
     const signal = AbortSignal.timeout(600000);
     const output = checkedPath(root, {buildOnly:true});
@@ -251,7 +216,7 @@ export async function verifyAddon(root, {pipe = true, inputs} = {}) {
     const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
     const cases = [...await verifyVdds(signal, pipe), ...await verifyAddonTools(path.join(output, 'vectors'), signal, pipe),
-        ...await verifyInstructions(output, {fixtureSha256}, pipe, signal, inputs)];
+        ...await verifyInstructions(fixtureSha256, pipe, signal)];
     signal.throwIfAborted();
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];
     const elapsedMs = Math.round(performance.now() - start);

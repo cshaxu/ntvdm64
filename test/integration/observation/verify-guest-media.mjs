@@ -31,11 +31,11 @@ function readGuestReceipts(receipts) {
     return hashes;
 }
 
-export function verifyGuestMedia(packageRoot, receipts, admitted, inputs) {
-    function sample(file, member) {
+export function verifyGuestMedia(packageRoot, receipts, admitted) {
+    function sample(file) {
         const bytes = fs.readFileSync(file);
         const value = hashBytes(bytes);
-        if (inputs?.has(member)) inputs.set(member, {bytes, sha256:value});
+
         admitted?.set(fs.realpathSync.native(file), {digest:value.toLowerCase()});
         return value;
     }
@@ -68,7 +68,7 @@ export function verifyGuestMedia(packageRoot, receipts, admitted, inputs) {
         else if (!configurable.has(key)) {
             // VCDEX is built by the host package. The archive takes precedence over historical receipts.
             const expected = key === opticalPath && optical.length ? optical[0].Sha256 : entry.sha256;
-            if (sample(target, entry.path) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
+            if (sample(target) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
             else ++checked;
         }
     }
@@ -84,7 +84,7 @@ export function verifyGuestMedia(packageRoot, receipts, admitted, inputs) {
         if (!isFile(target) || sample(target) !== digest) failures.push('missing or mismatched receipt file: ' + key);
         else ++checked;
     }
-    if (inputs) for (const [name, input] of inputs) assert(input, 'Unresolved unit input ' + name);
+
     assert(!failures.length, failures.join('\n'));
     return 'PASS guest media: ' + checked + ' archive/declared host identities; configuration excluded';
 }

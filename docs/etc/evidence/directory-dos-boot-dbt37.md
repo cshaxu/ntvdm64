@@ -35,7 +35,7 @@ The host package is identified separately by file hashes.
    original kernel files. Only the experimental root got the listed startup
    configuration, HOST, END and probes.
 2. Assemble below in scratch with NASM and the x86 MinGW compiler. Supply the
-   absolute include directory for the pinned [W9XFAT source](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c).
+   absolute include directory for the pinned [W9XFAT source](t521-retired-drivers.zip).
    This is the original experiment recipe, not a production build entry.
 
 ~~~text

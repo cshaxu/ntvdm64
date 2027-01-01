@@ -235,10 +235,8 @@ For Windows 1.01 and 2.03 run the [media and installation tests](integration/ear
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
-For offline Win95 configuration give
-`test/integration/tools/setup/verify-win95-setup-profile.mjs` a fresh short
-`--build-root` for its PIF fields. The launch input preparation check
-`test/integration/setup/verify-guest-launch-inputs.mjs` uses its own disposable stage.
+For Win9x use the registered VDMBOOT tests. The old NTDOS setup
+fixtures refer to [retired images](../docs/etc/evidence/t521-s1.md).
 
 ## Integration tests
 

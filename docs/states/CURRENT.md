@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S1 P1, Ordinary |
+| Identifier Mode | Numeric T521 S1 P2, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | Owner admitted T521 after T520 S4 P4. |
-| Objective | Audit drivers, media and L5. |
-| Non-goals | No product or guest changes. |
+| Admission And Approval | Owner approved archiving and retiring four driver families in S1. |
+| Objective | Archive and retire SFTCON, KRNLEXEC, W9XCORE and W9XFAT. |
+| Non-goals | No host, guest OS, shared driver or Setup migration changes. |
 | Reference Baseline | 531b91fa0b, release 0.0.520, protocol 84. |
-| Files And ABI Surface | S1 inventory and plan only. No ABI change. |
+| Files And ABI Surface | Addon source, fixtures, build and release. No host ABI change. |
 | Applicable Rules | All project rules. |
-| Verification | Trace Setup through L5. |
+| Verification | Check ZIP against Git, publish addon, verify L0 and documentation. |
 | Expected Markers | [Inventory](../etc/evidence/t521-s1.md) and ordered retirement plan. |
 | Asset Needs | Read-only pwin95, pwin98, pwinme. |
 | Reporting Requirements | Separate media, Setup and L5. |
 | Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Driver and edition inventory. |
+| Exit Criteria | Verified archive, four families removed and surviving addon coverage intact. |
 | Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
 
 ## T520 Closure Record

@@ -17,7 +17,7 @@ evidence for each, even if their causes are unrelated.
 ## W9XFAT baseline
 
 Reduce the cost of directory-backed FAT16 sector transfers in
-[w9xfat.c](../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c). Preserve live
+[w9xfat.c](../etc/evidence/t521-retired-drivers.zip). Preserve live
 host folder changes, guest drive mappings and the private disk boundary.
 
 At c04b874ed, transfer_sectors calls refresh even for one sector. Refresh
@@ -88,7 +88,7 @@ providers.
 
 ## Acceptance
 
-- Extend the [native contract](../../test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c)
+- Extend the [native contract](../etc/evidence/t521-retired-drivers.zip)
   with deterministic scaling checks, reference sector bytes, live mutations,
   failure and retry, multi-volume isolation and near-capacity cases.
 - Compare cold and repeated MBR, VBR, FAT, directory and data requests,

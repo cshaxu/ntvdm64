@@ -40,7 +40,7 @@ bc0f7bfdce986a650b4fe1c47b86ccdaadb27eced9938a773c9c23841826ec50 vdmboot.asm
 
 ## Reproduction
 
-Apply geometry.diff to a scratch copy of [W9XFAT](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c)
+Apply geometry.diff to a scratch copy of [W9XFAT](t521-retired-drivers.zip)
 (SHA256 9f24e2bff71b8e746d247164282a85a8835d1d98403d20c295d979309bcaed73).
 Use CRLF for guest text files. Build in that directory with
 `nasm -f bin vdmboot.asm -o VDMBOOT.COM` and

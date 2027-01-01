@@ -28,7 +28,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [machine.mjs](../../../test/addon/machine/machine.mjs) | 已合并 | L0 与原始样本共用 addon 指令夹具 |
-| [verify-machine.mjs](../../../test/integration/addon/verify-machine.mjs) | 专项 |  |
+| [verify-machine.mjs](t521-retired-drivers.zip) | 专项 |  |
 
 ## test/integration/audio-output
 
@@ -245,7 +245,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-wow32-dynamic-host-surface.mjs](../../../test/integration/observation/verify-wow32-dynamic-host-surface.mjs) | 中候选 |  |
 | [verify-wow32-registration-surface.mjs](../../../test/support/verify-wow32-registration-surface.mjs) | 中候选 |  |
 | [w9x-indicator.mjs](../../../test/integration/observation/w9x-indicator.mjs) | 配套 |  |
-| [win95-bootlogo-sampling.mjs](../../../test/integration/observation/win95-bootlogo-sampling.mjs) | 配套 |  |
+| [win95-bootlogo-sampling.mjs](t521-retired-drivers.zip) | 配套 |  |
 | [wow-mine-session.mjs](../../../test/integration/observation/wow-mine-session.mjs) | 配套 |  |
 | `03b1253c4c:test/integration/observation/xms_repeat.bat` | 配套 |  |
 
@@ -261,7 +261,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | `build-device-map-query.cmd` (T520 retired) | 配套 |  |
-| [build-fat-addon.cmd](../../../test/integration/private-drives/build-fat-addon.cmd) | 配套 | 是 |
+| [build-fat-addon.cmd](t521-retired-drivers.zip) | 配套 | 是 |
 | `build-guest-paths.cmd` (T520 retired) | 配套 |  |
 | [build-guest.cmd](../../../test/integration/private-drives/build-guest.cmd) | 配套 |  |
 | `03b1253c4c:test/integration/private-drives/build-native-launch.cmd` | 配套 |  |
@@ -367,7 +367,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [Test-AddonBackdatedInputs.mjs](../../../test/integration/tools/build/Test-AddonBackdatedInputs.mjs) | 工具 |  |
+| [Test-AddonBackdatedInputs.mjs](t521-retired-drivers.zip) | 工具 |  |
 | [Test-BuildHygiene.mjs](../../../test/integration/tools/build/Test-BuildHygiene.mjs) | 工具 |  |
 | [Test-PublicationBoundary.mjs](../../../test/integration/tools/build/Test-PublicationBoundary.mjs) | 工具 |  |
 | [verify-build-tools.mjs](../../../test/integration/tools/build/verify-build-tools.mjs) | 工具 |  |
@@ -508,9 +508,9 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-win31-groups.mjs](../../../test/integration/verify-win31-groups.mjs) | 中候选 |  |
 | [verify-win31-mouse-mocks.mjs](../../../test/integration/verify-win31-mouse-mocks.mjs) | 中候选 |  |
 | `verify-win31-patinvert.mjs` | 中候选 |  |
-| [verify-win95-bootlogo.mjs](../../../test/integration/verify-win95-bootlogo.mjs) | 大增量 |  |
-| [verify-win95-loader.mjs](../../../test/integration/verify-win95-loader.mjs) | 专项 |  |
-| [verify-win95-rmm.mjs](../../../test/integration/verify-win95-rmm.mjs) | 大增量 |  |
+| [verify-win95-bootlogo.mjs](t521-retired-drivers.zip) | 大增量 |  |
+| [verify-win95-loader.mjs](t521-retired-drivers.zip) | 专项 |  |
+| [verify-win95-rmm.mjs](t521-retired-drivers.zip) | 大增量 |  |
 | `03b1253c4c:test/integration/verify-window-mouse.mjs` | 中候选 |  |
 | `ed8cc08592:test/integration/verify-wow-app-interaction.mjs` | 中候选 |  |
 | [verify-wow-clipboard-transfer.mjs](../../../test/integration/verify-wow-clipboard-transfer.mjs) | 专项 |  |

@@ -1,3 +1,5 @@
+**Historical only.** The [retired drivers](../../docs/etc/evidence/t521-s1.md) are unavailable. Do not run these NTDOS instructions.
+
 # Windows 95, 98 and Me Setup
 
 ## User workflow
