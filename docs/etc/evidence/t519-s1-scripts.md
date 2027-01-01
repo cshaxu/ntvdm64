@@ -78,9 +78,9 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [read-result.mjs](../../../test/integration/lfncmp95/read-result.mjs) | 配套 |  |
-| [verify-jft-lifecycle.mjs](../../../test/integration/lfncmp95/verify-jft-lifecycle.mjs) | 大增量 |  |
-| [verify-jft-migration.mjs](../../../test/integration/lfncmp95/verify-jft-migration.mjs) | 中候选 |  |
-| [verify-win9x-api.mjs](../../../test/integration/lfncmp95/verify-win9x-api.mjs) | 大增量 |  |
+| `5474e97953:test/integration/lfncmp95/verify-jft-lifecycle.mjs` | 大增量 |  |
+| `5474e97953:test/integration/lfncmp95/verify-jft-migration.mjs` | 中候选 |  |
+| `5474e97953:test/integration/lfncmp95/verify-win9x-api.mjs` | 大增量 |  |
 
 ## test/integration
 
@@ -122,7 +122,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [run-windows.mjs](../../../test/integration/nls/run-windows.mjs) | 拆分 |  |
+| `5474e97953:test/integration/nls/run-windows.mjs` | 拆分 |  |
 | `03b1253c4c:test/integration/nls/verify.mjs` | 中候选 |  |
 
 ## test/integration/ntsrv
@@ -279,21 +279,21 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [create-win31-profile.cmd](../../../test/integration/private-drives/create-win31-profile.cmd) | 配套 |  |
 | [disable-setup-vxds.mjs](../../../test/integration/private-drives/disable-setup-vxds.mjs) | 配套 |  |
 | [enable-instance.cmd](../../../test/integration/private-drives/enable-instance.cmd) | 配套 |  |
-| [observe-private-dos.mjs](../../../test/integration/private-drives/observe-private-dos.mjs) | 配套 |  |
-| [observe-win95-exit.mjs](../../../test/integration/private-drives/observe-win95-exit.mjs) | 配套 |  |
+| `5474e97953:test/integration/private-drives/observe-private-dos.mjs` | 配套 |  |
+| `5474e97953:test/integration/private-drives/observe-win95-exit.mjs` | 配套 |  |
 | `prepare-cancel.cmd` (retired in S5) | 配套 |  |
 | `prepare-search-pif.cmd` (retired in S5) | 配套 |  |
 | [prepare-vm-pair.cmd](../../../test/integration/private-drives/prepare-vm-pair.cmd) | 配套 |  |
-| [run-bootlogo.mjs](../../../test/integration/private-drives/run-bootlogo.mjs) | 大增量 |  |
-| [run-dos-version.mjs](../../../test/integration/private-drives/run-dos-version.mjs) | 中候选 | 是 |
+| `5474e97953:test/integration/private-drives/run-bootlogo.mjs` | 大增量 |  |
+| `5474e97953:test/integration/private-drives/run-dos-version.mjs` | 中候选 | 是 |
 | `03b1253c4c:test/integration/private-drives/run-dos.mjs` | 中候选 |  |
-| [run-multivol.mjs](../../../test/integration/private-drives/run-multivol.mjs) | 中候选 | 是 |
-| [run-setup-stage2.mjs](../../../test/integration/private-drives/run-setup-stage2.mjs) | 专项 |  |
-| [run-win31.mjs](../../../test/integration/private-drives/run-win31.mjs) | 中候选 |  |
-| [run-win95.mjs](../../../test/integration/private-drives/run-win95.mjs) | 大增量 | 是 |
+| `5474e97953:test/integration/private-drives/run-multivol.mjs` | 中候选 | 是 |
+| `5474e97953:test/integration/private-drives/run-setup-stage2.mjs` | 专项 |  |
+| `5474e97953:test/integration/private-drives/run-win31.mjs` | 中候选 |  |
+| `5474e97953:test/integration/private-drives/run-win95.mjs` | 大增量 | 是 |
 | `03b1253c4c:test/integration/private-drives/run-worker-pair.mjs` | 中候选 |  |
-| [run-xms.mjs](../../../test/integration/private-drives/run-xms.mjs) | 中候选 | 是 |
-| [verify-mouse-click-order.mjs](../../../test/integration/private-drives/verify-mouse-click-order.mjs) | 大增量 |  |
+| `5474e97953:test/integration/private-drives/run-xms.mjs` | 中候选 | 是 |
+| `5474e97953:test/integration/private-drives/verify-mouse-click-order.mjs` | 大增量 |  |
 
 ## test/integration
 

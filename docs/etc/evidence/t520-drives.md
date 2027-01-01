@@ -97,13 +97,8 @@ ran. The Windows 95, 98 and Me editor groups passed in 70.479,
 
 Only the stale missing-root regression was executed against 0.0.519.
 No separate malformed or valid INI runtime matrix or file-open trace
-is claimed. Production no longer reads this setting. Do not run the
-unregistered historical private-drives, NLS and lfncmp95 scripts against
-this release. Some still construct inert profiles or refer to retired
-helpers. Automated review rejected their wholesale retirement because
-of independent historical coverage. These scripts are outside Large.
-No host drive substitutions were made. Interrupted forensic slots stay
-in the configured temporary root, outside the repository.
+is claimed. Production no longer reads this setting. The unregistered private-drive runners were retired in P3.
+No host drive substitutions were made.
 
 ### S4 P2 cleanup and synchronization
 
@@ -112,8 +107,27 @@ coupled regression, implementation and graph changes. The delivery tool
 removed 404 files (32,680,247 bytes). After consumers exited, removed
 eight owned failure trees without file links, two mirror inventories
 and five review/recovery files. No delivery, scratch or media leases
-remain. One unregistered pre-fix investigation, failed-test-dPGRnI,
-retains 108 directory entries for files, including 44 hard-link entries.
-Automated review declined unlinking the 22 pairs. Keep this isolated
-copy until authorized cleanup of the linked fixture. Reusable win3-proofs
-and shared locks are outside this cleanup. P2 changes documentation only.
+remain. P2 left the linked pre-fix investigation for explicit owner
+disposition. P2 changed documentation only.
+
+### S4 P3 final cleanup
+
+The owner requested complete removal of the remaining mapping-specific
+runners and linked fixture. Checked all 108 names in failed-test-dPGRnI
+against 86 file identities. Each of the 22 two-link files had both names
+inside the owned directory. No external links or reparse points. Removed
+that directory and confirmed no failed-test or T520 scratch remains.
+
+Retired seven private-drive run scripts, three LFNCMP95 launchers and
+the historical NLS launcher. Removed their two callers and the private
+DOS observer with no other consumers. The 14 scripts at 5474e97953
+accounted for 1,623 lines. These historical scenarios depended on
+redirection that no longer exists. They were outside the formal suite.
+Preserved independent payloads, result readers and actual fixture consumers.
+The sole live INI reference is the L1 stale-file regression.
+
+Verified the Full and explicit L0–L5 selections agree on 23 groups.
+Resolved 96 modules from the registered roots and literal imports.
+No references to retired runners in test, tools or src. Registration
+and plan checks passed 26/26. No product or active suite change after
+the P1 Large receipt. No additional publication.

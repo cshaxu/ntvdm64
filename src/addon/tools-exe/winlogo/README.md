@@ -30,8 +30,5 @@ Setup uses only artwork embedded in WINBOOT.SYS. The image is optional.
 The historical Win95 fixture now delegates decoding to this tool; it retains
 only its input/output identity checks, avoiding a second maintained decoder.
 
-Tests: test/addon/tools-exe/winlogo/verify.mjs is registered in the addon unit
-suite. test/integration/private-drives/run-bootlogo.mjs uses the authored
-compat95-logo-tests build target to verify actual DOS palette animation and
-mode-change vector restoration with supplied Win95/Win98/Me artwork. The setup
-media/profile suites cover extraction, deployment and rollback.
+The addon unit suite runs `test/addon/tools-exe/winlogo/verify.mjs`.
+The historical palette animation probe relied on retired private drives.

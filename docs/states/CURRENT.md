@@ -2,27 +2,27 @@
 
 ## Current Work
 
-**Active: M0 T520 S4** Delivered 8192917a74. Large 23/23.
+**Active: M0 T520 S4** Private-drive cleanup complete.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T520 S4 P2, Ordinary |
+| Identifier Mode | Numeric T520 S4 P3, Ordinary |
 | Candidate Proposal | [Drive retirement](../proposals/proposal-retire-host-drive-mapping-001.md) |
 | Original Owner Request | S2–S4, regression first, remove mapping, dual publish and Large. |
 | Admission And Approval | Owner approved S2–S4 after S1. |
-| Objective | Record verified delivery and remaining evidence. |
+| Objective | Remove old runners and scratch. |
 | Non-goals | No VDMBOOT, VDMFAT or user INI changes. |
 | Reference Baseline | S1 4c02159332. C1 zero, C2 1326/5553. |
 | Files And ABI Surface | Host, C2, tests, build graph. |
 | Applicable Rules | All project rules. |
-| Verification | Dual publish and Large. |
-| Expected Markers | 23/23 and both receipts. |
+| Verification | Audit consumers and docs. |
+| Expected Markers | 23 groups, 26 checks pass. |
 | Asset Needs | Isolated package. |
 | Reporting Requirements | Production LOC, C1/C2, outcomes. |
 | Stop Conditions | Host mutation or expanded raw access. |
-| Exit Criteria | Two receipts, unchanged boot stack and all selected groups pass. |
+| Exit Criteria | No old runners or scratch. |
 | Similar-Issue Sweep | CWD, command, OEM, SUBST, disk and fixtures. |
 
 ## S3 Closure Record
