@@ -106,8 +106,7 @@ CMD toolkits provide reversible preparation workflows:
 | --- | --- |
 | [win101-setup](tools/win101-setup) | Prepare Windows 1.01 media and NTDOS profiles. |
 | [win203-setup](tools/win203-setup) | Prepare Windows 2.03 media and NTDOS profiles. |
-| [win3x-setup](tools/win3x-setup) | Prepare or restore Windows 3.0a, 3.1 and Chinese 3.2 media for original Setup on DOS 6.22. |
-| [win9x-setup](tools/win9x-setup) | Prepare 95, 98 or Me media and configure the first VDMBOOT restart. |
+| [windows-setup](tools/windows-setup/README.md) | Patch or restore original Windows 3.x and 9x installation media in place. |
 
 Start with the toolkit's instructions and `APPLY.CMD`; keep the original media
 intact. Installation paths in the screenshots are local test copies, not

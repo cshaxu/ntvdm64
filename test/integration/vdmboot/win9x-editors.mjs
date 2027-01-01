@@ -1,3 +1,4 @@
+import { drivers } from '../boot-media/win9x-handoff.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,18 +13,15 @@ const {version,InstallSource,observer}=fixture;
 const read=file=>fs.readFileSync(file,'latin1');
 const controller='C:\\WINDOWS\\VMTEST.EXE';
 
-function prepare({cwd,c,win,addon,patch}) {
-    const driverDir=version==='95'?path.join(win,'SYSTEM'):c;
-    fs.copyFileSync(addon('W9XTIMER.DLL'),path.join(cwd,'W9XTIMER.DLL'));
-    for(const id of ['W9XLFN','W9XTIMER']){
-        fs.copyFileSync(addon(id+'.386'),path.join(driverDir,id+'.386'));
+function prepare({binary,cwd,c,win,addon,patch}) {
+    const ini=read(path.join(win,'SYSTEM.INI')).toUpperCase().split(/\r?\n/);
+    for(const file of drivers){
+        const root=ini.includes('DEVICE=C:\\'+file);
+        assert(root || ini.includes('DEVICE='+file),'Missing device registration for '+file);
+        const installed=path.join(root?c:path.join(win,'SYSTEM'),file);
+        assert.equal(hashFile(installed),hashFile(addon(file)),installed);
     }
-    if(version==='95'){
-        const ini=path.join(win,'SYSTEM.INI');
-        const base=read(ini).replace(/^device=W9X(?:TIMER|LFN)\.386\r?\n/gim,'');
-        fs.writeFileSync(ini,base.replace(/^device=INSIGNIA\.386\r?$/im,
-            'device=W9XTIMER.386\r\ndevice=W9XLFN.386\r\ndevice=INSIGNIA.386\r'),'latin1');
-    }
+    assert.equal(hashFile(path.join(binary,'W9XTIMER.DLL')),hashFile(addon('W9XTIMER.DLL')));
     if(version==='me'){
         // The DBT47 research disk has two obsolete probe commands. Never send output back to it.
         const auto=path.join(c,'AUTOEXEC.BAT');
@@ -31,7 +29,6 @@ function prepare({cwd,c,win,addon,patch}) {
     }
     prepareLfnPair(c,cwd,patch(''),version==='95');
     if(version==='95')prepareWin95Files(path.join(c,'LFN'));
-    for(const file of ['INSIGNIA.386','MLTITASK.386'])fs.copyFileSync(addon(file),path.join(driverDir,file));
     return {io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
         instance:hashFile(addon('INSIGNIA.386')),multitask:hashFile(addon('MLTITASK.386')),
         timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};

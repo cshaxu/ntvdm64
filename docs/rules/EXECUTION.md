@@ -34,12 +34,13 @@ publication at the other. Never count a failed write as an occupied skip.
 A failed product gate invalidates that build at every selected destination.
 Keep the selected targets stable across verification and rollback.
 
-VDMBOOT.COM, VDMFAT.DLL and VDMBOOT.PIF form the boot runtime.
+VDMBOOT.COM, VDMFAT.DLL, VDMBOOT.PIF and W9XTIMER.DLL form the boot runtime.
 Their build and digests remain in the addon manifest. Host delivery publishes
-all three to assets/release/addon.vdmboot and O:\WINNT\SYSTEM32, includes them in isolated
+the first three to assets/release/addon.vdmboot and the timer to assets/release/addon.drivers,
+installs all four in O:\WINNT\SYSTEM32, includes them in isolated
 packages and restores them together. A first publication must roll back
 to absence on failure. The occupied-runtime exception above still applies.
-Only these three authored addons are exempt from the destination rule below.
+Only these four authored addons are exempt from the destination rule below.
 
 Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
 publication target. Do not publish or copy project `src/addon` products or
@@ -55,7 +56,9 @@ explicitly selected installation PATCH directories outside `O:\WINNT`.
 Owner clarification: tools patch packages are delivered directly from their
 repository directories under tools. Do not create or publish ZIP archives
 for these packages, or maintain a separate package-copy entrypoint. Use the
-existing APPLY/SETUP entrypoints and repository assets/release payloads.
+existing package entrypoints and repository assets/release payloads.
+For Windows 3.x and 9x use only tools/windows-setup/APPLY.CMD and UNAPPLY.CMD.
+The original guest Setup owns installation. Never patch the installed disk in tests.
 Original guest archives and installation CAB media are outside this rule.
 Historical ZIP receipts describe past deliveries, not current instructions.
 

@@ -123,7 +123,7 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const kernel=['IO.SYS','MSDOS.SYS','COMMAND.COM'];
     for(const leaf of kernel) fs.copyFileSync(path.join(dos,leaf),path.join(c,leaf));
     fs.mkdirSync(path.join(c,'TEMP'));
-    const restore = prepareWin3Media(version,path.dirname(c),c);
+    prepareWin3Media(version,path.dirname(c),c);
     fs.writeFileSync(path.join(c,'CONFIG.SYS'),['SWITCHES=/W /F','DEVICE=C:\\HIMEM.SYS /MACHINE:1',
         'FILES=40','BUFFERS=10','LASTDRIVE=C',''].join('\r\n'));
     fs.writeFileSync(path.join(c,'AUTOEXEC.BAT'),['@echo off','set TEMP=C:\\TEMP','path C:\\;C:\\WINDOWS',
@@ -177,7 +177,6 @@ export async function install({c,logs,boot,version,addon,dos}) {
         if(version==='30') execFileSync('expand.exe',[path.join(kit,image),original]);
         assert.equal(hashFile(path.join(win,'SYSTEM',image)),hashFile(original),image);
     }
-    restore();
     fs.rmSync(kit,{recursive:true});
     if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'post setup ms',Math.round(performance.now()-returned));
 }

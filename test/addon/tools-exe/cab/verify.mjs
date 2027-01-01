@@ -65,6 +65,7 @@ export async function cab(argv, remaining, files = toolFiles(false)) {
     assert(cabinets >= 3, 'Continuation was not exercised');
     sameFiles(loc('extracted'), originals);
     sameFiles(loc('re-extracted'), { 'alpha.bin': replacement, 'gamma.txt': replacement, 'beta.dat': originals['beta.dat'] });
+    assert.deepEqual(fs.readdirSync(loc('local-change/files')).sort(), ['one.dat','three.dat']);
     sameFiles(loc('local-extract'), { 'one.dat': replacement, 'three.dat': replacement, 'two.dat': path.join(small, 'two.dat') });
     assert.equal(hashFile(local), hashFile(loc('local-identity/data01.cab')), 'A no-op changed the cabinet');
 

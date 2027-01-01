@@ -36,7 +36,7 @@ typedef struct {
     MEMBER members[MAX_FILES];
     unsigned cabinet_count, member_count;
     char input[MAX_PATH], output[MAX_PATH], files[MAX_PATH], temp[MAX_PATH];
-    BOOL creating;
+    BOOL creating, local;
     MEMBER *adding;
 } SET;
 static unsigned u16(const BYTE *p) { return p[0] | ((unsigned)p[1] << 8); }
@@ -127,8 +127,15 @@ static void * DIAMONDAPI allocate(ULONG size) { return malloc(size); }
 static void DIAMONDAPI release(void *p) { free(p); }
 static INT_PTR DIAMONDAPI fd_open(char *path,int flags,int mode) { int f=-1;_sopen_s(&f,path,flags|_O_BINARY,_SH_DENYNO,mode);return f; }
 static UINT DIAMONDAPI fd_read(INT_PTR f,void *p,UINT n) { return _read((int)f,p,n); }
-static UINT DIAMONDAPI fd_write(INT_PTR f,void *p,UINT n) { return _write((int)f,p,n); }
-static int DIAMONDAPI fd_close(INT_PTR f) { return _close((int)f); }
+/* FDICopy delivers one output at a time, including across cabinet boundaries.
+ * For untouched members validate the decoded length without creating a file. */
+#define COUNT_ONLY ((INT_PTR)-2)
+static __declspec(thread) ULONGLONG decoded;
+static UINT DIAMONDAPI fd_write(INT_PTR f,void *p,UINT n) {
+    if(f==COUNT_ONLY){decoded+=n;return n;}
+    return _write((int)f,p,n);
+}
+static int DIAMONDAPI fd_close(INT_PTR f) { return f==COUNT_ONLY?0:_close((int)f); }
 static long DIAMONDAPI fd_seek(INT_PTR f,long off,int whence) { return _lseek((int)f,off,whence); }
 static FNFDINOTIFY(notify) {
     SET *s=pfdin->pv;char path[MAX_PATH];MEMBER *m;
@@ -136,11 +143,12 @@ static FNFDINOTIFY(notify) {
     case fdintCOPY_FILE:
         m=member(s,pfdin->psz1);
         if(!m || m->extracted)return 0;
+        if(s->local && !m->replacement){decoded=0;return COUNT_ONLY;}
         if(!join(path,s->files,m->name))return -1;
         return fd_open(path,_O_CREAT|_O_EXCL|_O_WRONLY,_S_IREAD|_S_IWRITE);
     case fdintCLOSE_FILE_INFO:
         m=member(s,pfdin->psz1);
-        if(!m || _filelength((int)pfdin->hf)!=(long)m->size){fd_close(pfdin->hf);return FALSE;}
+        if(!m || (pfdin->hf==COUNT_ONLY ? decoded!=m->size : _filelength((int)pfdin->hf)!=(long)m->size)){fd_close(pfdin->hf);return FALSE;}
         if(fd_close(pfdin->hf))return FALSE;
         m->extracted=TRUE;return TRUE;
     case fdintNEXT_CABINET:
@@ -499,6 +507,7 @@ int main(int argc,char **argv) {
     if(!length||length>=MAX_PATH||!CreateDirectoryA(s->output,NULL)){result=2;goto done;}
     if(!join(s->temp,s->output,"temp")||!CreateDirectoryA(s->temp,NULL))goto done;
     if(!creating){
+        s->local=local;
         if(!join(s->files,s->output,"files")||!CreateDirectoryA(s->files,NULL)||!extract(s))goto done;
     }
     if(extracting){ok=TRUE;goto done;}

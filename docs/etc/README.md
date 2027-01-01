@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T521 unified Windows media](evidence/t521-s5.md), [companion PIF](evidence/t521-s4.md) and [XP retail drivers](evidence/t521-s3.md).
+
 [T521 media and handoff](evidence/t521-s2.md).
 
 [T521 Win9x Setup inventory](evidence/t521-s1.md) and [retired driver ZIP](evidence/t521-retired-drivers.zip).

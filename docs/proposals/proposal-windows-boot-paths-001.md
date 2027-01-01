@@ -6,14 +6,12 @@
 ## User path
 
 The user supplies a bootable DOS directory and original installation files.
-Use win9x-setup APPLY on a separate copy, place the prepared kit on the
-directory disk, start VDMBOOT in an exclusive worker and run SETUP.EXE /IS
-manually from DOS. Setup owns IO.SYS, MSDOS.SYS and COMMAND.COM. At the
-first synchronized exit run the media PATCH/SETUP.CMD from the host boot
-folder. Supply the directory backing C and the guest Windows path. This
-is the only driver configuration step. Reopen the same disk after each
-restart. Keep the kit available until installation finishes. No host drive
-substitution, NTDOS graft, preinstalled disk or test-side driver injection.
+Run windows-setup APPLY on the writable media in place. Only changed
+originals receive adjacent .BAK files. PATCH contains new payloads.
+Boot the DOS directory in a dedicated worker and run the original
+SETUP.EXE manually. Setup owns file copying, device registration and
+restart. No post-install command or destination prompt. UNAPPLY restores
+the media. Remove media before verifying independent operation.
 
 Preserve the original operating systems and source media, host, NTDOS,
 INSIGNIA.386 and MLTITASK.386. Keep early Windows on NTDOS and Windows
@@ -23,25 +21,26 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 ## Sequence
 
 1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
-   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S8.
+   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S9.
 2. S2 [rebuild win9x-setup](../etc/evidence/t521-s2.md) from win95-setup.
    Verify reversible mouse CAB preparation and first-restart deployment.
-   Check bindings on each real installation in S5 through S7.
+   Check bindings on each real installation in S6 through S8.
 3. S3 [restore XP retail VCDEX, VJOY and NTVDMD](../etc/evidence/t521-s3.md),
    retain local VDMREDIR and verify both deployment paths.
 4. S4 [recover DOS companion PIF lookup](../etc/evidence/t521-s4.md) and publish VDMBOOT.PIF.
-5. S5 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+5. S5 unify six media profiles, automate driver registration and publish W9XTIMER.DLL.
+6. S6 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
-6. S6 prove Windows 98 and separately SE. Capture the first rejected write
+7. S7 prove Windows 98 and separately SE. Capture the first rejected write
    and verify persisted data after restart before attributing a failure
    to reboot signaling.
-7. S7 prove Me on SPC486 through hardware and system configuration,
+8. S8 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-8. S8 audit remaining legacy fixtures after S2 retired the old kit.
+9. S9 audit remaining legacy fixtures after S2 retired the old kit.
    Preserve useful CAB preparation and independent checks. Confirm that
    no supported installer requires the six images retired in S1.
-9. S9 run fresh installations in L5 and the installed-system matrix.
+10. S10 run fresh installations in L5 and the installed-system matrix.
    Preserve audio, LFN, two DOS VMs, input, display, persistence and
    shutdown. Validate retained Win3.x paths, double publication, Large,
    cleanup and remote synchronization. Report gaps by edition.

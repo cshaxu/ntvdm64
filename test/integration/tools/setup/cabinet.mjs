@@ -1,8 +1,9 @@
 import { addonPath } from '../../../support/release-path.mjs';
+import { execFileSync } from '../../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, runOwned } from '../../../support/fixture-process.mjs';
+import { runOwned } from '../../../support/fixture-process.mjs';
 
 function header(bytes) {
     assert(bytes.length >= 36 && bytes.toString('ascii', 0, 4) === 'MSCF', 'Invalid native cabinet output');
@@ -55,19 +56,22 @@ export function verifyOriginalStreams(source, target) {
 
 export async function verifyCabinetRejection(product, root) {
     const bin = name => addonPath(path.join(product, 'assets/release'),name);
-    const script = path.join(product, 'tools/win9x-setup/PREPARE-CABS.CMD');
+    const script = path.join(product, 'tools/windows-setup');
     const dir = fs.mkdtempSync(path.join(root, 'cab-'));
     const input = path.join(dir, 'input');
     const media = path.join(dir, 'media');
     const cab = bin('CAB.EXE');
     async function reject(name) {
-        const command = cmdLine(script, [media, path.join(dir, name), cab, bin('MOUSE.DRV'), bin('INI.EXE')]);
-        const capture = {};
-        const result = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', command], {
-            windowsVerbatimArguments: true, env: {...process.env, PROFILE:'98'}, capture
-        });
-        assert.equal(result.exit, 1, name + ': ' + capture.stdout + capture.stderr);
-        return capture.stdout;
+        try {
+            execFileSync(process.env.ComSpec, ['/d','/c','APPLY.CMD'], {
+                cwd:script, encoding:'utf8', input:media+'\r\n'
+            });
+        } catch (error) {
+            assert.equal(error.status,4,name);
+            assert(!fs.existsSync(path.join(media,'PATCH')));
+            return error.stdout;
+        }
+        assert.fail('Accepted '+name+' cabinet');
     }
     fs.mkdirSync(input);
     fs.writeFileSync(path.join(input, 'mouse.drv'), Buffer.alloc(10));
@@ -79,6 +83,7 @@ export async function verifyCabinetRejection(product, root) {
     assert(name, 'Synthetic cabinet missing');
     fs.writeFileSync(path.join(input, 'predrv.inf'), '[Setup.CABS.CRC]\r\n' + name + ',65536\r\n');
     await pack(media);
+    fs.copyFileSync(path.join(process.env.NTVDM_TEMP,'fixtures/media/pwin98/SETUP.EXE'),path.join(media,'SETUP.EXE'));
     assert.match(await reject('stale'), /Source checksum mismatch/);
     fs.writeFileSync(path.join(media, name), 'Not a cabinet or signed catalogue');
     await reject('malformed');

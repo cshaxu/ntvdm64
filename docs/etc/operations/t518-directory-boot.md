@@ -14,7 +14,7 @@ from a proposed target manifest.
 
 ## Windows 9x media and boot
 
-S10 uses the [Win3x-derived commands](../../../tools/win9x-setup/README.md)
+S10 uses the [Win3x-derived commands](../../../tools/windows-setup/README.md)
 on source media alone. The starting DOS is the user's choice. Exercise
 DOS 6.22 in an owned directory with each available installer. The release
 numbers in S13–S15 describe installed boot files, never prerequisites.

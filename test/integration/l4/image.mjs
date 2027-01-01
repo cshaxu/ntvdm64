@@ -37,7 +37,7 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
     const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>readInput(view,path.join(testMedia('msdos622'),file)));
     add(repo,'tools/build/guest-media.json');
-    add(repo,'assets/test/dos/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
+    add(repo,'assets/test/dos/END.COM','tools/windows-setup/APPLY.CMD','tools/windows-setup/UNAPPLY.CMD');
     add(repo,'assets/test/host/console-live-snapshot.exe');
     add(path.dirname(observer),'mouse-tools/surface.exe','mouse-tools/probe.exe',
         'mouse-tools/mouse-hook.dll');

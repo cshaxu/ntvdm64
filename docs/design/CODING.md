@@ -61,7 +61,7 @@ frontend-base directly; worker-base does not depend on frontend-base.
 ## Owner-approved independent guest add-on — T435
 
 Use tools/win101-setup and tools/win203-setup for the early NTDOS kits.
-Use tools/win3x-setup for Windows 3.0a, 3.1 and Chinese 3.2 on DOS 6.22.
+Use tools/windows-setup for Windows 3.0a, 3.1 and Chinese 3.2 on DOS 6.22.
 The original guest installer copies both enhanced drivers and the mouse.
 Driver sources remain under src/addon. These are the destinations for
 an independently authored Windows 1.01 INT33 bridge mouse driver. It is not

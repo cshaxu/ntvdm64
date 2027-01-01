@@ -113,7 +113,7 @@ and observer logs. System files remain outside the evidence.
 
 ## Windows 3.x on DOS 6.22
 
-The medium and large suites prepare the [installation](../../../tools/win3x-setup/README.md)
+The medium and large suites prepare the [installation](../../../tools/windows-setup/README.md)
 kits from assets/setups/ewin30.zip, ewin31.zip and pwin32.zip in the
 configured temporary root. On a miss each ZIP is unpacked for one real installation.
 All three use HIMEM 3.07 from pwin32.zip. APPLY patches the extracted
@@ -187,8 +187,8 @@ Installation and continuation after warm restart need separate receipts.
 
 ## Windows 9x installation experiments
 
-Use [Win9x Setup](../../../tools/win9x-setup/README.md) to prepare the
-source. The L5 media test checks all three CAB profiles and the host handoff.
+Use [Win9x Setup](../../../tools/windows-setup/README.md) to prepare the
+source. The L5 media test checks all three CAB profiles and driver registration.
 For a fresh directory disk run the following from the repository.
 
 ~~~cmd
@@ -199,7 +199,7 @@ node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
 
 Select 95, 98 or me. The test copies the starting DOS and the prepared kit
 into an owned stage. It runs SETUP.EXE /IS by default. After the first synchronized restart
-it runs the media PATCH/SETUP.CMD for the default C:\WINDOWS installation. Inspect the private desktop through the
+it checks the drivers and SYSTEM.INI written by Setup itself. Inspect the private desktop through the
 test input and display tools. A warm reboot must return 35. If Setup has marked Restart=Passed but the
 worker did not return 35, the unsynchronized copy is diagnostic only.
 The same applies to failed continuation boots. The private RunRoot/unsynchronized
@@ -213,7 +213,7 @@ For the 95 upgrade kit use -QualifyingMedia with an installed Windows
 
 For paired DOS-box reads add -LfnPair yes to the -Version 95 command
 with -Installed pointing at a clean Chinese Windows 95 installation.
-Use -BootRoot build/.ninja/addon for current candidates. Two programs
+Use the staged SYSTEM32 runtime for current candidates. Two programs
 synchronize after choosing different C and O directories. The test checks
 distinct VM identifiers, code page 936, status and byte contents in both
 receipts. It also checks the missing-file error with a matching 8.3 prefix

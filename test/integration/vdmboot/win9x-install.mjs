@@ -1,6 +1,6 @@
 import { addonPath } from '../../support/release-path.mjs';
 import { shortPattern } from '../../support/output-path.mjs';
-import { configureWindows, dlls, drivers } from '../boot-media/win9x-handoff.mjs';
+import { drivers } from '../boot-media/win9x-handoff.mjs';
 import { prepareSound, installSound } from './win95-sound.mjs';
 import { prepareLfnPair, pairDone } from './lfn-pair.mjs';
 import assert from 'node:assert/strict';
@@ -14,9 +14,9 @@ import { fixtureOptions, hashFile, repo, runOwned, withEvidence, writeJson } fro
 import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { familyMedia, dos622 } from '../boot-media/kernels.mjs';
 
-const { PackageRoot, Observer, RunRoot, Version, DosRoot, Kit, QualifyingMedia, BootRoot, Himem, SetupArgs, AnswerFile, Installed, LfnPair, SoundInstall } =
+const { PackageRoot, Observer, RunRoot, Version, DosRoot, Kit, QualifyingMedia, Himem, SetupArgs, AnswerFile, Installed, LfnPair, SoundInstall } =
     fixtureOptions(['PackageRoot','Observer','RunRoot','Version'],
-        ['DosRoot','Kit','QualifyingMedia','BootRoot','Himem','SetupArgs','AnswerFile','Installed','LfnPair','SoundInstall']);
+        ['DosRoot','Kit','QualifyingMedia','Himem','SetupArgs','AnswerFile','Installed','LfnPair','SoundInstall']);
 if(SoundInstall)assert(SoundInstall==='1'&&Installed&&Version==='95'&&!LfnPair);
 assert(['95','98','me'].includes(Version));
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
@@ -70,37 +70,22 @@ await withEvidence('win9x',RunRoot,async logs=>{
     await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async (stage,bin)=>{
         const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
         fs.mkdirSync(c,{recursive:true});
-        const addon=name=>{
-            if(!BootRoot)return addonPath(release,name);
-            const root=BootRoot;
-            const dir=path.join(root,name.split('.')[0].toLowerCase());
-            return path.join(fs.existsSync(dir)?dir:root,name);
-        };
-        for (const name of ['VDMBOOT.COM','VDMFAT.DLL']) {
-            const source=addon(name);
-            console.log(name,hashFile(source));
-            fs.copyFileSync(source,path.join(cwd,name));
-        }
         prepare(c);
         if(SoundInstall||LfnPair)fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE='+cwd[0].toUpperCase()+'\r\n');
-        if (Installed) {
-            // A continuation gets a fresh host directory. Never repair the guest here.
-            for (const file of dlls) fs.copyFileSync(addonPath(release,file),path.join(cwd,file));
-        }
         if(SoundInstall)prepareSound(c);
         if(LfnPair)preparePair(c,cwd,logs);
         if(LfnPair)writeJson(path.join(logs,'inputs.json'),Object.fromEntries(
             ['A.COM','B.COM','CONFIG.SYS','AUTOEXEC.BAT','MSDOS.SYS','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(file=>[file,hashFile(path.join(c,file))])));
         if(LfnPair)writeJson(path.join(logs,'boot.json'),{
             started:new Date(),hostUptimeSeconds:os.uptime(),
-            boot:hashFile(path.join(cwd,'VDMBOOT.COM')),fat:hashFile(path.join(cwd,'VDMFAT.DLL')),
+            boot:hashFile(path.join(bin,'VDMBOOT.COM')),fat:hashFile(path.join(bin,'VDMFAT.DLL')),
             worker:hashFile(path.join(bin,'ntvdm.exe'))});
         const stop=new AbortController();
         const pairDeadline=performance.now()+180000;
         const report=path.join(logs,'setup.txt');
         let desktop,pid,done=false,step=Installed?2:0;
         const task=runOwned(observer,[path.join(bin,'run16.exe'),cwd,report,'--id='+process.pid,
-            'VDMBOOT.COM',c,'--dedicated-console','--observation-timeout-ms','7200000'],{
+            path.join(bin,'VDMBOOT.COM'),c,'--dedicated-console','--observation-timeout-ms','7200000'],{
             cwd,signal:stop.signal,stdout:report+'.out',stderr:report+'.err',timeout:7215000,
             onSpawn:id=>desktop='NTVDMConsoleTest-'+id,
             env:{...process.env,...ownedDesktop,
@@ -166,7 +151,8 @@ await withEvidence('win9x',RunRoot,async logs=>{
             assert.equal(status,35,'Expected a synchronized warm restart');
             assert(step>=2);
             if (!Installed) {
-                configureWindows(cwd,path.join(c,'KIT'),c,'C:\\WINDOWS');
+                const ini=fs.readFileSync(path.join(c,'WINDOWS/SYSTEM.INI'),'latin1').toUpperCase().split(/\r?\n/);
+                for (const file of drivers) assert(ini.includes('DEVICE='+file),file);
                 for (const file of drivers)
                     assert.equal(hashFile(path.join(c,'WINDOWS/SYSTEM',file)),hashFile(addonPath(release,file)),file);
             }

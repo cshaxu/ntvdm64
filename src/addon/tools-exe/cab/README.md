@@ -15,6 +15,10 @@ cab replace FIRST.CAB NEW-DIRECTORY --replace MEMBER FILE [...]
 cab pack FLAT-DIRECTORY NEW-DIRECTORY [--prefix NAME] [--cab-size BYTES]
 ```
 
+Local replacement validates every decoded member. Only members named by
+--replace need original files on disk for comparison. Unchanged compressed
+streams are preserved in the output cabinets.
+
 Start at the first cabinet of a set. Continuations are read from the same
 directory. Extraction creates `files/`; repacking retains extracted inputs
 there and emits new cabinets alongside them. Outputs must not exist. Failed

@@ -2,28 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T521 S4** DOS companion profiles.
+**Active: M0 T521 S5** Unified Windows installation media.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S4 P1, Ordinary |
+| Identifier Mode | Numeric T521 S5 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Restore XP sibling and search-path PIF discovery. |
-| Admission And Approval | Owner authorized companion profiles and dual publication. |
-| Objective | Pass the profile separately from the application and command tail. |
-| Non-goals | No program-name branching in host code, no NTDOS change. |
-| Reference Baseline | b2c8bfd128, release 0.0.521, protocol 84. |
-| Files And ABI Surface | BaseCheckVDM and boot addon packaging. Existing ABI. |
+| Original Owner Request | One in-place windows-setup for Windows 3.x and 9x. |
+| Admission And Approval | Owner authorized APPLY and UNAPPLY only, automatic Setup driver installation and timer dual publication. |
+| Objective | Use original SETUP and the selected destination without later scripting. |
+| Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
+| Reference Baseline | c3e181cd73, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Media scripts, L4/L5, timer delivery. |
 | Applicable Rules | All project rules. |
-| Verification | [Launcher policy and dual publication](../etc/evidence/t521-s4.md). Large 23/23 passed in t521s4p1d. |
-| Expected Markers | Application, profile and argument tail remain distinct. |
-| Asset Needs | VDMBOOT.PIF beside COM and DLL. |
-| Reporting Requirements | Distinguish configuration discovery from worker isolation. |
-| Stop Conditions | No launch-order changes. |
-| Exit Criteria | Verified dual publication and clean remote synchronization. |
-| Similar-Issue Sweep | Check renamed DOS applications and explicit profiles. |
+| Verification | Media recovery, fresh installation, cold restart, Large. |
+| Expected Markers | Matching installed drivers after media removal. |
+| Asset Needs | Original 3.0, 3.1, Chinese 3.2, 95, 98 and Me. |
+| Reporting Requirements | Separate installed disks and fresh Setup evidence. |
+| Stop Conditions | Preserve user media and existing files. |
+| Exit Criteria | Verified dual publication, remote synchronization and recorded gaps by edition. |
+| Similar-Issue Sweep | Verify prior LFN DLL retirement. |
+
+[S5 P1 verification and open items](../etc/evidence/t521-s5.md)
+
+## S4 Closure Record
+
+[Companion PIF](../etc/evidence/t521-s4.md) at c3e181cd73. Large 23/23 and dual publication passed.
+An ordinary attached COM still uses the shared policy. Explicit PIF requests a new console.
+Physical joystick input and fresh OS installation were outside that acceptance.
 
 ## S3 Closure Record
 
@@ -31,7 +39,7 @@
 
 ## S2 Closure Record
 
-[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S5 through S7.
+[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S6 through S8.
 
 ## S1 Closure Record
 

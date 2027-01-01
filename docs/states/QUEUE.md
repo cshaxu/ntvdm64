@@ -1,7 +1,7 @@
 # Queue
 
 This is the authoritative ordered queue of unnumbered candidate packages.
-T521 S4 is internal to the active task and does not reorder this queue.
+The current Windows media work stays inside the active task.
 Only [Current](CURRENT.md) admits an active task. The lifecycle, USER-object,
 selected classic-DDE and sound/multimedia packages are owner-closed. Remaining candidates retain their relative scope; the table
 ordinal is recomputed for the remaining rows. The [WOW32 program](../history/m0-td-retired-proposal-wow32-production-completion-002.md)

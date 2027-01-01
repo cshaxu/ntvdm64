@@ -235,8 +235,8 @@ For Windows 1.01 and 2.03 run the [media and installation tests](integration/ear
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
-For Win9x the L5 media gate verifies the [VDMBOOT kit](../tools/win9x-setup/README.md)
-against three source copies and a first-restart fixture. Live installations
+For Win9x the L5 media gate verifies the [VDMBOOT kit](../tools/windows-setup/README.md)
+against three source copies, including Setup copy and registration rules. Live installations
 require separate guest evidence.
 
 ## Integration tests
@@ -268,9 +268,11 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 Read-only installed disks live under `<temp-root>/fixtures/vdmboot/`. Select the
 disk root containing DOS and WINDOWS. Never boot the source in place.
-For Windows 3.x and 9x the test stages private copies with the release VDMBOOT.COM, VDMFAT.DLL,
-INSIGNIA.386 and MLTITASK.386. The 9x copies also receive their matching
-long filename and timer drivers.
+Windows 3.x Setup installs the enhanced drivers directly from PATCH.
+The installed Windows 9x disks must already contain the matching released
+enhanced, long filename and timer drivers. The editor harness checks those
+files without repairing them. The batch SYSTEM32 supplies VDMBOOT.COM,
+VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
 
 | Directory | System | First required by |
 | --- | --- | --- |
@@ -487,7 +489,7 @@ overlapping intervals including cleanup. SpanMs also includes gaps.
 Both exclude receipts retained from earlier attempts. Do not sum across
 tiers. The Windows 3.x mode report times five profiles covering eight starts.
 L4 unpacks ewin30, ewin31 and pwin32 from assets/setups and verifies
-in-place win3x-setup media round trips around original SETUP on DOS 6.22. One
+in-place windows-setup media round trips around original SETUP on DOS 6.22. One
 installation per required version uses one execution slot. Its install
 receipt records time separately from the consuming gates. The overall
 elapsed time includes prerequisites. Each consumer uses a private copy

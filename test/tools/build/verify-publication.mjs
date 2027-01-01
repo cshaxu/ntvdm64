@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 // @tool-integration isolated: independent publication and rollback transactions
 import test from 'node:test';
 import { malformedManifests } from '../../support/manifest-vectors.mjs';
@@ -162,8 +163,8 @@ async function verify(out) {
         }
         stamps += stage(addons,file,JSON.stringify(inventory)).toLowerCase();
     }
-    const bootFiles = ['VDMBOOT.COM','VDMFAT.DLL','VDMBOOT.PIF'];
-    for (const file of bootFiles) fs.copyFileSync(path.join(addons,'addon.vdmboot',file),path.join(system,file));
+    const bootFiles = ['VDMBOOT.COM','VDMFAT.DLL','VDMBOOT.PIF','W9XTIMER.DLL'];
+    for (const file of bootFiles) fs.copyFileSync(addonPath(addons,file),path.join(system,file));
     fs.writeFileSync(path.join(out, 'addons.txt'), hashBytes(stamps).toLowerCase());
     const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
@@ -182,7 +183,7 @@ async function verify(out) {
     assert.match(recovery, /Testing second recovery/);
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
     const boot = bootFiles.map(name => path.join(installed,'system32',name));
-    for (const file of boot) assert.equal(hashFile(file),hashFile(path.join(repository,'addon.vdmboot',path.basename(file))));
+    for (const file of boot) assert.equal(hashFile(file),hashFile(addonPath(repository,path.basename(file))));
     for (const file of members) {
         const target = path.join(installed,'system32',path.basename(file));
         if (!bootFiles.includes(path.basename(file)) && fs.existsSync(target))

@@ -7,7 +7,7 @@ import { inventory } from '../tools/setup/media-inventory.mjs';
 
 function prepare(action, kit) {
     execFileSync(process.env.ComSpec, ['/d','/c',action + '.CMD'], {
-        cwd:path.join(repo,'tools','win3x-setup'), input:kit+'\r\n'
+        cwd:path.join(repo,'tools','windows-setup'), input:kit+'\r\n'
     });
 }
 
@@ -24,11 +24,13 @@ function verifyWin3(name, kit, work) {
         ? expand(kit,system+suffix,suffix ? 'old' : 'new')
         : read(kit,system+suffix);
     assert.equal(compressed ? expand(kit,mouse,'mouse') : read(kit,mouse),read(path.join(repo,'assets/release/addon.drivers'),'MOUSE.DRV'));
-    const drivers = name === 'ewin30' ? /4:INSIGNIA\.386\r\n4:MLTITASK\.386\r\n/g :
-        /    1:INSIGNIA\.386\r\n    1:MLTITASK\.386\r\n/g;
+    const disk = name === 'pwin32' ? 'D' : '8';
+    const from = name === 'ewin30' ? '.\\PATCH' : 'PATCH';
+    const prefix = (name === 'ewin30' ? '' : '    ') + disk + ':';
+    const drivers = prefix + 'INSIGNIA.386\r\n' + prefix + 'MLTITASK.386\r\n';
     const inf = read(kit,'SETUP.INF');
-    assert.equal(inf.match(drivers)?.length,name === 'ewin30' ? 2 : 1);
-    assert.equal(inf.replace(drivers,''),read(kit,'SETUP.INF.BAK'));
+    assert.equal(inf.split(drivers).length-1,name === 'ewin30' ? 2 : 1);
+    assert.equal(inf.replaceAll(drivers,'').replace(disk+'='+from+',Patch,INSIGNIA.386\r\n',''),read(kit,'SETUP.INF.BAK'));
     assert.equal(template('').replace('device=INSIGNIA.386\r\ndevice=MLTITASK.386\r\n',''),template('.BAK'));
 }
 
@@ -61,13 +63,13 @@ function verifyMedia(name, source, root, kit, mark) {
         const files = inventory(kit);
         const drivers = ['insignia.386','mltitask.386'];
         const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
-        const expected = [...edits,...edits.map(k=>k+'.bak'),...drivers,'patch',path.join('patch','undo.txt')];
+        const expected = [...edits,...edits.map(k=>k+'.bak'),...drivers.map(f=>path.join('patch',f)),'patch',path.join('patch','undo.txt')];
         // Every original entry must survive. Check all remaining changes in one pass.
         for (const key of Object.keys(before)) assert(Object.hasOwn(files,key),key);
         assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
         for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
         for (const file of drivers)
-            assert.equal(files[file], hashFile(path.join(repo, 'assets/release/addon.drivers', file)));
+            assert.equal(files[path.join('patch',file)], hashFile(path.join(repo, 'assets/release/addon.drivers', file)));
         verifyWin3(name,kit,work);
         assert.throws(()=>prepare('APPLY',kit));
         if (name === 'ewin30') {
@@ -82,7 +84,7 @@ function verifyMedia(name, source, root, kit, mark) {
     } finally {
         fs.rmSync(work, {recursive:true,force:true});
     }
-    return () => {
+    {
         const user = path.join(kit,'PATCH','USER.TXT');
         if (name === 'ewin30') fs.writeFileSync(user,'keep',{flag:'wx'});
         prepare('UNAPPLY',kit);
@@ -93,7 +95,8 @@ function verifyMedia(name, source, root, kit, mark) {
         }
         assert.deepEqual(inventory(kit),before);
         console.log(name, Object.keys(before).length, 'entries restored in place');
-    };
+    }
+    prepare('APPLY',kit);
 }
 
 export function win3Archive(version) {
@@ -125,7 +128,6 @@ export function prepareWin3Media(version, cwd, c) {
         KIT_ZIP:archive, MINI_VGA:version==='31'?path.join(c,'VGAMINI.DRV'):'',
         DOS_ZIP:win3Archive('32'), HIMEM:path.join(c,'HIMEM.SYS')}});
     mark('extract');
-    const restore = verifyMedia(name, source, cwd, path.join(c, 'KIT'), mark);
+    verifyMedia(name, source, cwd, path.join(c, 'KIT'), mark);
     for (const [phase, ms] of Object.entries(durations)) console.log(name, phase, 'ms', ms);
-    return restore;
 }

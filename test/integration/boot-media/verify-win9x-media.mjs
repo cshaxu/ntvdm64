@@ -7,52 +7,16 @@ import { execFileSync } from '../../support/integration-process.mjs';
 import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
 import { verifyOriginalStreams } from '../tools/setup/cabinet.mjs';
-import { configureWindows, dlls, drivers, kit, runSetupScript as run } from './win9x-handoff.mjs';
+import { drivers } from './win9x-handoff.mjs';
 
 const media = {pwin95:'WIN95_03.CAB', pwin98:'CATALOG4.CAB', pwinme:'BASE2.CAB'};
 const release = file => addonPath(path.join(repo, 'assets/release'),file);
 
-function handoff(work, moved, name) {
-    const runtime = path.join(work, 'boot');
-    const disk = path.dirname(moved);
-    const win = path.join(disk, 'WINALT');
-    const system = path.join(win, 'SYSTEM');
-    fs.mkdirSync(system, {recursive:true});
-    fs.mkdirSync(runtime);
-    for (const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(release(file),path.join(runtime,file));
-    for (const file of ['IO.SYS','MSDOS.SYS','COMMAND.COM']) fs.writeFileSync(path.join(disk,file),file);
-    for (const file of ['WIN.COM','WININIT.EXE','WININIT.INI']) fs.writeFileSync(path.join(win,file),file);
-    const ini = path.join(win,'SYSTEM.INI');
-    const original = '[boot]\r\nmouse.drv=mouse.drv\r\n[386Enh]\r\nmouse=*vmouse,msmouse.vxd\r\ndevice=KEEP.386\r\n';
-    fs.writeFileSync(ini,original);
-    const configure = guest => configureWindows(runtime,moved,disk,guest);
-    assert.throws(()=>configure('D:\\WINALT'),e=>e.status===2 && /guest drive C/.test(e.stdout));
-    assert.equal(fs.readFileSync(ini,'latin1'),original);
-    if (name==='pwin95') {
-        const conflict = path.join(runtime,'W9XTIMER.DLL');
-        fs.writeFileSync(conflict,'keep');
-        assert.throws(()=>configure('C:\\WINALT'),e=>e.status===4);
-        assert.equal(fs.readFileSync(conflict,'ascii'),'keep');
-        assert.equal(fs.readFileSync(ini,'latin1'),original);
-        assert.deepEqual(fs.readdirSync(system),[]);
-        fs.unlinkSync(conflict);
-    }
-    configure('C:\\WINALT');
-    const text = fs.readFileSync(ini,'latin1');
-    assert.match(text,name==='pwinme'?/^mouse=VMD\.VXD\r?$/im:/^mouse=\*vmd\r?$/im);
-    if (name==='pwinme') assert.equal(hashFile(path.join(system,'VMD.VXD')),hashFile(path.join(kit,'VMD.VXD')));
-    configure('C:\\WINALT');
-    assert.equal(fs.readFileSync(ini,'latin1'),text);
-    assert.match(text,/^device=KEEP\.386\r?$/im);
-    assert.deepEqual(text.split(/\r?\n/).filter(s=>/^device=/i.test(s)).map(s=>s.slice(7).toUpperCase())
-        .filter(name=>drivers.includes(name)), drivers);
-    for (const file of drivers) assert.equal(hashFile(path.join(system,file)),hashFile(release(file)));
-    for (const file of dlls) {
-        assert.equal(hashFile(path.join(runtime,file)),hashFile(release(file)));
-        assert(!fs.existsSync(path.join(system,file)));
-    }
-    for (const file of ['IO.SYS','MSDOS.SYS','COMMAND.COM']) assert.equal(fs.readFileSync(path.join(disk,file),'ascii'),file);
-    assert(!fs.existsSync(path.join(win,'PATCH')));
+const kit = path.join(repo,'tools/windows-setup');
+function run(cwd, script, folder) {
+    execFileSync(process.env.ComSpec, ['/d','/c',script], {
+        cwd, encoding:'utf8', timeout:120000, input:folder+'\r\n'
+    });
 }
 
 function verifyCrc(original, updated, source, moved) {
@@ -91,7 +55,14 @@ function cabinets(name, source, moved, work) {
             assert.equal(Number(row[2]),mouse);
             assert(!row[3]);
             const setup = fs.readFileSync(file('setupc.inf'),'latin1');
-            assert.doesNotMatch(setup,/VDMBoot\.Files|device=(INSIGNIA|MLTITASK|W9XLFN|W9XTIMER)\.386/i);
+            assert.match(setup,/^VDM.Files=11\r?$/im);
+            assert.match(setup,/^CopyFiles\s*=.*VDM\.Files/im);
+            const sources = fs.readFileSync(file('layout.inf'),'latin1').toUpperCase();
+            for (const driver of drivers) {
+                assert(setup.includes('device='+driver));
+                assert(sources.includes(driver+'=0,PATCH,'+fs.statSync(path.join(moved,'PATCH',driver)).size));
+            }
+            assert(setup.includes('mouse='+(name==='pwinme'?'VMD.VXD':'*vmd')));
             if (name==='pwin95') {
                 assert.match(setup,/^CmdDelete=win\r?\nCmdAdd=win\.com,\/D:F\r?$/m);
                 assert.doesNotMatch(setup,/^esdi_506\.pdr\r?$/im);
@@ -137,11 +108,15 @@ function verify(name, source, root) {
         assert.equal(after[key+'.bak'],digest);
         verifyOriginalStreams(path.join(source,key),path.join(moved,key));
     }
-    for (const f of [...drivers,...dlls]) assert.equal(hashFile(path.join(moved,'PATCH',f)),hashFile(release(f)));
-    assert(!fs.existsSync(path.join(moved,'PATCH/WIN.CMD')));
+    for (const f of drivers) assert.equal(hashFile(path.join(moved,'PATCH',f)),hashFile(release(f)));
+    const files = [...drivers,'CABORIG.TXT','CABNEW.TXT'];
+    if (name==='pwinme') {
+        files.push('VMD.VXD');
+        assert.equal(hashFile(path.join(moved,'PATCH/VMD.VXD')),hashFile(path.join(kit,'VMD.VXD')));
+    }
+    assert.deepEqual(fs.readdirSync(path.join(moved,'PATCH')).sort(),files.sort());
     assert.throws(()=>run(kit,'APPLY.CMD',moved));
     cabinets(name,source,moved,work);
-    handoff(work,moved,name);
     const extra = path.join(moved,'PATCH/USER.TXT');
     if (name==='pwin95') {
         const mini = path.join(moved,'mini1.cab');
@@ -160,9 +135,11 @@ function verify(name, source, root) {
         fs.rmdirSync(path.dirname(extra));
     }
     assert.deepEqual(inventory(moved),before);
+    run(kit,'APPLY.CMD',moved);
+    assert.deepEqual(inventory(moved),after);
     assert.deepEqual(inventory(source),before);
     fs.rmSync(work,{recursive:true});
-    console.log(name,'mouse, original COMMAND.COM, handoff and restoration passed',Math.round(performance.now()-start),'ms');
+    console.log(name,'mouse, original COMMAND.COM, SETUP copy rules and restoration passed',Math.round(performance.now()-start),'ms');
 }
 
 const {MediaRoot,RunRoot} = fixtureOptions(['MediaRoot','RunRoot']);

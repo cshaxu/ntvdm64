@@ -57,7 +57,6 @@ async function bootEditors(profile,stage,binary) {
     const executable = disk.win3 ? name => path.join(testMedia(name === 'EDIT.EXE' ? 'WIN32' : 'DOS'), name) : patch;
     disk.executable = executable;
     fs.cpSync(InstallSource,c,{recursive:true});
-    for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
     const identity=await profile.prepare(disk);
     stageController(disk);
     if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win,audioSource);
@@ -84,7 +83,7 @@ async function bootEditors(profile,stage,binary) {
     const {load='',run='',saveAs}=profile.startup;
     const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
     fs.writeFileSync(saveAs?path.join(c,saveAs):ini,startup,{encoding:'latin1',flag:saveAs?'wx':'w'});
-    const inputs={version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
+    const inputs={version,InstallSource,boot:hashFile(path.join(binary,'VDMBOOT.COM')),fat:hashFile(path.join(binary,'VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3)))};
     try {
         const shutdown=await profile.launch(disk,callbacks=>play(disk,callbacks));
