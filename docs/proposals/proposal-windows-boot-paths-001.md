@@ -1,22 +1,49 @@
-# Windows boot paths and original Setup
+# T521 Win9x original Setup and legacy driver retirement
 
-[Queue](../states/QUEUE.md) candidate. [Current](../states/CURRENT.md)
-controls admission. Carry forward the [T518 record](../history/m0-t518-closure.md)
-and its [installation gaps](../etc/evidence/t518-s10.md).
+[Current](../states/CURRENT.md) · [Admission inventory](../etc/evidence/t521-s1.md)
+· [T518 installation evidence](../etc/evidence/t518-s10.md)
 
-1. Keep Windows 1.01 and 2.03 on NTDOS. Use VDMBOOT and VDMFAT for
-   Windows 3.x on DOS 6.22 and 9x on each installed DOS version.
-2. Share media preparation, observers and expected results. Reconcile
-   W9XLFN and W9XTIMER inputs against actual media and installed systems.
-3. Compare 3.0, 3.1 and Chinese 3.2 for modes, handoff, native EXEC and VM state.
-4. Prove original 95 RTM and OSR2 installation including each cold restart.
-5. Preserve the first rejected 98 write and investigate 98 and SE separately.
-6. Prove Me installation on SPC486. Verify its actual restart and shell behavior.
-7. Compare audio, LFN, DOS boxes, persistence and shutdown on installed systems.
-8. Consolidate reversible media patches and installation instructions.
-9. Publish the verified installation profiles and their required media.
+## User path
 
-Users supply DOS and launch original SETUP from the copied media. Respect
-the boot files installed by Setup. Include retained installation tests in the appropriate
-integration suite. Preserve the host, original systems, NTDOS, INSIGNIA
-and MLTITASK boundaries. No drive substitution or source installation writes.
+The user supplies a bootable DOS directory and original installation files.
+Use win9x-setup APPLY on a separate copy, place the prepared kit on the
+directory disk, start VDMBOOT in an exclusive worker and run SETUP.EXE
+manually from DOS. Setup owns IO.SYS, MSDOS.SYS and COMMAND.COM. Reopen
+the same disk for every restart. Keep the kit available until installation
+finishes. No host drive substitution, NTDOS graft, startup script that
+chooses a DOS version, preinstalled disk or post-install driver injection.
+
+Preserve the original operating systems and source media, host, NTDOS,
+INSIGNIA.386 and MLTITASK.386. Keep early Windows on NTDOS and Windows
+3.x on DOS 6.22 through VDMBOOT. Preserve real mouse, keyboard, native
+handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
+
+## Sequence
+
+1. S1 inventory old and new consumers, media identities and gaps.
+2. S2 establish installation regressions and a common reversible kit.
+   Prove each required driver is installed by Setup. Supply the host DLLs
+   beside the boot runtime. Verify the LFN and timer bindings on each
+   version. Test installed state before any observer can change it.
+3. S3 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+   first desktop and a later cold boot. Verify OSR2 separately with its
+   own media. Never substitute RTM evidence.
+4. S4 prove Windows 98 and separately SE. Capture the first rejected write
+   and verify persisted data after restart before attributing a failure
+   to reboot signaling.
+5. S5 prove Me on SPC486 through hardware and system configuration,
+   restart, first desktop and return to the same system.
+6. S6 remove superseded drivers, old win95-setup and exclusive consumers
+   from source, build, packaging, tests, manifests, release and guides.
+   Target W9XCORE.SYS/.386, W9XFAT.SYS/.DLL and KRNLEXEC.SYS. Check
+   SFTCON.SYS against remaining Windows 3.x users before retirement.
+   Migrate independent acceptance assertions before dropping an old path.
+7. S7 run fresh installations in L5 and the installed-system matrix.
+   Preserve audio, LFN, two DOS VMs, input, display, persistence and
+   shutdown. Validate retained Win3.x paths, double publication, Large,
+   cleanup and remote synchronization. Report gaps by edition.
+
+Use the shared four-slot topological queue, one slot per task, isolated
+desktops and test.ini storage. Keep restart signals, sync outcomes, exit
+codes and next-stage evidence distinct. A missing edition stays open.
+Each P records verification, commit, push and a clean tree.

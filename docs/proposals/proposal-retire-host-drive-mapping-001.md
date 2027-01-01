@@ -1,7 +1,6 @@
 # Retire ntvdm64.ini and host-side private drive mapping
 
-S1 closed at 4c02159332. The owner approved [S2 through S4](../states/CURRENT.md)
-including the coupled mirror reduction and test-first delivery.
+T520 closed after S4 P4 at 531b91fa0b. S1 closed at 4c02159332.
 
 [Delivery and measured differences](../etc/evidence/t520-drives.md).
 

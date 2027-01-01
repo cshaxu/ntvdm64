@@ -15,16 +15,15 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | SoftPC ten shared trees, import and consumer adaptation | [Proposal](../proposals/proposal-shared-ten-001.md) |
-| 2 | VDMBOOT installation profiles and original installers | [Proposal](../proposals/proposal-windows-boot-paths-001.md) |
-| 3 | Add-on driver quality, architecture and source/test ownership review | [Proposal](../proposals/proposal-addon-quality-001.md) |
-| 4 | Whole-system architecture and performance optimization — final quality governance including lib-win32 rebuild | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
+| 1 | Add-on driver quality, architecture and source/test ownership review | [Proposal](../proposals/proposal-addon-quality-001.md) |
+| 2 | Whole-system architecture and performance optimization — final quality governance including lib-win32 rebuild | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
 
 ## Historical dispositions
 
-The owner closed [integration suites](CURRENT.md) and
-admitted [host drive mapping retirement](CURRENT.md).
-The original installer work follows the shared import.
+The owner closed integration suites and [host drive retirement](CURRENT.md).
+The proposed expansion to ten SoftPC trees was cancelled. The four existing
+trees stay in place. [Original Windows Setup and legacy driver retirement](../proposals/proposal-windows-boot-paths-001.md)
+moved to [Current](CURRENT.md).
 
 
 The owner closed the [file access and XP review](CURRENT.md#recent-m0-closures).

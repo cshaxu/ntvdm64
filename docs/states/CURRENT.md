@@ -2,40 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T520 S4** Import SoftPC shared trees unchanged.
+**Active: M0 T521 S1** Win9x Setup and legacy driver retirement.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T520 S4 P4, Ordinary |
-| Candidate Proposal | [Drive retirement](../proposals/proposal-retire-host-drive-mapping-001.md) |
-| Original Owner Request | Import the four shared SoftPC trees verbatim. |
-| Admission And Approval | Owner requested this follow-up. |
-| Objective | Import SoftPC shared trees unchanged. |
-| Non-goals | No VDMBOOT, VDMFAT or user INI changes. |
-| Reference Baseline | d98b636a92. |
-| Files And ABI Surface | Four trees and local CTest adapters. |
-| Applicable Rules | Execution, architecture, coding, source policy and documentation. |
-| Verification | Build, L0, exact tree identities. |
-| Expected Markers | Matching trees and passing L0. |
-| Asset Needs | Shared source and build inputs. |
-| Reporting Requirements | Source, tests and changes. |
-| Stop Conditions | Divergent upstream bytes. |
-| Exit Criteria | Matching trees and passing L0. |
-| Similar-Issue Sweep | Source proofs and test registration. |
+| Identifier Mode | Numeric T521 S1 P1, Ordinary |
+| Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
+| Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
+| Admission And Approval | Owner admitted T521 after T520 S4 P4. |
+| Objective | Audit drivers, media and L5. |
+| Non-goals | No product or guest changes. |
+| Reference Baseline | 531b91fa0b, release 0.0.520, protocol 84. |
+| Files And ABI Surface | S1 inventory and plan only. No ABI change. |
+| Applicable Rules | All project rules. |
+| Verification | Trace Setup through L5. |
+| Expected Markers | [Inventory](../etc/evidence/t521-s1.md) and ordered retirement plan. |
+| Asset Needs | Read-only pwin95, pwin98, pwinme. |
+| Reporting Requirements | Separate media, Setup and L5. |
+| Stop Conditions | Unowned disk, original media write or protected change. |
+| Exit Criteria | Driver and edition inventory. |
+| Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
 
-## S3 Closure Record
+## T520 Closure Record
 
-[Removal and XP comparison](../etc/evidence/t520-drives.md).
-
-## S2 Closure Record
-
-[Red before removal](../etc/evidence/t520-drives.md).
-
-## S1 Closure Record
-
-[Approved audit](../etc/evidence/t520-drives.md).
+[Host mapping retirement and shared refresh](../etc/evidence/t520-drives.md).
+Large 23/23. Later refresh 531b91fa0b passed L0 only, unpublished.
 
 ## T519 Closure Record
 
@@ -254,7 +247,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.519, protocol 84, CCPU and 13 host images including NTVDMD.DLL,
+APP_VERSION 0.0.520, protocol 84, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. See the [T519 product and test boundary](../history/m0-t519-closure.md). T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was

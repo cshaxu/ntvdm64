@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T521 Win9x Setup inventory](evidence/t521-s1.md).
+
 [T520 host drive retirement](evidence/t520-drives.md).
 
 [T518 S11 firmware ownership](evidence/t518-s11.md) and
