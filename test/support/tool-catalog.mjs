@@ -52,22 +52,18 @@ if (import.meta.main) {
     process.send({checks, pid:process.pid});
 }
 
-export async function checkTools(lease, join, products) {
-    const { infrastructure, certify } = await import('./tool-proof.mjs');
+export async function checkTools(lease, join) {
     const batches = new Map();
-    await lease(async () => {
-        const pending = infrastructure(products);
-        for (const group of ['support','tools']) for (const {file, shared} of toolCatalog(process.cwd(), group).physical) {
-            const input = pending(file);
-            if (!input) continue;
-            const key = shared ? 'shared' : file;
-            if (!batches.has(key)) batches.set(key, []);
-            batches.get(key).push(input);
+    for (const group of ['support','tools']) for (const {file, shared} of toolCatalog(process.cwd(), group).physical) {
+        const key = shared ? 'shared' : file;
+        if (!batches.has(key)) batches.set(key, []);
+        batches.get(key).push(file);
+    }
+    await join([...batches.values()].map(files => lease(async () => {
+        const counts = await execute(files);
+        for (const file of files) {
+            assert(Number.isSafeInteger(counts[file]) && counts[file] > 0, 'Incomplete tool contract: ' + file);
+            console.log('EXECUTE', path.relative('test', file), counts[file]);
         }
-    }, 'tool-inputs');
-    // Admit pending batches with more fixture inputs first. No additional reads.
-    const count = work => work.reduce((n, item) => n + (item.inputs ?? 0), 0);
-    const ready = [...batches.values()].sort((a,b) => count(b) - count(a));
-    await join(ready.map(work =>
-        lease(() => certify(work, execute), work.map(({file}) => path.basename(file)).join('+'))));
+    }, files.map(file => path.basename(file)).join('+'))));
 }

@@ -33,20 +33,17 @@ export function entryTime(clock, ready) {
     return start.getTime();
 }
 
-export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leases, entry = 'hot', policy = budgets) {
+export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leases, policy = budgets) {
     const start = entryTime(clock, ready);
     const measured = { base: ready - start };
     const selected = Object.keys(tiers);
     if (checkpoint && !selected.includes('L0')) selected.unshift('L0');
     assert(selected.length && Number.isSafeInteger(finished) && finished >= ready, 'Missing timing data');
-    assert(entry === 'cold' || entry === 'hot', 'Unknown timing profile');
-    const profiles = { base: entry };
-    const limits = { base: policy[entry].base, overhead: 5000 };
+    const profiles = { base: 'cold' };
+    const limits = { base: policy.cold.base, overhead: 5000 };
     for (const tier of selected) {
         assert(/^L[0-5]$/.test(tier), 'Unknown tier ' + tier);
-        const cold = tier === 'L0' ? checkpoint?.reused === 0 :
-            tier === 'L4' ? tiers[tier].Cold === true : entry === 'cold';
-        profiles[tier] = cold ? 'cold' : 'hot';
+        profiles[tier] = tier === 'L4' && !tiers[tier].Cold ? 'hot' : 'cold';
         limits[tier] = policy[profiles[tier]][tier];
         measured[tier] = duration(tier === 'L0' ? checkpoint?.elapsedMs : tiers[tier].ActiveMs);
     }
@@ -132,7 +129,7 @@ export function unitTiming(checkpoint) {
     const { suites, cases, passed, fromLayer, elapsedMs } = checkpoint;
     const result = { fromLayer, passed, wallMs: duration(elapsedMs), cases: cases?.length ?? null, suites };
     if (!passed) return result;
-    assert.equal(sum(suites, 'runs') + sum(suites, 'reused'), cases.length, 'Unit case count mismatch');
+    assert.equal(sum(suites, 'runs'), cases.length, 'Unit case count mismatch');
     result.caseWorkMs = sum(cases, 'elapsedMs');
     result.laneWorkMs = sum(suites, 'elapsedMs');
     result.buildMs = sum(suites, 'buildMs');

@@ -5,7 +5,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { cleanupInputs } from './tool-proof.mjs';
+const cleanupInputs = ['test.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
+    'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
+    'tools/build/DeliveryRetry.cmake', 'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake',
+    'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+    'tools/audit/DeliveryTiming.mjs', 'test/support/output-path.mjs'];
 import { cmake } from './cmake.mjs';
 import { capturedTool, repo, hashBytes, hashFile, withEvidence, withScratchDirectory } from './fixture-process.mjs';
 import { testMedia } from './test-media.mjs';

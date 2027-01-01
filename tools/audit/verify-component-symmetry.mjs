@@ -1,4 +1,5 @@
 // Source ownership complements the configured compiler and registration checks.
+import { readFile } from 'node:fs/promises';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { posix as path } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -145,7 +146,7 @@ for (const name of ['compat-bindings', 'compat-test-bindings', 'mirror-test-bind
   }
 }
 
-export function componentSources(record) {
+export async function componentSources() {
   const files = new Map();
   function visit(dir) {
     for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
@@ -155,15 +156,18 @@ export function componentSources(record) {
       else if (owned.test(file.toLowerCase()) || mirrorTest.test(file.toLowerCase()) || cSource.test(file) ||
           /(?:CMakeLists\.txt|\.(?:cmake|cmd|bat|ps1|m?js|cjs|csv|def|idl|acf|rc|asm|in|py))$/i.test(file) ||
           /opennt/i.test(file)) {
-        const bytes = file.startsWith(vendor) ? '' : readFileSync(root + file);
-        record?.(file, bytes);
-        files.set(file, bytes.toString('utf8'));
+        files.set(file, '');
       }
     }
   }
   visit('src');
   visit('test');
   visit('tools');
+  const pending = files.keys();
+  async function readNext() {
+    for (const file of pending) if (!file.startsWith(vendor)) files.set(file, await readFile(root + file, 'utf8'));
+  }
+  await Promise.all(Array.from({length: 4}, readNext));
   return files;
 }
 
@@ -430,7 +434,9 @@ function mirrorRegistrations(files, failures) {
     .map(([, code]) => code.replace(/#.*/g, '')).join('\n');
   for (const [, file] of graph.matchAll(/\b(test\/(?:mvdm-host|non-mvdm)\/[\w./-]+\.c(?:\.in)?)\b/g))
     if (!files.has(file)) failures.push('missing mirror test source ' + file);
-  const templates = [...graph.matchAll(/(\w*)\$\{\w+\}(\w+)\.c\b/g)];
+  const names = new Set(graph.match(/\w+/g));
+  const direct = new Set(Array.from(graph.matchAll(/(\w+)\.c|\|(\w+)(?=\|)/g), m => m[1] ?? m[2]));
+  const templates = [...graph.matchAll(/(?<!\w)(\w*)\$\{\w+\}(\w+)\.c\b/g)];
   const included = new Set();
   for (const [file, source] of files) {
     if (!mirrorTest.test(file)) continue;
@@ -440,11 +446,11 @@ function mirrorRegistrations(files, failures) {
   for (const file of files.keys()) {
     if (!mirrorTest.test(file) || !file.endsWith('.c') || included.has(file)) continue;
     const role = path.basename(file, '.c');
-    if (graph.includes(role + '.c') || graph.includes('|' + role + '|')) continue;
+    if (direct.has(role)) continue;
     const registered = templates.some(([, start, end]) => {
       if (!role.startsWith(start) || !role.endsWith(end)) return false;
       const key = role.slice(start.length, role.length - end.length);
-      return key && new RegExp('\\b' + key + '\\b').test(graph);
+      return names.has(key);
     });
     if (!registered) failures.push('missing mirror test registration ' + file);
   }
@@ -637,7 +643,7 @@ function parseSource(file, source) {
   return {references: references(file, code), issues, contracts, peers};
 }
 
-export function verifyComponentSymmetry(files = componentSources(), parsed = new Map()) {
+export function verifyComponentSymmetry(files, parsed = new Map()) {
   const contracts = new Set(), peers = [];
   const candidates = new Map(), mirrorInputs = new Map();
   const failures = [], paths = new Map(), pairs = new Set(), generated = new Set(), included = new Set();
@@ -745,7 +751,7 @@ export function verifyComponentSymmetry(files = componentSources(), parsed = new
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const issues = verifyComponentSymmetry();
+  const issues = verifyComponentSymmetry(await componentSources());
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;

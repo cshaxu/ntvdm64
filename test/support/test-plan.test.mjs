@@ -10,8 +10,7 @@ import { checkReplay, registerUnits, planCases, runCaseLanes, unitIdentities } f
 import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
 import { repo } from './fixture-process.mjs';
-import { ctestPlan, publishedCTestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
-    sourceProofInputs } from './unit/ctest-plan.mjs';
+import { ctestPlan, publishedCTestPlan, reconcileCTest, shareSourceChecks } from './unit/ctest-plan.mjs';
 
 import { readSurface, surfaceHash, matchesSurface } from '../integration/observation/surface.mjs';
 import { fileMenuState, verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
@@ -509,11 +508,9 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
     const { registrations, tests } = ctestPlan(listing, include);
     assert.deepEqual(tests, listing.tests);
     const published = {plans:[{architecture:'x86',cache:'bin',tree:'build',tests:listing.tests.map(t =>
-        ({...t,command:[...t.command, 'build/mock']}))}],names:[]};
+        ({...t,command:[...t.command, 'build/mock']}))}]};
     const consume = () => publishedCTestPlan(published, 'x86', 'bin', 'run', include);
     assert.equal(consume().tests[0].command.at(-1),'run/mock');
-    published.names.push(listing.tests[0].name);
-    assert.throws(consume,/Invalid proof/);
     published.plans[0].architecture = 'x64';
     assert.throws(consume,/Unexpected CTest product/);
     const sourcePlan = (tree, name = 'lib.types-layout') => ({
@@ -537,33 +534,6 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
         assert.equal(plan.registrations.size, 1);
     }
     assert.deepEqual(shareSourceChecks(sourcePlan('a', 'lib.other'), sourcePlan('b', 'lib.other')), []);
-    const layout = sourcePlan(path.join(repo, 'scratch'));
-    const layoutKey = () => sourceProofInputs(layout, [layout.tests[0].name], 'cmake.exe');
-    const args = layout.tests[0].command;
-    args[3] = path.join(repo, 'src/lib/verify_types_layout.cmake');
-    args.splice(1, 0, '-DLIB_SYMBOL_POLICIES=', '-DLIB_PROVIDER_EXCLUSIONS=');
-    const original = layoutKey();
-    assert.equal(original.length, 1);
-    args[1] += path.join(repo, 'src/kvm/symbol_policy.cmake');
-    assert.notDeepEqual(layoutKey(), original);
-    args[2] += 'untracked';
-    assert.equal(layoutKey(), undefined);
-    const proofPlan = sourcePlan(path.join(repo, 'scratch'));
-    const [source] = proofPlan.tests;
-    source.command[3] = path.join(repo, 'src/lib/verify_types_layout.cmake');
-    const names = [source.name];
-    const closure = () => sourceProofInputs(proofPlan, names, 'cmake.exe');
-    assert.equal(closure().length, 1);
-    source.command.splice(1, 0, '-DPROGRAM=' + path.join(repo, 'build/image.exe'));
-    assert.equal(closure(), undefined);
-    source.command.splice(1, 1);
-    const proof = {proofKey: 'key', names};
-    for (const stale of [undefined, {...proof, names: []}, {...proof, proofKey: 'old'}]) {
-        assert.deepEqual(reuseSourceProof(proofPlan, names, 'key', stale), []);
-        assert(proofPlan.registrations.has(source.name) && proofPlan.parallel.has(source.name));
-    }
-    assert.equal(reuseSourceProof(proofPlan, names, 'key', proof)[0].reused, true);
-    assert(!proofPlan.registrations.size && !proofPlan.parallel.size);
     assert.throws(() => ctestPlan({...listing, tests: [{...tests[0], name: 'common.vm.a'}]}, include),
         /does not match owner/);
     assert.throws(() => ctestPlan({...listing, tests: [tests[0], tests[0]]}, include));

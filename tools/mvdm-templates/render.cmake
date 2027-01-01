@@ -27,11 +27,9 @@ foreach(unit IN LISTS units)
     message(FATAL_ERROR "Unresolved template in ${unit}")
   endif()
   if(OUTPUT STREQUAL "-")
-    # A pipe on Windows may translate LF to CRLF. Frame each unit as
-    # one hex record so the receiver verifies the original bytes.
     string(CONFIGURE "${body}" rendered @ONLY)
-    string(HEX "${rendered}" bytes)
-    message("${name} ${bytes}")
+    string(LENGTH "${rendered}" size)
+    message("${name} ${size}\n${rendered}")
   else()
     set(target "${OUTPUT}/${name}")
     file(CONFIGURE OUTPUT "${target}" CONTENT "${body}" @ONLY NEWLINE_STYLE LF)

@@ -42,6 +42,7 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    root while retaining the NTDOS setup and launch scripts.
    P5 use the configured root directly for build and test outputs,
    delivery slots, locks and failure evidence.
+   P6 run the foundation and L0 through L3 cold and release case storage.
 7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.

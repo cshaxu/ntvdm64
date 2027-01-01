@@ -1,8 +1,8 @@
 import { signal as deadline } from './SuiteDeadline.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { claim, identity, testRoot, scratchDirectory, releaseScratch } from '../../test/support/output-path.mjs';
+import { claim, identity, testRoot, releaseTestRoot, scratchDirectory, releaseScratch } from '../../test/support/output-path.mjs';
 import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
-import { join, limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
+import { join, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-media.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
@@ -153,21 +153,15 @@ function workspace(tier) {
     return workspaces.get(root);
 }
 const groups = fixturePlan(schedule, manifest);
-const prepare = limitGates(task => task(), gateLimit);
 async function prepareFixtures() {
     const inputs = {};
     for (const [arch, targets] of Object.entries(groups)) for (const target of targets) {
         const receipt = fixtureReceipt(arch, target, {exit: 0});
         if (receipt) inputs[arch + '/' + target] = receipt;
     }
-    await join([
-        prepare(() => run(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
-            ['--verify'], {supervise: true, timeout: 10000})),
-        prepare(async () => {
-            await new Promise(resolve => setImmediate(resolve));
-            checkGuestMedia();
-        })
-    ]);
+    await run(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
+        ['--verify'], {supervise: true, timeout: 10000});
+    checkGuestMedia();
     console.error('Verified private desktop, console and supervised child',
         process.env.NTVDM_SUITE_DESKTOP);
     return inputs;
@@ -197,9 +191,7 @@ async function prepareDelivery() {
     return JSON.stringify({...inputs, readOnly:true});
 }
 
-const fixtures = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
-if (!fixtures) await prepareFixtures();
-prepared('fixtures');
+let fixtures;
 const observer = fs.realpathSync(options.Observer);
 const nativeOptions = [
     ['NativeWorker', 'ntvwm.exe'], ['NativeFrontend', 'ntcon.exe'], ['NativeMonitor', 'ntmon.exe'],
@@ -280,9 +272,20 @@ function checkGuestMedia() {
 prepared('inputs');
 let preparationMs = ms(start);
 try {
-    prepareTestMedia(media, media.some(name => name.startsWith('msdos')) ? workspace('L4') : log, sourceRuntime, ownedMedia, products);
-    prepared('media');
-    const productManifest = verifyPackage(sourceRuntime, products);
+    let productManifest;
+    async function prepareInputs() {
+        if (options.PrepareDelivery === '1') fixtures = await prepareDelivery();
+        else await prepareFixtures();
+        prepared('fixtures');
+        prepareTestMedia(media, media.some(name => name.startsWith('msdos')) ? workspace('L4') : log, sourceRuntime, ownedMedia, products);
+        prepared('media');
+        productManifest = verifyPackage(sourceRuntime, products);
+    }
+    if (schedule.start('unit-tests')) {
+        const { unitGate } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
+        units = await unitGate(report('unit-tests'), gateLimit, console.log, false,
+            [{id:'inputs', tier:'foundation', run:prepareInputs}]);
+    } else await prepareInputs();
     preparationMs = ms(start);
     if (standalone) {
         const lease = claim(sourceRuntime, 'product');
@@ -378,11 +381,7 @@ try {
     }
 
 
-    if (schedule.start('unit-tests')) {
-        const { unitGate } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-        units = await unitGate(report('unit-tests'), gateLimit);
-        jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
-    }
+    if (units) jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     const context = { markCold(tier) { if (!coldTiers.has(tier)) deadline('cold', tier); coldTiers.add(tier); }, setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
@@ -449,8 +448,8 @@ try {
         }
         releaseTestMedia(ownedMedia);
         for (const [root, dir] of workspaces) {
-            if (failures.size) fs.renameSync(dir, report(path.basename(root)));
             releaseScratch(dir);
+            releaseTestRoot(root);
         }
     } finally {
         // Sibling desktop guards watch the same log root until their jobs exit.

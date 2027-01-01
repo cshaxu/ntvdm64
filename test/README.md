@@ -63,21 +63,14 @@ L4=100
 L5=180
 
 [hot]
-Base=4
-L0=10
-L1=10
-L2=15
-L3=20
 L4=45
-L5=180
 ```
 
-Times are positive whole seconds. Cold and hot L5 both have a single
-180 s limit across the active intervals of all L5 tasks. Base covers startup through queue readiness.
-The first suite in a clean output root uses cold entry limits. Detect this
-before allocating the delivery root, independently of the build input lock.
-L0 uses cold when it reuses no unit proofs. L4 uses cold when any selected
-system requires installation. The other tiers follow the entry profile.
+Times are positive whole seconds. Base covers startup through queue readiness.
+Base and L0 through L3 always execute cold, including infrastructure checks
+and the two early Windows script contracts. Release temporary files and
+empty case directories after execution. Only L4 uses the hot override when
+no installation is needed. L5 has a single 180 s limit.
 A solo command has its pure limit plus 5 seconds including Base. Check
 combined tiers independently and charge shared overhead once. The Large
 command retains its 480 second ceiling. Base, active tier and Large
@@ -208,9 +201,8 @@ memory or pipes. Use test doubles for paths, file identity, locks, storage,
 registry and rollback. The isolated supervisor rejects transient writes under
 the configured test root during standalone execution. Keep failure evidence
 and delivery receipts separate from unit execution.
-Only audited deterministic checks can consume `build/.ninja/unit-proofs`.
-Rebuild changed inputs explicitly before testing. The coverage report
-itself cannot authorize reuse.
+Rebuild changed inputs explicitly. The build publishes registrations and
+compiled inputs, never an earlier run in place of selected test cases.
 
 The explicit build publishes both CTest plans, CPU aliases, link and compiler checks together. L0 consumes this selection and never reconstructs build proofs from sources or generated files. Each binary runs on its own
 architecture. Audited Lib/KVM source checks share one successful execution
@@ -252,10 +244,7 @@ recursively. The foundation runs the pure self-checks. L1 basic-tools runs the r
 CLI workflows, physical tool contracts under test/tools/build and support
 fixtures marked // @tool-integration. Use that marker only when the test
 itself observes a real OS or tool boundary. Keep decision logic in L0.
-Release validation uses isolated copies. Each selected self-check must pass or have
-an intact success proof for its declared inputs. See tool-proof.mjs for
-the seven eligible infrastructure checks. Newly discovered contracts run
-by default. Every batch validates its own runtime and runs real tool CLI,
+Release validation uses isolated copies. Run every selected self-check on every invocation. Every batch validates its own runtime and runs real tool CLI,
 DOS and native sessions. Build tool inputs before running the selected tiers.
 Within L1 each active tool process takes one slot in the isolated suite job.
 Only short process-neutral contracts marked `// @tool-integration shared` may share a sequential child.

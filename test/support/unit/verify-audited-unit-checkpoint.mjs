@@ -28,8 +28,8 @@ export function unitMedia(view) {
     return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN16'] : [])];
 }
 
-export async function unitGate(root, limit, write = console.log, persist = false) {
-    const foundation = scope === 'all' ? await checkFoundation(root, limit, write) : undefined;
+export async function unitGate(root, limit, write = console.log, persist = false, preparation = []) {
+    const foundation = scope === 'all' ? await checkFoundation(root, limit, write, preparation) : await runGatePlan(preparation, limit);
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
             deadline('start', 'L0', gate.id);
@@ -42,7 +42,7 @@ export async function unitGate(root, limit, write = console.log, persist = false
     return gate;
 }
 
-async function checkFoundation(out, limit, log) {
+async function checkFoundation(out, limit, log, preparation) {
     const start = performance.now(), cases = [];
     const {keys} = unitPublication();
     const native = await prepareNativeUnits({output:path.join(out,'base'), include:name => name === 'test-support'});
@@ -56,13 +56,14 @@ async function checkFoundation(out, limit, log) {
         name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
     }));
     lanes.push(host);
-    await runGatePlan(lanes.map(lane => ({id:lane.name, tier:'foundation', group:lane.coordinator, run(submit) {
+    const jobs = lanes.map(lane => ({id:lane.name, tier:'foundation', group:lane.coordinator, run(submit) {
         lane.receipt = {name:lane.name};
         if (lane === host) lane.run = () => native.execute(submit);
         return runLane(context,lane);
-    }})), limit);
+    }}));
+    await runGatePlan([...jobs, ...preparation], limit);
     assert(cases.every(row => infrastructureCase(row) && row.input && row.fault));
-    const summary = {selected:unitIdentities(cases).length, reused:cases.filter(row=>row.reused).length,
+    const summary = {selected:unitIdentities(cases).length,
         elapsedMs:Math.round(performance.now()-start)};
     log(JSON.stringify({foundation:summary}));
     return summary;
@@ -211,23 +212,21 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
     assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));
     for (const [index, item] of cases.entries()) {
         assert(item.fault && item.input, 'Missing assertion or input: ' + ids[index]);
-        if (item.reused) assert.match(item.proofKey, /^[a-f0-9]{64}$/);
     }
     const selection = createHash('sha256').update(JSON.stringify(ids.sort())).digest('hex');
     log('Unit selection SHA256', selection);
     const byKind = Map.groupBy(outsideSelection, row => row.kind);
     log('Outside unit execution', Object.fromEntries([...byKind].map(([kind, rows]) => [kind, rows.length])));
     assert(cases.length && !cases.some(infrastructureCase), 'Expected product units only');
-    const reused = sum(stage, row => row.reused ?? 0);
     if (process.env.NTVDM_TRACE_ENTRY) {
         log(JSON.stringify({unitRunner: runnerTrace()}));
         for (const row of slowest(cases))
             log('unit latency', unitIdentity(row), row.elapsedMs);
     }
     log('PASS audited unit checkpoint: ' + cases.length + ' selected, ' +
-        (cases.length - reused) + ' executed, ' + reused + ' reused; ' +
+        cases.length + ' executed; ' +
         outsideSelection.length + ' cases outside this selection');
-    return { elapsedMs, queueReadyMs, selected: cases.length, reused, selection };
+    return { elapsedMs, queueReadyMs, selected: cases.length, selection };
 }
 
 function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared, outsideSelection, log}) {
@@ -238,7 +237,7 @@ function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared,
     'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
     if (lane === ctest) {
         if (process.env.NTVDM_TRACE_ENTRY) {
-            const slow = report.cases.filter(row => !row.reused).sort((a,b) => b.elapsedMs - a.elapsedMs)
+            const slow = [...report.cases].sort((a,b) => b.elapsedMs - a.elapsedMs)
                 .slice(0, 10).map(({architecture, name, elapsedMs}) => [architecture, name, elapsedMs]);
             log(JSON.stringify({ctestCosts: report.components, slow}));
         }
@@ -256,7 +255,7 @@ function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared,
     if (lane === host) assert.equal(lane.profiles.length, report.cases.length);
     cases.push(...report.cases.map((item, index) => ({
         ...item,
-        disposition: item.reused ? 'reused' : 'executed',
+        disposition: 'executed',
         lane: lane.name === 'native-host' ? (item.profile ? 'native-contracts' : 'host-objects') : lane.name,
         cpuProfile: lane.profiles?.[index] ?? lane.cpuProfile ?? 'shared'
     })));
@@ -269,8 +268,7 @@ function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared,
     status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
     status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
     status.selected = report.cases.length;
-    status.reused = report.cases.filter(row => row.reused).length;
-    status.runs = status.selected - status.reused;
+    status.runs = status.selected;
     status.processes = report.processes;
     status.byCatalog = report.byCatalog;
     if (lane.name === 'addon' && process.env.NTVDM_TRACE_ENTRY)

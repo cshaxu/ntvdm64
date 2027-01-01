@@ -120,9 +120,14 @@ export function claim(dir, kind) {
     } catch (error) { fs.closeSync(fd); throw error; }
 }
 
-// After the suite Job closes, quarantine only slots left by this run.
+export function releaseTestRoot(root) {
+    if (!fs.readdirSync(root).length) fs.rmdirSync(root);
+}
+
+// After the suite Job closes, release only slots left by this run.
 export function retireInterruptedSlots(attemptId, delivery) {
     assert(attemptId);
+    const roots = new Set();
     for (const name of fs.readdirSync(workRoot)) {
         if (!/^\.owner-[a-f0-9]{24}\.json$/.test(name)) continue;
         const record = JSON.parse(fs.readFileSync(checkedPath(path.join(workRoot, name)), 'utf8'));
@@ -149,18 +154,15 @@ export function retireInterruptedSlots(attemptId, delivery) {
                     assert.equal(target, path.resolve(delivery, 'package'));
                     assert(!fs.existsSync(target), 'Candidate destination occupied');
                     fs.renameSync(record.dir, target);
-                } else if (media || scratch) cleanTree(record.dir);
-                else {
-                    const dir = fs.mkdtempSync(path.join(workRoot, 'failed-test-'));
-                    fs.renameSync(record.dir, path.join(dir, 'slot-' + path.basename(record.dir)));
-                    console.error('Interrupted runtime evidence', dir);
-                }
+                } else cleanTree(record.dir);
             }
+            if (ioRoots.includes(parent)) roots.add(parent);
             keep = false;
         } finally {
             lease.release(keep);
         }
     }
+    for (const root of roots) releaseTestRoot(root);
 }
 
 process.on('exit', () => {

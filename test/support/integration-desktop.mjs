@@ -2,7 +2,6 @@ import { entryTime, largeLimit } from '../../tools/audit/DeliveryTiming.mjs';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import { release, version } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,15 +34,9 @@ export function ensureDesktop(suite = false) {
     }
 }
 
-// Qualify the launcher once per build identity. An outer private desktop
+// Qualify the launcher during input preparation. An outer private desktop
 // contains even the intentional window-escape test.
 export async function qualifyDesktop(limit) {
-    const {inputProofKey, invalidateProof, loadProof, saveProof} = await import('./proof.mjs');
-    const domain = 'suite-desktop';
-    const key = inputProofKey(domain, [release(), version(), process.env.SESSIONNAME],
-        [launcher, import.meta.filename, 'tools/build/test-inputs.mjs', 'test/support/proof.mjs']);
-    if (loadProof(key) === true) return;
-    invalidateProof(domain);
     const run = promisify(execFile);
     const checks = ['--check-dedicated', '--check-implicit', '--test-window'];
     while (checks.length) {
@@ -51,7 +44,6 @@ export async function qualifyDesktop(limit) {
         const results = await Promise.allSettled(batch.map(check => run(launcher, [launcher, launcher, check], options)));
         for (const result of results) if (result.status === 'rejected') throw result.reason;
     }
-    saveProof(key, true);
 }
 
 ensureDesktop();

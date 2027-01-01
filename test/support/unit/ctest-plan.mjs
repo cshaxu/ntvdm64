@@ -3,16 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repo } from '../fixture-process.mjs';
 
-export function prepareCTestDirectories(tree, {properties, folders = []}) {
-    const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
-    if (!cwd) return;
-    const directories = new Set([cwd, ...folders].map(dir => path.resolve(dir)));
-    for (const directory of directories) {
-        assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + directory);
-        fs.mkdirSync(directory, {recursive: true});
-    }
-}
-
 export function ctestPlan({ tests }, includesOwner) {
     const seen = new Set(), commands = new Map(), owners = new Map(), registrations = new Map();
     const selected = [];
@@ -62,22 +52,12 @@ export function publishedCTestPlan(proof, architecture, cache, tree, includesOwn
     const entries = proof.plans.filter(entry => entry.architecture === architecture);
     assert(entries.length === 1 && entries[0].cache === cache, 'Unexpected CTest product: ' + architecture);
     const {tests, tree:original} = entries[0];
-    assert(original && Array.isArray(proof.names) && new Set(proof.names).size === proof.names.length);
     const prefix = original.replaceAll('\\','/') + '/';
     const target = tree.replaceAll('\\','/') + '/';
     const plan = ctestPlan({tests:tests.map(test => ({...test,
         command:test.command.map(arg => arg.startsWith(original + path.sep)
             ? tree + arg.slice(original.length) : arg.replaceAll(prefix, () => target))}))}, includesOwner);
-    const reused = [];
-    for (const name of proof.names) {
-        if (!includesOwner(name.split('.')[0])) continue;
-        assert(proof.proofKey && (sourceChecks.has(name) || dagInputs.has(name)) &&
-            plan.parallel.has(name), 'Invalid proof for CTest case: ' + name);
-        plan.parallel.delete(name);
-        if (architecture === 'x86') reused.push(sourceReceipt(name, architecture, plan.registrations.get(name), proof.proofKey));
-        plan.registrations.delete(name);
-    }
-    return {architecture, cache, tree, reused, ...plan};
+    return {architecture, cache, tree, ...plan};
 }
 
 // Audited source checks only. Do not normalize any product or compiler path.
@@ -108,54 +88,6 @@ export function shareSourceChecks(first, second) {
         shared.push(name);
     }
     return shared;
-}
-
-// Only the audited CMake source checks shared by both architectures are
-// eligible. Lifetime scripts also use -P but execute a native program.
-export const sourceTrees = ['src/lib', 'test/lib', 'src/kvm', 'test/kvm'];
-export function sourceProofInputs(plan, shared, cmake) {
-    if (!shared.length) return;
-    const insideSource = file => path.isAbsolute(file) && sourceTrees.some(root =>
-        path.resolve(file) === path.join(repo, root) || path.resolve(file).startsWith(path.join(repo, root) + path.sep));
-    const inputs = [];
-    for (const test of plan.tests) {
-        const {name, command, properties} = test;
-        if (!shared.includes(name)) continue;
-        if (!sourceChecks.has(name) || !plan.parallel.has(name) ||
-            path.resolve(command[0]).toLowerCase() !== path.resolve(cmake).toLowerCase() ||
-            command.at(-2) !== '-P' || !insideSource(command.at(-1)) ||
-            properties.some(p => p.name.startsWith('ENVIRONMENT'))) return;
-        for (const arg of command.slice(1, -2)) {
-            if (/^-DTEST_LAYER=(lib|kvm)$/.test(arg)) continue;
-            if (arg === '-DLIB_SYMBOL_POLICIES=' || arg === '-DLIB_PROVIDER_EXCLUSIONS=') continue;
-            const pathArg = /^-D([A-Z_]+)(?::PATH|:FILEPATH)?=(.+)$/.exec(arg);
-            if (!pathArg) return;
-            const [, field, value] = pathArg;
-            if (field === 'TEST_WORK_DIR') {
-                if (!path.resolve(value).startsWith(plan.tree + path.sep)) return;
-            } else if (!insideSource(value)) return;
-        }
-        const key = sourceKey(plan, test);
-        if (!key) return;
-        inputs.push([name, key]);
-    }
-    if (inputs.length === shared.length) return inputs;
-}
-
-function sourceReceipt(name, architecture, component, proofKey) {
-    return {architecture, component, name, elapsedMs: 0, passed: true, proofKey, reused: true};
-}
-
-export function reuseSourceProof(plan, names, digest, proof) {
-    if (!digest || !names.length || proof?.proofKey !== digest || !Array.isArray(proof.names) ||
-        proof.names.length !== names.length || !names.every((name, i) => proof.names[i] === name &&
-            plan.parallel.has(name) && plan.registrations.has(name))) return [];
-    return names.map(name => {
-        const component = plan.registrations.get(name);
-        plan.parallel.delete(name);
-        plan.registrations.delete(name);
-        return sourceReceipt(name, plan.architecture, component, digest);
-    });
 }
 
 // Receipt identities must match the selected architecture exactly, in any completion order.

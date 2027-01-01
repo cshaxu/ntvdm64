@@ -6,25 +6,25 @@ import { deliveryTiming, gateTiming, summarize, tierBudgets as qualify, unitTimi
 test('cold and hot budgets include cleanup once across midnight', () => {
     const ready = new Date(2026, 0, 2, 0, 0, 3).getTime();
     const clock = '23:59:59.00';
-    const policy = { cold: {base:4000}, hot: {base:4000} };
-    const tierBudgets = (clock, ready, units, tiers, finished, leases, entry) =>
-        qualify(clock, ready, units, tiers, finished, leases, entry, policy);
-    for (const mode of ['cold','hot']) for (let i=0; i<6; i++) {
+    const policy = { cold: {base:4000}, hot: {} };
+    const tierBudgets = (clock, ready, units, tiers, finished, leases) =>
+        qualify(clock, ready, units, tiers, finished, leases, policy);
+    for (let i=0; i<6; i++) for (const mode of i===4 ? ['cold','hot'] : ['cold']) {
         const tier = 'L' + i;
         const cold = mode === 'cold';
         const ms = (cold ? 30000 : 10000) + i * 1000;
         policy[mode][tier] = ms;
         const measure = (active, tail = 1000) => tierBudgets(clock, ready,
-            i ? null : { elapsedMs: active, reused: cold ? 0 : 1 },
-            i ? { [tier]: { ActiveMs: active, Cold: cold } } : {}, ready + active + tail, undefined, mode);
+            i ? null : { elapsedMs: active },
+            i ? { [tier]: { ActiveMs: active, Cold: cold } } : {}, ready + active + tail);
         assert.deepEqual(measure(ms).failed, []);
         assert.deepEqual(measure(ms+1).failed, [tier, 'complete']);
         assert.deepEqual(measure(ms-1, 1001).failed, ['overhead']);
     }
-    const mixed = tierBudgets(clock, ready, {elapsedMs:9000, reused:1},
+    const mixed = tierBudgets(clock, ready, {elapsedMs:9000},
         {L0:{ActiveMs:9000}, L4:{ActiveMs:20000, Cold:true}}, ready+21000, [
             {Tier:'L0',StartMs:0,ReleasedMs:9000}, {Tier:'L4',StartMs:0,ReleasedMs:20000}]);
-    assert.deepEqual(mixed.profiles,{base:'hot', L0:'hot', L4:'cold'});
+    assert.deepEqual(mixed.profiles,{base:'cold', L0:'cold', L4:'cold'});
     assert.deepEqual(mixed.failed, []);
     const tiers = { L0: {ActiveMs: 9000}, L1: {ActiveMs: 10000} };
     const jobs = [{Tier:'L1',StartMs:5000,ReleasedMs:15000},{Tier:'L0',StartMs:0,ReleasedMs:9000}];
@@ -78,9 +78,9 @@ test('delivery gaps and failed steps remain distinct from repeated work', () => 
     assert.throws(() => deliveryTiming('test 10 3s exit=1\ntest 12 1s exit=0'), /Overlapping/);
 });
 
-test('unit totals include reused receipts once and reject missing cases', () => {
+test('unit totals count executed cases and reject missing cases', () => {
     const suites = ['cpu-worker-spc386', 'addon', 'ctest', 'native-host'].map((name, i) =>
-        ({ name, runs: i ? 1 : 0, reused: i ? 0 : 1, elapsedMs: i + 4, buildMs: 1, preparationMs: 1, executionMs: i + 1 }));
+        ({ name, runs: 1, elapsedMs: i + 4, buildMs: 1, preparationMs: 1, executionMs: i + 1 }));
     const checkpoint = { passed: true, elapsedMs: 18, suites, cases: suites.map(() => ({ elapsedMs: 2 })) };
     const result = unitTiming(checkpoint);
     assert.equal(result.wallMs, 18);
@@ -102,9 +102,9 @@ test('a previous checkpoint cannot add work to a retry or a different layer', ()
 
 test('live deadlines exclude queue gaps and count concurrent leases only once', () => {
     const timers = new Map(), expired = [];
-    const send = deadlines(0, 'hot', (name, end) => { timers.set(name,end); return name; },
+    const send = deadlines(0, (name, end) => { timers.set(name,end); return name; },
         name => timers.delete(name), name => expired.push(name),
-        {hot:{base:4,L4:10}, cold:{L4:30}});
+        {hot:{L4:10}, cold:{base:4,L4:30}});
     assert.equal(timers.get('base'),4);
     send(['queue',4,6]);
     assert.deepEqual([...timers], [['Large',480000]]);

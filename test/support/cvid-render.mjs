@@ -19,10 +19,14 @@ let current;
 export function renderedCvid(variant) {
     if (variant === 'new' && current) return current;
     const snapshot = new Map();
-    for (const line of renderCvid(variant, '-').trimEnd().split(/\r?\n/)) {
-        const record = /^(\w+\.c) ([0-9a-f]+)$/.exec(line);
-        assert(record && !(record[2].length % 2) && !snapshot.has(record[1]), 'Invalid C-VID record');
-        snapshot.set(record[1], Buffer.from(record[2], 'hex'));
+    const bytes = Buffer.from(renderCvid(variant, '-').replaceAll('\r\n', '\n'));
+    for (let start = 0; start < bytes.length;) {
+        const end = bytes.indexOf(10, start);
+        const record = /^(\w+\.c) (\d+)$/.exec(bytes.toString('ascii', start, end));
+        assert(record && !snapshot.has(record[1]), 'Invalid C-VID record');
+        start = end + 1 + Number(record[2]);
+        assert.equal(bytes[start], 10);
+        snapshot.set(record[1], bytes.subarray(end + 1, start++));
     }
     if (variant === 'new') current = snapshot;
     return snapshot;

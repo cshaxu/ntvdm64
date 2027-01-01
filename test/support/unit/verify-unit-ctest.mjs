@@ -1,7 +1,6 @@
-import { ctestPlan, publishedCTestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
-    sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
+import { ctestPlan, publishedCTestPlan, reconcileCTest, shareSourceChecks } from './ctest-plan.mjs';
 import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './module-batch.mjs';
-import { loadProof, buildProofKey, publishedProof, saveProof, invalidateProof } from '../proof.mjs';
+import { buildProofKey, publishedProof, saveProof } from '../proof.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -97,10 +96,10 @@ function batches(selected, registrations) {
     return jobs;
 }
 
-async function execute(state, {architecture, tree, tests, cache}, registrations, submit, suffix = '') {
+async function execute(state, {architecture, tree, tests, cache}, registrations, submit) {
     if (!registrations.size) return;
     const begin = performance.now();
-    const {jobs, buildOnly, cases, phases, slotUsage, signal} = state;
+    const {jobs, cases, phases, slotUsage, signal} = state;
     let occupiedMs = 0;
     const selected = tests.filter(test => registrations.has(test.name)).map(test => {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
@@ -113,8 +112,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     async function run(batch) {
         const {command, props} = batch[0];
         for (const test of batch) {
-            if (buildOnly) prepareCTestDirectories(tree, test);
-            else assert(!test.props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + test.name);
+            assert(!test.props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + test.name);
         }
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
             ...moduleBatchArgs(batch)];
@@ -164,7 +162,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     const elapsedMs = Math.round(performance.now() - begin);
     const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
     const failed = errors.length || receipts.some(row => !row.passed);
-    phases.push({architecture, phase: 'test' + suffix, elapsedMs, exit: failed ? 1 : 0});
+    phases.push({architecture, phase: 'test', elapsedMs, exit: failed ? 1 : 0});
     slotUsage.push({architecture, jobs, launches: queue.length, occupiedMs, elapsedMs});
     if (errors.length) throw new AggregateError(errors, 'CTest execution failed: ' + architecture);
     reconcileCTest(receipts, architecture, registrations);
@@ -173,36 +171,23 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
 
 const domain = 'ctest-shared-source';
 
-async function publish(state, submit) {
-    const {plans, shared, cases} = state;
+function publish(state) {
+    const {plans} = state;
     plans.push(...architectures.map(arch => discover(state, arch)));
-    shared.push(...shareSourceChecks(...plans));
-    const inputs = sourceProofInputs(plans[0], shared, cmake);
-    assert(!shared.length || inputs, 'Incomplete shared CTest source dependencies');
-    const key = state.digest = buildProofKey(domain, {generator: 'Ninja', inputs},
-        [...(inputs ? sourceTrees : []), import.meta.filename, 'test/support/unit/ctest-plan.mjs',
-            'test/support/unit/ctest-registration.mjs']);
-    const reused = reuseSourceProof(plans[0], shared, key, loadProof(key));
-    invalidateProof(domain);
-    cases.push(...reused);
+    const key = buildProofKey(domain, {generator:'Ninja', scope}, [import.meta.filename,
+        'test/support/unit/ctest-plan.mjs', 'test/support/unit/ctest-registration.mjs']);
     state.executionStart = performance.now();
-    if (shared.length && !reused.length) {
-        const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
-        await execute(state, plans[0], selected, submit, '-source');
-    }
-    // Bind the freshly discovered binary registrations even on a source-proof hit.
-    saveProof(key, {scope, proofKey:key, names:shared, plans:plans.map(({architecture,cache,tree,tests}) =>
+    saveProof(key, {scope, plans:plans.map(({architecture,cache,tree,tests}) =>
         ({architecture,cache,tree,tests}))});
 }
 
 async function runTests(state, submit) {
-    const {jobs, plans, shared, cases, buildOnly} = state;
+    const {jobs, plans, shared, buildOnly} = state;
     const discoveryStart = performance.now();
-    if (buildOnly) await publish(state, submit);
+    if (buildOnly) publish(state);
     else {
         const proof = publishedProof(domain);
         assert(proof.scope === 'all' || proof.scope === scope, 'Build CTest inputs for the requested scope');
-        state.digest = proof.proofKey;
         for (const arch of architectures) {
             const cache = path.join(repo, unitProductRoot(arch));
             const tree = path.join(state.output, arch + '-ctest');
@@ -220,8 +205,7 @@ async function runTests(state, submit) {
             for (const file of binaries) assert.equal(fs.realpathSync.native(file).toLowerCase(),file.toLowerCase());
             plans.push(plan);
         }
-        cases.push(...plans[0].reused);
-        shared.push(...plans[0].reused.map(row => row.name));
+        shared.push(...shareSourceChecks(...plans));
         state.executionStart = performance.now();
     }
     state.discoveryMs = Math.round(state.executionStart - discoveryStart);
@@ -233,13 +217,12 @@ async function runTests(state, submit) {
     });
 }
 
-function report({cases, plans, shared, digest, started, preparationMs, buildMs, discoveryMs, executionStart, jobs, phases, slotUsage}) {
+function report({cases, plans, shared, started, preparationMs, buildMs, discoveryMs, executionStart, jobs, phases, slotUsage}) {
     for (const {architecture, tests} of plans) {
         const commands = new Map(tests.map(test => [test.name, test.command]));
         for (const row of cases) if (row.architecture === architecture) {
             row.input = commands.get(row.name);
             row.fault = testFault(row.name, row.input);
-            if (digest && shared.includes(row.name)) row.proofKey = digest;
         }
     }
     cases.sort((a, b) => architectures.indexOf(a.architecture) - architectures.indexOf(b.architecture));

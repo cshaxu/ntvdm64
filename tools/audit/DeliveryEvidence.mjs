@@ -7,7 +7,7 @@ import path from 'node:path';
 import { clearBuildOutput, prepareBuildCleanup, workspace } from '../build/Clear-BuildOutput.mjs';
 import { tierBudgets } from './DeliveryTiming.mjs';
 
-const [, , action, root, digest, level, status, cmake, clock, unitSummary, profile] = process.argv;
+const [, , action, root, digest, level, status, cmake, clock, unitSummary] = process.argv;
 let timing;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
@@ -65,7 +65,7 @@ function review(rows) {
             const units = selection === 'small' ? result : result.Tiers?.L0
                 ? result.Units ?? JSON.parse(fs.readFileSync(root + '/Full/unit-tests/checkpoint.json', 'utf8')) : null;
             timing = () => tierBudgets(clock, result.QueueReadyMs ?? result.queueReadyMs, units, result.Tiers,
-                Date.now(), result.Leases, profile);
+                Date.now(), result.Leases);
         }
         const receipt = createHash('sha256').update(report).digest('hex');
         if (!standalone) {
@@ -81,21 +81,6 @@ function review(rows) {
         assert.match(fs.readFileSync(root + '/failed.txt', 'utf8'), /^Restored and verified/);
     else if (!standalone && fs.existsSync(root + '/backup'))
         assert(fs.existsSync(root + '/synchronized.txt'), 'Keep rollback copies until delivery completes');
-    if (standalone && status !== '0') {
-        const full = path.join(root, 'Full');
-        const files = (fs.existsSync(full) ? fs.readdirSync(full, {recursive:true, withFileTypes:true}) : [])
-            .filter(entry => entry.isFile() && /^(?:failure-.*\.txt|.*\.failure\.json|timings\.json|checkpoint\.json)$/.test(entry.name));
-        if (files.length) {
-            const dir = fs.mkdtempSync(path.join(workspace, 'failed-test-'));
-            for (const file of files) {
-                const source = path.join(file.parentPath,file.name);
-                const dest = path.join(dir,path.relative(full,source));
-                fs.mkdirSync(path.dirname(dest),{recursive:true});
-                fs.copyFileSync(source,dest,fs.constants.COPYFILE_EXCL);
-            }
-            console.error('Failure evidence',dir);
-        }
-    }
     if (memory) return;
     const reason = automatic ? 'Completed locked run ' + digest : 'Operator reviewed exact delivery inventory';
     return {

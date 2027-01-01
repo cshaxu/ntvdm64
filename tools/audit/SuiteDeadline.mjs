@@ -5,9 +5,9 @@ import { entryTime, largeLimit } from './DeliveryTiming.mjs';
 
 // Keep the clock independent of synchronous probes in the queue owner.
 // Only the isolated leader is signalled. Its supervisor owns the kill-on-close Job.
-export function deadlines(start, profile, schedule, cancel, expire, policy = budgets) {
+export function deadlines(start, schedule, cancel, expire, policy = budgets) {
     const active = new Map();
-    const limits = {...policy[profile], L4:policy.hot.L4};
+    const limits = {...policy.cold, ...policy.hot};
     const base = schedule('base', start + limits.base);
     return ([phase, at, tier, task]) => {
         if (phase === 'queue') {
@@ -52,7 +52,7 @@ if (workerData?.suiteWatch) {
         finally { process.kill(process.pid, 'SIGKILL'); }
     }
     const arm = (name, end, tasks) => setTimeout(expire, Math.max(1, end - Date.now() + 1), name, tasks);
-    const receive = deadlines(workerData.start, workerData.profile, arm, clearTimeout, expire);
+    const receive = deadlines(workerData.start, arm, clearTimeout, expire);
     parentPort.on('message', event => {
         const [phase, at, tier, task] = event;
         if (phase === 'spawn') pending.set(task, at);
@@ -67,8 +67,7 @@ export function startWatch() {
     if (!clock || !process.env.NTVDM_SUITE_DESKTOP) return;
     delete process.env.NTVDM_TEST_CLOCK;
     const start = entryTime(clock, Date.now());
-    const profile = process.env.NTVDM_TEST_PROFILE;
-    watch = new Worker(new URL(import.meta.url), {execArgv:[], workerData:{suiteWatch:true, start, profile}});
+    watch = new Worker(new URL(import.meta.url), {execArgv:[], workerData:{suiteWatch:true, start}});
     watch.unref();
 }
 

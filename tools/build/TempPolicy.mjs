@@ -15,9 +15,8 @@ const policy = inherited && identify(inherited) === process.env.NTVDM_TEMP_SCOPE
 const [storage, cold, hot, ...extra] = policy.replace(/\n$/, '').split('\n\n');
 const fields = /^\[temp\]\nPath=([A-Za-z]:\/[^\n]+)\nMaxMB=([1-9]\d*)$/.exec(storage);
 assert(!extra.length, 'Unexpected test.ini section');
-function limits(section, raw) {
+function limits(section, raw, keys) {
     const [header, ...rows] = (raw ?? '').split('\n');
-    const keys = ['Base', 'L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
     assert(header === '[' + section + ']' && rows.length === keys.length, 'Invalid test.ini ' + section);
     return Object.fromEntries(keys.map((key, i) => {
         const value = rows[i].slice(key.length + 1);
@@ -25,7 +24,7 @@ function limits(section, raw) {
         return [key === 'Base' ? 'base' : key, Number(value) * 1000];
     }));
 }
-export const budgets = {cold: limits('cold', cold), hot: limits('hot', hot)};
+export const budgets = {cold: limits('cold', cold, ['Base','L0','L1','L2','L3','L4','L5']), hot: limits('hot', hot, ['L4'])};
 assert(fields && Number.isSafeInteger(Number(fields[2])*1000000), 'Invalid test.ini');
 export const stamp = identify(policy);
 export const shortScratch = fields[1];

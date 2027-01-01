@@ -177,12 +177,10 @@ Tier filters cannot qualify a delivery.
 During tier optimization start at L0. Advance only after the current tier
 passes alone and the full prefix from L0 through that tier passes together.
 Check every included tier against its budget and last accepted performance.
-Read Base and L0 through L5 in seconds from the cold and hot sections
-of the local test.ini. See [configuration](../../test/README.md#local-temporary-storage).
-Record the selected profiles with the measured limits. Use the first
-output allocation after clearing the root for cold entry and subsequent
-allocations for hot entry. L0 uses cold with zero proof reuse and L4
-uses cold on an actual installation. Other tiers follow entry.
+Read the limits in seconds from the cold section of local test.ini.
+See [configuration](../../test/README.md#local-temporary-storage).
+Base and L0 through L3 always run cold. Only L4 has a hot override,
+used when no system requires installation. L5 has one 180 s limit.
 Use the checkpoint for L0 and active lease time for each integration tier.
 Enforce each selected limit independently. The common allowance is 5 s,
 including the configured Base limit to queue readiness. Standalone command limits equal
@@ -769,9 +767,7 @@ Serialize each mutable graph, publication,
 guest, exclusive device and desktop resource. Join outstanding work on failure
 before cleanup. A timeout or interrupted lane supplies no success evidence.
 
-For every component and phase, the first owner of a check publishes its
-result for that input and assertion. Later phases consume it once, including
-on warm runs. Run checks without a current result or applicable proof.
+Within a run, execute each check once for the same inputs and assertion.
 Only the build qualifies source closures, generated graphs, compiler and
 linker results and CPU aliases. Publish the selected set only after success.
 Rebuild after input changes. Missing or invalid build receipts fail closed.
@@ -781,21 +777,12 @@ runtime files at retirement. It must not re-hash build inputs.
 Within L0 admit owners in A through F order from the selected scope.
 Only ready nodes compete for slots. Validate build and selection milestones
 in the dependency graph. An earlier blocked task cannot hold a slot or
-force a barrier. Count selected identities, executions, incremental proofs
-and cross-architecture aliases separately. A pure check may reuse only
-a successful proof keyed by its complete input content and membership,
-tool and rule identities, relevant environment and arguments. Missing or
-unverifiable dependencies require real execution. Never infer a lifecycle,
-timing or native execution result from a matching build or file hash.
-
-L1 may reuse successful infrastructure self-checks registered in
-test/support/tool-proof.mjs under the same content and dependency rules.
-This covers synthetic cleanup, publication, path ownership, SAS generation,
-supervision, staging and build environment exercises only. Unknown inputs,
-a changed key or incomplete evidence require execution. Report hits and
-executions separately. Always run the actual package checks, ownership and
-supervision, DOS and native sessions and tool CLI workflows. Report first
-proof creation separately from a fresh runtime with retained build caches.
+force a barrier. Count selected identities, executions and cross-architecture aliases
+separately. Run every selected foundation, unit, tool and guest check on
+each invocation through L3. Include the infrastructure self-checks, both
+early Windows script contracts and real installations. Do not persist
+results to skip later runs. Release all case scratch and empty working
+directories on exit. Keep build inputs and formal delivery records separate.
 
 Use the outstanding gate set for fixed fixture selection. Prepare each
 architecture once per delivery and bind reuse to the successful producer

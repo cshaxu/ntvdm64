@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P5, Ordinary |
+| Identifier Mode | Numeric T521 S6 P6, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Place all output groups directly under the configured root. |
-| Admission And Approval | Owner requested a one-time layout migration. |
-| Objective | Resolve delivery, locks, scratch and failure evidence by purpose. |
+| Original Owner Request | Run the foundation and L0 through L3 cold every time. |
+| Admission And Approval | Owner requested immediate cleanup without additional gates. |
+| Objective | Execute all selected checks and release scratch. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | 2f9cc339d5, release 0.0.521, protocol 84. |
+| Reference Baseline | 141a2e9b31, release 0.0.521, protocol 84. |
 | Files And ABI Surface | Test runner, fixtures and documentation only. |
 | Applicable Rules | All project rules. |
-| Verification | Medium and delivery lifecycle checks. |
-| Expected Markers | Independent and nested outputs retain correct ownership. |
+| Verification | Combined L0 through L3 and cleanup. |
+| Expected Markers | Each selected check runs in the current batch. |
 | Asset Needs | Repository DOS and Windows media through Chinese 3.2. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified Medium, recorded paths and remote synchronization. |
+| Exit Criteria | Verified L0 through L3, recorded timings and remote synchronization. |
 | Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
 [S6 measurement and acceptance](../etc/evidence/t521-s6.md)
