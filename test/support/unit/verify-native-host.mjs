@@ -1,4 +1,4 @@
-import { checkedPath, current } from '../output-path.mjs';
+import { checkedPath, workRoot } from '../output-path.mjs';
 import { runGatePlan } from '../gate-budget.mjs';
 import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ import { prepareHost } from './verify-host-object-fixtures.mjs';
 export async function prepareNativeUnits({output, plan, include}) {
     const start = performance.now();
     const cpuProfile = unitCpuProfile();
-    const cwd = buildTestInputs ? undefined : current;
+    const cwd = buildTestInputs ? undefined : workRoot;
     if (cwd) {
         checkedPath(output, {buildOnly:true});
         assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');

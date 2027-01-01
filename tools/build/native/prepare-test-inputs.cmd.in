@@ -29,7 +29,7 @@ shift
 shift
 goto next
 :prepare
-"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" current "%output%" || exit /b 2
+"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" work "%output%" || exit /b 2
 if not exist "%output%\" mkdir "%output%"
 if not exist "%output%\" exit /b 1
 shift

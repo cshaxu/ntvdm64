@@ -47,7 +47,7 @@ const sys = path.join(win, 'System32');
 const nodeExe = Node;
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
-const standalone = path.dirname(log) === path.join(process.env.NTVDM_TEMP, 'current', 'standalone-tests');
+const standalone = path.dirname(log) === path.join(process.env.NTVDM_TEMP, 'standalone-tests');
 const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
 const contract = { Suite, Level,
     RequestedGates: requested,

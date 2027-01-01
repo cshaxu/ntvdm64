@@ -104,7 +104,7 @@ static void __cdecl initialize_guard(void) {
     if(!env || !expected)ExitProcess(127);
     n=GetEnvironmentVariableW(L"WIN101_GUARD_ROOT",env,CAP);if(!n || n>=CAP)ExitProcess(127);normalize(env,root);
     while(wcslen(root)>3 && root[wcslen(root)-1]==L'\\')root[wcslen(root)-1]=0;
-    if(!observer_current_path(root))ExitProcess(127);
+    if(!observer_output_path(root))ExitProcess(127);
     n=GetEnvironmentVariableW(L"WIN101_GUARD_TARGET",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,install_target);normalize(GUARD_TARGET1,expected);if(_wcsicmp(install_target,expected)){normalize(GUARD_TARGET2,expected);if(_wcsicmp(install_target,expected))ExitProcess(127);}}
     n=GetEnvironmentVariableW(L"WIN101_GUARD_STAGE",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,stage_target);if(!observer_stage_path(stage_target,L"") || wcscpy_s(expected,CAP,stage_target) || !append(expected,L"\\.ntvdm64-test-stage.json") || GetFileAttributesW(expected)==INVALID_FILE_ATTRIBUTES)ExitProcess(127);}
     n=GetEnvironmentVariableW(L"WIN101_GUARD_MEDIA",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,media_target);

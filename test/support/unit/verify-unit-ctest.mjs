@@ -6,7 +6,7 @@ import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, runnerTrace, writeJson } from '../fixture-process.mjs';
+import { workRoot, fixtureOptions, prepareBuildEnvironments, repo, runOwned, runnerTrace, writeJson } from '../fixture-process.mjs';
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
 import { checkedPath } from '../output-path.mjs';
@@ -118,7 +118,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
         }
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
             ...moduleBatchArgs(batch)];
-        const cwd = props.WORKING_DIRECTORY ?? current;
+        const cwd = props.WORKING_DIRECTORY ?? workRoot;
         const env = {...process.env, LIB_TEST_CONFIGURED_ROOT:'', CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');

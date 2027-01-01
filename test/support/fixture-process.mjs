@@ -8,13 +8,13 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { current, testOutputPath, checkedPath, withScratchDirectory } from './output-path.mjs';
-export { current, workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
+import { workRoot, testOutputPath, checkedPath, withScratchDirectory } from './output-path.mjs';
+export { workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
 // Direct Node probes and explicit logon environments can bypass the CMD entry.
-const scratch = checkedPath(current, { mkdir: true });
+const scratch = checkedPath(workRoot, { mkdir: true });
 function tempPaths(env) {
     const candidate = env.TMP || env.TEMP || env.TMPDIR;
     let dir = scratch;

@@ -64,7 +64,7 @@ product build checks the actual library dependency graphs and NTCON map.
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
 Use a fresh lowercase run ID. The runners resolve each ID from `run.txt`
 across stages. Only a concurrent lock can advance the slot number.
-Standalone Small and L0 use one locked `<temp-root>/current/standalone-units`
+Standalone Small and L0 use one locked `<temp-root>/standalone-units`
 directory, released after the run. A pending delivery keeps its own slot
 and rollback files. Nested Small stays in the enclosing delivery.
 Successful full delivery prints receipt hashes and timings, then reclaims
@@ -180,7 +180,7 @@ destruction checks. The L2 Win16 application coverage is being rebuilt
 around `win16-desktop` on the private suite desktop. Use `tools\test.cmd L2 ID`
 for that selection.
 
-Use the printed `<temp-root>/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
+Use the printed `<temp-root>/delivery-N/` path for inputs, package, backup, times.txt, Full results
 and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.
 If the existing stage tool detects a Windows sharing violation opening an
 installed image for write without changing it, the run records that path in
@@ -254,7 +254,7 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-Run `node tools/audit/DeliveryTiming.mjs <temp-root>/current/delivery-N` for an offline
+Run `node tools/audit/DeliveryTiming.mjs <temp-root>/delivery-N` for an offline
 JSON breakdown of recorded steps, gate overlap and unit lanes. A compact
 archive with receipts at its root also works. Read each attempt separately.
 Retained passes do not add elapsed work. Missing Full wall time stays null.

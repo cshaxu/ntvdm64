@@ -1174,7 +1174,10 @@ Use these exact host paths without intermediate slots or suffixes.
 Schedule conflicting users of a fixed path after its owner releases it.
 Keep guest-visible paths unchanged. Fixed names do not authorize reuse
 of prior installation results. Apply the existing cleanup and proof rules.
-Keep delivery work under `current/` and shared inputs in their own roots.
+Use Path directly for TMP, TEMP and TMPDIR. Place locks, delivery-N slots
+(including receipts and rollback inputs), standalone tests and failure
+records directly under Path. Clean only the owned output for each operation.
+Keep shared inputs separate.
 For L5 installed VDMBOOT systems, copy the entire boot disk under the
 owned slot in `<temp-root>/`. Keep the guest Windows directory and
 hives unchanged. Never map or boot the original disk directly.
@@ -1247,7 +1250,7 @@ Use --inventory for the reviewed target list. At T closure, require
 --check-residual to pass so build contains only stable cache directories.
 Record any remaining active or unsafe paths as cleanup blockers.
 Supply exact reviewed
-repository-relative targets and an ownership manifest; Apply requires actual
+targets relative to Path (repository-relative for Ninja) and an ownership manifest; Apply requires actual
 process quiescence and explicit --tasks-exited attestation, not an assumption
 that the switch detects processes. All targets pass safety inspection before
 deletion. Reject traversal, persistent cache roots/configured Ninja trees,

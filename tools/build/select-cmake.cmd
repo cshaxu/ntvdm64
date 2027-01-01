@@ -10,7 +10,7 @@ for /f "tokens=2,*" %%S in ('cmake -P "%~dp0OutputPath.cmake"') do (
 )
 if not defined _temp_scope exit /b 2
 set "NTVDM_TEMP_SCOPE=%_temp_scope%"
-set "TMP=%NTVDM_TEMP%\current"
+set "TMP=%NTVDM_TEMP%"
 set "TEMP=%TMP%"
 set "TMPDIR=%TMP%"
 set "_temp_scope="

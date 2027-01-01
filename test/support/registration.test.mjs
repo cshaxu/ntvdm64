@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import path from 'node:path';
-import { current } from './output-path.mjs';
+import { workRoot } from './output-path.mjs';
 import { prepareCTestDirectories, shareSourceChecks } from './unit/ctest-plan.mjs';
 import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './unit/module-batch.mjs';
 import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
@@ -11,7 +11,7 @@ import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
 // Exercise the real plan, membership digest and proof paths against the
 // same in-memory tree. The toolchain remains a read-only build input.
 function fixtureTree(t) {
-    const root = path.join(current, 'virtual-registration');
+    const root = path.join(workRoot, 'virtual-registration');
     const proofs = path.resolve('build/.ninja/unit-proofs');
     const nodes = new Map([[root, null], [proofs, null]]);
     const virtual = file => [root, proofs].some(base => file === base || file.startsWith(base + path.sep));

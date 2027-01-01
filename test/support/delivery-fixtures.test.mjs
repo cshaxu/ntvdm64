@@ -78,7 +78,7 @@ test('nested-broker-lifecycle resolves the current x64 observer before staging',
     const args = process.argv, resolve = fs.realpathSync;
     const stop = new Error('observer selected');
     t.after(() => { process.argv = args; });
-    const output = path.join(process.env.NTVDM_TEMP, 'current');
+    const output = path.join(process.env.NTVDM_TEMP, 'observer-output');
     process.argv = [...args.slice(0, 2), '--package-root', output, '--output-root', output];
     t.mock.method(fs, 'realpathSync', (file, ...options) => {
         if (!String(file).endsWith('console-startup-observer.exe')) return resolve(file, ...options);

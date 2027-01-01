@@ -44,7 +44,7 @@ endfunction()
 
 function(refresh_tests state)
   get_filename_component(slot "${out}" NAME)
-  file(LOCK "${NTVDM_WORK}/current/locks/${slot}-test.lock" GUARD FUNCTION TIMEOUT 0)
+  file(LOCK "${NTVDM_WORK}/locks/${slot}-test.lock" GUARD FUNCTION TIMEOUT 0)
   if(EXISTS "${out}/level.txt")
     file(READ "${out}/level.txt" previous)
     if(NOT previous STREQUAL LEVEL)

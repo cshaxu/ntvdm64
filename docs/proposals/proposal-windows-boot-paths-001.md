@@ -40,6 +40,8 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    directly from extracted host media on separate MS-DOS 6.22 C drives.
    P4 place both early Windows kits and installations at the temporary
    root while retaining the NTDOS setup and launch scripts.
+   P5 use the configured root directly for build and test outputs,
+   delivery slots, locks and failure evidence.
 7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.

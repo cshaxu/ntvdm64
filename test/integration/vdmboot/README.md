@@ -193,7 +193,7 @@ For a fresh directory disk run the following from the repository.
 ~~~cmd
 node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
   -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -DosRoot <dos622> -Kit <prepared-source> -RunRoot <temp-root>\current\setup95
+  -DosRoot <dos622> -Kit <prepared-source> -RunRoot <temp-root>\setup95
 ~~~
 
 Select 95, 98 or me. The test copies the starting DOS and the prepared kit

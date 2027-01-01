@@ -13,7 +13,7 @@ import { stagePackage, resetPackage, parkPackage } from '../integration/observat
 
 test('interrupted scratch recovery respects both batch identity and live owners', () => {
     const id = 'recovery-' + process.pid;
-    const dir = path.join(shortScratch, 'current', id);
+    const dir = path.join(shortScratch, id);
     const lease = claim(dir, 'scratch');
     assert(lease && !lease.previous && !fs.existsSync(dir));
     fs.mkdirSync(dir);
@@ -32,7 +32,7 @@ test('interrupted scratch recovery respects both batch identity and live owners'
 
 test('a borrowed delivery returns only to its own vacant package path', () => {
     const attemptId = 'lend-' + process.pid;
-    const delivery = path.join(shortScratch, 'current', attemptId);
+    const delivery = path.join(shortScratch, attemptId);
     const original = path.join(delivery, 'package');
     const dir = path.join(shortScratch, 'winnt15');
     const lease = claim(dir, 'product');
@@ -83,7 +83,7 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         fs.mkdirSync(tools, { recursive: true });
         for (const file of ['OutputPath.cmake', 'TempPolicy.cmake', 'TempPolicy.mjs'])
             fs.copyFileSync(path.join(repo, 'tools/build', file), path.join(tools, file));
-        const scratch = path.join(cwd, 'scratch/current');
+        const scratch = path.join(cwd, 'scratch');
         const ini = path.join(cwd, 'test.ini');
         const profiles = fs.readFileSync(path.join(repo, 'test.ini'), 'utf8').replaceAll('\r\n','\n').split('\n\n').slice(1).join('\n\n');
         const check = (...options) => spawnSync(cmake, [...options, '-P', 'tools/build/OutputPath.cmake'], {
@@ -124,7 +124,7 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         fs.writeFileSync(path.join(cwd, 'scratch/a'), Buffer.alloc(500000));
         fs.writeFileSync(path.join(cwd, 'scratch/nested/b'), Buffer.alloc(500001));
         assert.match(check().stderr.replace(/\s+/g, ' '), /1000001 bytes, over 1 MB/);
-        assert(!fs.existsSync(scratch));
+        assert.deepEqual(fs.readdirSync(scratch).sort(), ['a','nested']);
     }));
 
 test('output scope rejects escape, cache pollution, junctions and hard links before writing', async () => {

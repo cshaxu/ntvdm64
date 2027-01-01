@@ -89,7 +89,7 @@ queue and removes the stage. An explicit run ID selects a published delivery.
 Neither entry publishes to the installed system.
 
 Only build/.ccache and build/.ninja may contain persistent compiler caches.
-Use Path/current for delivery and logs and Path/fixtures for read-only baselines.
+Use Path for delivery and logs and Path/fixtures for read-only baselines.
 Follow the [fixed media and installation paths](../docs/rules/EXECUTION.md#test-io-by-tier)
 relative to Path. L3 media and installations and L4 media and C drives sit
 directly under Path. Other case
@@ -333,7 +333,7 @@ Only live owners justify extra slots. Recover abandoned slots by checking
 their ownership records and directory IDs. Refuse ambiguous contents.
 Windows test runners use an exclusive delete-on-close handle for liveness
 and an atomically replaced JSON receipt for recovery. A receipt alone
-does not indicate a live owner. Keep both under <temp-root>/current.
+does not indicate a live owner. Keep both under <temp-root>.
 The Win31 LocalDirectoryControl diagnostic requires a physical system-drive
 witness and is disabled. Mapped guest drives do not exercise that control.
 Keep the source paths and product manifest digest with the results.

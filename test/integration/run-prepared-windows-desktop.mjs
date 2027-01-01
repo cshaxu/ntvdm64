@@ -1,6 +1,6 @@
 import { captureSurface, surfaceHash } from './observation/surface.mjs';
 import { privateDesktop } from '../support/integration-process.mjs';
-import { shortPattern, current } from '../support/output-path.mjs';
+import { shortPattern, workRoot } from '../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,7 +97,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             const hostPath = [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot];
             if (Windows95) hostPath.unshift(patch);
             const env = { ...ObserverEnvironment, PATH: hostPath.join(';'),
-                TEMP: current, TMP: current, ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' };
+                TEMP: workRoot, TMP: workRoot, ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
             delete env.MVDM_OBSERVER_SERIAL_NTVDM;

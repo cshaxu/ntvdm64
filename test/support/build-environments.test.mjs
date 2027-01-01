@@ -13,7 +13,7 @@ test('owned children retain local temporary paths and replace foreign ones', asy
             const child = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/c', 'set TMP&set TEMP'],
                 { capture, env });
             assert.equal(child.exit, 0);
-            const expected = candidate === repo ? path.join(process.env.NTVDM_TEMP, 'current') : candidate;
+            const expected = candidate === repo ? process.env.NTVDM_TEMP : candidate;
             const values = Object.fromEntries(capture.stdout.trim().split(/\r?\n/).map(line => {
                 const at = line.indexOf('=');
                 return [line.slice(0, at).toUpperCase(), line.slice(at + 1)];
@@ -44,7 +44,7 @@ test('compiler changes stay private and a changed base invalidates both targets'
     assert.equal(process.env.NTVDM_TEST_COMPILER, undefined);
     for (const arch of ['x86', 'x64']) {
         const env = await child.buildEnvironment(arch);
-        for (const name of ['TMP', 'TEMP', 'TMPDIR']) assert.equal(env[name], path.join(process.env.NTVDM_TEMP, 'current'));
+        for (const name of ['TMP', 'TEMP', 'TMPDIR']) assert.equal(env[name], process.env.NTVDM_TEMP);
         assert.equal(env.NTVDM_TEST_COMPILER, 'parent-' + arch);
         assert.equal(env.NTVDM_UNIT_CPU_PROFILE, 'spc386');
         assert.equal(env.NTVDM_TEST_TOOLCHAINS, undefined);

@@ -42,7 +42,7 @@ const resolveRun = (id, action, expected) => {
     assert.equal(result.status, 0, result.stderr);
     check(result.stdout.includes(id + ' output: ' + expected), action + ' resolves ' + id + ' to ' + expected);
 };
-const original = path.join(scratch, 'scratch/current/delivery-0').replaceAll(path.sep,'/');
+const original = path.join(scratch, 'scratch/delivery-0').replaceAll(path.sep,'/');
 resolveRun('one', 'build', original);
 resolveRun('one', 'test', original);
 resolveRun('two', 'small', original.replace('delivery-0','standalone-units'));

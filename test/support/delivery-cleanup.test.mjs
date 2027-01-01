@@ -122,7 +122,7 @@ function prepareSelection(cwd) {
           set(out slot)
           set(LEVEL small)
           set(report slot/Full/unit-tests/checkpoint.json)
-          file(MAKE_DIRECTORY current/locks slot/Full/unit-tests slot/backup)
+          file(MAKE_DIRECTORY locks slot/Full/unit-tests slot/backup)
           file(WRITE slot/inputs.txt "\${original}")
           file(WRITE slot/published.txt "live")
           file(WRITE slot/backup/index.txt "original")
@@ -166,7 +166,7 @@ async function checkPreflight(cwd, slot, at, report) {
     const backup = at('backup/0');
     const frozen = file => fs.utimesSync(file, 1700000000, 1700000000);
     const prepare = () => prepareBuildCleanup({
-        target: ['current/delivery-0'], tasksExited: true, apply: true,
+        target: ['delivery-0'], tasksExited: true, apply: true,
         ownershipManifest(rows) {
             const summary = rows.pop();
             return {
@@ -203,7 +203,7 @@ async function checkPreflight(cwd, slot, at, report) {
 
 test('standalone and nested test lifetimes, retry and final delivery cleanup', () =>
     withScratchDirectory('delivery-check', async cwd => {
-        const slot = path.join(cwd, 'scratch/current/delivery-0').replaceAll(path.sep, '/');
+        const slot = path.join(cwd, 'scratch/delivery-0').replaceAll(path.sep, '/');
         const at = name => path.join(slot, name);
         const run = prepareCheckout(cwd, slot);
         const checkBackup = () => assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
@@ -216,7 +216,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             } finally { process.argv = saved; }
         }
         const rejected = (reason, pattern) => assert.rejects(review(reason), pattern);
-        const units = path.join(cwd, 'scratch/current/standalone-units');
+        const units = path.join(cwd, 'scratch/standalone-units');
         run('small', {fail:true});
         assert(!fs.existsSync(units));
         assert(!fs.existsSync(at('')));
@@ -277,7 +277,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         finally { fs.unlinkSync(at('Full/alias')); }
         await checkPreflight(cwd, slot, at, report);
         // This checkout-relative namesake is outside the configured workspace.
-        const namesake = path.join(cwd, 'current/delivery-0/run.txt');
+        const namesake = path.join(cwd, 'delivery-0/run.txt');
         write(namesake, 'unrelated');
         await review('done');
         assert(!fs.existsSync(at('')));

@@ -12,12 +12,12 @@ let timing;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
 const standalone = action === 'standalone';
-const releaseTest = key === 'current/standalone-tests';
+const releaseTest = key === 'standalone-tests';
 if (releaseTest) assert(standalone && level !== 'small' && digest === 'standalone');
-else if (key === 'current/standalone-units') assert(standalone && level === 'small');
-else assert.match(key, /^current\/delivery-[0-9]+$/);
+else if (key === 'standalone-units') assert(standalone && level === 'small');
+else assert.match(key, /^delivery-[0-9]+$/);
 const automatic = standalone || action === 'finish';
-const memory = standalone && key === 'current/standalone-units' && !fs.existsSync(root);
+const memory = standalone && key === 'standalone-units' && !fs.existsSync(root);
 const target = [standalone && !releaseTest && level !== 'small' ? key + '/Full' : key];
 const directory = path.join(workspace, target[0]);
 const read = name => fs.readFileSync(root + '/' + name, 'utf8').trim();
@@ -27,7 +27,7 @@ if (standalone && status !== '0' && process.env.NTVDM_TEST_BATCH) {
 }
 if (automatic) {
     if (standalone) assert(['small','medium','large','targeted'].includes(level) && status, 'Missing test outcome');
-    if (key !== 'current/standalone-units') assert.equal(read('run.txt'), digest);
+    if (key !== 'standalone-units') assert.equal(read('run.txt'), digest);
     if (standalone && !releaseTest && level !== 'small') {
         assert(fs.existsSync(root + '/published.txt'));
         for (const marker of ['passed', 'failed', 'synchronized'])
@@ -86,7 +86,7 @@ function review(rows) {
         const files = (fs.existsSync(full) ? fs.readdirSync(full, {recursive:true, withFileTypes:true}) : [])
             .filter(entry => entry.isFile() && /^(?:failure-.*\.txt|.*\.failure\.json|timings\.json|checkpoint\.json)$/.test(entry.name));
         if (files.length) {
-            const dir = fs.mkdtempSync(path.join(workspace, 'current', 'failed-test-'));
+            const dir = fs.mkdtempSync(path.join(workspace, 'failed-test-'));
             for (const file of files) {
                 const source = path.join(file.parentPath,file.name);
                 const dest = path.join(dir,path.relative(full,source));

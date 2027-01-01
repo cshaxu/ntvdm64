@@ -11,6 +11,6 @@ call "%~f2" -arch=%~1 -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 set "NTVDM_ACTIVE_VS=%~f2"
 rem The prepared caller owns tool selection and scratch.
-if "%~3"=="prepared" if /i "%TMP%"=="%NTVDM_TEMP%\current" if /i "%TEMP%"=="%TMP%" if /i "%TMPDIR%"=="%TMP%" exit /b 0
+if "%~3"=="prepared" if /i "%TMP%"=="%NTVDM_TEMP%" if /i "%TEMP%"=="%TMP%" if /i "%TMPDIR%"=="%TMP%" exit /b 0
 call "%~dp0select-cmake.cmd"
 exit /b %errorlevel%

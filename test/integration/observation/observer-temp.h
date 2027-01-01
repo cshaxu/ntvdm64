@@ -47,10 +47,10 @@ static inline BOOL observer_stage_receipt(const WCHAR *path, const WCHAR *suffix
         !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
 }
 
-static inline BOOL observer_current_path(const WCHAR *path)
+static inline BOOL observer_output_path(const WCHAR *path)
 {
     const WCHAR *child = observer_temp_child(path);
-    return child && !_wcsnicmp(child, L"current\\", 8) &&
+    return child && *child && *child != L'\\' && wcsncmp(child, L"..\\", 3) &&
         !wcschr(child, L'/') && !wcsstr(child, L"\\..\\");
 }
 #endif

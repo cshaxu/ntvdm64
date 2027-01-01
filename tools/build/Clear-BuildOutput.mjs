@@ -7,7 +7,8 @@ import { workRoot as workspace } from './TempPolicy.mjs';
 export { workspace };
 
 const repository = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const persistent = new Set(['.tools', 'fixtures', 'locks']);
+const persistent = new Set(['.tools', 'fixtures', 'locks', 'test-l4/proofs']);
+const tierRoots = new Set(['test-io', 'test-l3', 'test-l4']);
 const generated = new Set('obj o lib a pdb map res ilk exp tlog log txt json jsonl csv tsv xml html png jpg bmp etl dmp ninja cmd bat ps1 mjs js py c h cpp def rsp exe dll manifest err out'.split(' '));
 const sha256 = input => createHash('sha256').update(input).digest('hex').toUpperCase();
 // A verified zero-length regular file has exactly one possible content digest.
@@ -34,12 +35,13 @@ function inspected(file, stat = fs.lstatSync(file, { bigint: true }), real) {
 
 function exactTarget(repo, relative) {
     const parts = relative.split(/[\\/]/);
-    if ((repo === repository ? !relative.startsWith('build/.ninja/') : parts[0]?.toLowerCase() !== 'current') || parts.length < 2 ||
+    if ((repo !== repository && /^(build|winnt[0-9]*|dos|win16|win32|w3[012]c)$/i.test(parts[0])) ||
         parts.some(part => !part || /[:*?\[\]\x00-\x1f]/.test(part) || /[ .]$/.test(part))) {
-        throw new Error('Exact repository-relative build target required: ' + relative);
+        throw new Error('Exact root-relative build target required: ' + relative);
     }
-    const cache = parts[1].toLowerCase();
-    if (persistent.has(cache) || (cache === '.ninja' && parts.length === 2)) {
+    const cache = parts[repo === repository ? 1 : 0].toLowerCase();
+    if (persistent.has(cache) || persistent.has(parts.slice(0, 2).join('/').toLowerCase()) ||
+        (tierRoots.has(cache) && parts.length === 1) || (cache === '.ninja' && repo !== repository)) {
         throw new Error('Persistent cache refused: ' + relative);
     }
     let current = repo, stat;
@@ -86,14 +88,17 @@ export function clearBuildOutput(options) {
 export function prepareBuildCleanup({ target = [], ownershipManifest, inventory = false, checkResidual = false,
     tasksExited = false, apply = false, standalone = false } = {}) {
     const repo = target.length && target.every(t => t.startsWith('build/.ninja/')) ? repository : workspace;
-    const build = path.join(repo, repo === repository ? 'build' : 'current');
-    if (!fs.existsSync(build) && !target.length) return [];
+    const build = repo === repository ? path.join(repo, 'build') : workspace;
+    if (!fs.existsSync(build) && !target.length) return () => [];
     inspected(build);
     if (!target.length) {
-        const rows = fs.readdirSync(build).map(name => {
-            inspected(path.join(build, name));
-            return { Path: 'current/' + name, Persistent: persistent.has(name.toLowerCase()) };
-        });
+        const rows = [];
+        for (const name of fs.readdirSync(build)) {
+            const dir = path.join(build, name);
+            inspected(dir);
+            const entries = tierRoots.has(name.toLowerCase()) ? fs.readdirSync(dir).map(file => name + '/' + file) : [name];
+            for (const entry of entries) rows.push({ Path: entry, Persistent: persistent.has(entry.toLowerCase()) });
+        }
         const residue = rows.filter(row => !row.Persistent);
         if (checkResidual && residue.length) throw new Error('Non-cache build residue: ' + residue.map(row => row.Path).join(', '));
         return () => rows;

@@ -22,12 +22,11 @@ const ioRoots = Object.values(tiers);
 export function testRoot(tier = process.env.NTVDM_TEST_TIER) {
     return checkedPath(tiers[tier] ?? short, {mkdir:true});
 }
-export const current = path.join(workRoot, 'current');
 process.env.NTVDM_TEMP = workRoot;
 const leases = new Map();
 for (const key of ['TEMP','TMP','TMPDIR']) {
     const dir = process.env[key];
-    if (!dir || !underneath(workRoot,dir)) process.env[key] = current;
+    if (!dir || !underneath(workRoot,dir)) process.env[key] = workRoot;
 }
 
 
@@ -42,8 +41,8 @@ export function checkedPath(value, { buildOnly = false, mkdir = false, cache = f
     assert(typeof value === 'string' && value && !/^(?:\\\\|\/\/|[a-z]:(?![\\/]))/i.test(value), 'Invalid output path');
     const file = path.resolve(value);
     const base = cache && underneath(build, file) ? build :
-        underneath(buildOnly ? current : short, file) && !underneath(repo, file) ? short :
-        workRoot !== short && underneath(buildOnly ? current : workRoot, file) ? workRoot : null;
+        (!buildOnly || workRoot === short) && underneath(short, file) && !underneath(repo, file) ? short :
+        workRoot !== short && underneath(workRoot, file) ? workRoot : null;
     assert(base, 'Output outside build and short scratch roots: ' + file);
     const parts = path.relative(base, file).split(path.sep).filter(Boolean);
     assert(parts[0]?.toLowerCase() !== 'fixtures', 'Read-only build inputs');
@@ -77,7 +76,7 @@ export function testOutputPath(value, options) {
 
 export function buildOwnedPath(value) {
     const file = checkedPath(value, { buildOnly: true });
-    assert(path.relative(current, file) && fs.statSync(path.dirname(file)).isDirectory(), 'Fresh disposable build evidence required');
+    assert(path.relative(workRoot, file) && fs.statSync(path.dirname(file)).isDirectory(), 'Fresh disposable build evidence required');
     return file;
 }
 
@@ -93,9 +92,9 @@ const exclusive = fs.constants.O_CREAT | fs.constants.O_RDWR | 0x10000000 | 0x40
 
 export function claim(dir, kind) {
     dir = checkedPath(dir);
-    assert([build, current, short].every(root => path.relative(root, dir)));
+    assert([build, workRoot, short].every(root => path.relative(root, dir)));
     const key = createHash('sha256').update(dir.toLowerCase()).digest('hex').slice(0, 24);
-    const lock = path.join(checkedPath(current, { mkdir: true }), '.owner-' + key);
+    const lock = path.join(checkedPath(workRoot, { mkdir: true }), '.owner-' + key);
     let fd;
     try { fd = fs.openSync(checkedPath(lock), exclusive); }
     catch (error) { if (error.code === 'EBUSY') return null; throw error; }
@@ -124,14 +123,14 @@ export function claim(dir, kind) {
 // After the suite Job closes, quarantine only slots left by this run.
 export function retireInterruptedSlots(attemptId, delivery) {
     assert(attemptId);
-    for (const name of fs.readdirSync(current)) {
+    for (const name of fs.readdirSync(workRoot)) {
         if (!/^\.owner-[a-f0-9]{24}\.json$/.test(name)) continue;
-        const record = JSON.parse(fs.readFileSync(checkedPath(path.join(current, name)), 'utf8'));
+        const record = JSON.parse(fs.readFileSync(checkedPath(path.join(workRoot, name)), 'utf8'));
         if (record.attemptId !== attemptId) continue;
         const media = record.kind === 'media' && ['dos','win16','win32'].includes(path.basename(record.dir))
             && path.dirname(record.dir) === short;
         const parent = path.dirname(record.dir);
-        const scratch = record.kind === 'scratch' && (parent === current || parent === short || ioRoots.includes(parent));
+        const scratch = record.kind === 'scratch' && (parent === workRoot || parent === short || ioRoots.includes(parent));
         const runtime = record.kind === 'runtime' && (parent === short || ioRoots.includes(parent))
             && /^[0-9a-f]$/i.test(path.basename(record.dir));
         const product = delivery && record.kind === 'product' && path.dirname(record.dir) === short
@@ -152,7 +151,7 @@ export function retireInterruptedSlots(attemptId, delivery) {
                     fs.renameSync(record.dir, target);
                 } else if (media || scratch) cleanTree(record.dir);
                 else {
-                    const dir = fs.mkdtempSync(path.join(current, 'failed-test-'));
+                    const dir = fs.mkdtempSync(path.join(workRoot, 'failed-test-'));
                     fs.renameSync(record.dir, path.join(dir, 'slot-' + path.basename(record.dir)));
                     console.error('Interrupted runtime evidence', dir);
                 }
@@ -169,7 +168,7 @@ process.on('exit', () => {
         if (!fs.existsSync(lease.dir) && !lease.keep) lease.release();
 });
 
-export function scratchDirectory(name, parent = process.env.NTVDM_TEST_TIER ? testRoot() : current, fixed = false) {
+export function scratchDirectory(name, parent = process.env.NTVDM_TEST_TIER ? testRoot() : workRoot, fixed = false) {
     assert(/^[a-z0-9_-]+$/i.test(name), 'Invalid scratch name');
     const root = checkedPath(parent, { mkdir: true });
     for (let index = 0; index < (fixed ? 1 : 64); ++index) {
@@ -209,7 +208,7 @@ export async function withScratchDirectory(name, run, parent, fixed) {
 
 export function cleanTree(dir) {
     checkedPath(dir);
-    assert(dir !== build && dir !== current && dir !== short);
+    assert(dir !== build && dir !== workRoot && dir !== short);
     identity(dir);
     for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true }))
         assert(!entry.isSymbolicLink() && (!entry.isFile() || fs.lstatSync(path.join(entry.parentPath, entry.name)).nlink === 1)
@@ -221,11 +220,11 @@ export function cleanTree(dir) {
 // The generated CMD launchers use this same check before their first write.
 if (process.argv[1] && !path.relative(process.argv[1], fileURLToPath(import.meta.url))) {
     const [mode, root, owner] = process.argv.slice(2);
-    assert(['build', 'current', 'guest', 'output', 'create'].includes(mode));
+    assert(['build', 'work', 'guest', 'output', 'create'].includes(mode));
     if (owner) checkedPath(owner, { buildOnly: true });
-    if (mode === 'build' || mode === 'current') {
+    if (mode === 'build' || mode === 'work') {
         checkedPath(root, { buildOnly: true, cache: mode === 'build' });
-        assert(path.relative(current, root));
+        assert(path.relative(workRoot, root));
     } else if (mode === 'output') {
         const dir = checkedPath(root);
         assert(path.relative(build, dir) && path.relative(short, dir));

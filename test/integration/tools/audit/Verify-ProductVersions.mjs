@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 const { values } = parseArgs({ options: {
     'build-root': { type: 'string' }, 'log-root': { type: 'string' }, runtime: { type: 'string' }
 } });
-const build = path.resolve(values['build-root'] ?? (process.env.NTVDM_VERSION_TEST_BUILD || path.join(process.env.NTVDM_TEMP,'current/version-negative')));
+const build = path.resolve(values['build-root'] ?? (process.env.NTVDM_VERSION_TEST_BUILD || path.join(process.env.NTVDM_TEMP,'version-negative')));
 const logs = path.resolve(values['log-root'] ?? (process.env.NTVDM_VERSION_TEST_LOGS || path.join(build, 'logs')));
 const configuredRuntime = values.runtime ?? process.env.NTVDM_VERSION_TEST_RUNTIME;
 assert(configuredRuntime, 'Specify --runtime for the deployed test package');
