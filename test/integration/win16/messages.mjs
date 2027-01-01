@@ -32,8 +32,8 @@ function task(file, receiver, {mask, signature, words: count}) {
             words(bytes, i * stride + 4, 3).map(value => value.toString(16)).join('/'));
         const peer = file(receiver ? 'MSGSEND.BIN' : 'MSGRECV.BIN');
         const other = fs.existsSync(peer) ? fs.readFileSync(peer) : Buffer.alloc(0);
-        const last = other.length >= stride ? words(other, other.length - stride + 4, 4) : [];
-        assert.fail(`mask=${mask} receiver=${receiver} bytes=${bytes.length}/${stride * phases.length} role/phase/error=${records} peer=${last}`);
+        const last = other.length >= stride ? words(other, other.length - stride + 4, count) : [];
+        assert.fail(`mask=${mask} receiver=${receiver} bytes=${bytes.length}/${stride * phases.length} role/phase/error=${records} last=${bytes.subarray(-stride).toString("hex")} peer=${last}`);
     }
     const version = receiver ? 0x300 : 0x30a;
     const rows = phases.map((phase, i) => {

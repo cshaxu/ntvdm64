@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S24 P12, Ordinary |
+| Identifier Mode | Numeric T519 S24 P13, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Stop the component census. Run cold and hot Large before closure. |
-| Admission And Approval | Owner approved P12 SoftPC four-tree import and consumer adaptation. Large remains open. |
-| Objective | Resolve [L1 timeout](../etc/evidence/t519-s24.md#p9p10-timeout-investigation) before hot acceptance. |
-| Non-goals | No survey restart or budget changes. |
+| Admission And Approval | Owner approved P12 push, both publications, L1 and cold and hot Large. |
+| Objective | Qualify [P13](../etc/evidence/t519-s24.md#p13-published-candidate) with the approved 180 s cold and hot L5 limit. |
+| Non-goals | No survey restart, product changes or other deadline changes. |
 | Reference Baseline | [Failed attempts and S1–S23](../history/m0-t519-closure.md) |
-| Files And ABI Surface | Shared Lib and KVM snapshot, link inputs, governance and evidence. No NTVDM protocol change. |
+| Files And ABI Surface | Published P12 binaries, test fixtures, editor orchestration and evidence. No NTVDM protocol change. |
 | Applicable Rules | Execution, architecture, coding and documentation. |
 | Verification | Cold and hot Large. Isolated desktop, four slots, one per task. |
 | Expected Markers | All 23 groups pass, timing and cleanup pass. |

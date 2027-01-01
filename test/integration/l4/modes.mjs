@@ -166,7 +166,8 @@ function prepareModes({ c, logs, version, mode, addon, chain }) {
             'copy PROGMAN.INI C:\\STD.INI >nul', 'ren C:\\RETURN.TXT STD.TXT',
             'copy C:\\ORIGGRP.INI PROGMAN.INI >nul', 'copy C:\\EDITOR.INI WIN.INI >nul',
             'copy VMTEST.EXE C:\\CHECK.EXE >nul', 'cd \\', 'echo STANDARD-EXIT', ':failed');
-    } else batch.push('C:\\END.COM');
+    } else if (profiles || paired) batch.push('C:\\END.COM');
+    else batch.push('cd \\', 'echo STANDARD-EXIT');
     create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
     return { disk, win, profiles, paired, selector, prelude };
 }
@@ -200,6 +201,14 @@ export async function modes(options) {
         }
         await runCheck(ui, version);
         checkpoint('installed File Run');
+        if (!chain && !prelude) {
+            await ui.until('standard exit', async () => {
+                if (!fs.existsSync(disk('RETURN.TXT'))) return false;
+                const screen = await ui.screen();
+                return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
+            });
+            await ui.send('END.COM\r');
+        }
     });
     assert.equal(text(disk(chain?'STD.TXT':'RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));

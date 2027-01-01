@@ -12,15 +12,13 @@ const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]
 export async function verifyEditorFullscreen({ capture, frontend, prefix,
     binary, win3, send, readFrame, singleRound }) {
     const seed=/seedB/;
-    async function key(scan,value,down,mods,console=false) {
+    async function key(scan,value,down,mods) {
         // Alt+Enter can replace the window between any two records. Reuse
         // the controller but resolve the destination afresh for each one.
-        if(!console) {
-            try { return await send('--key',scan,value,down,mods); }
-            catch(error) {
-                if(error.code!=='NO_WINDOW')throw error;
-                value=consoleKeys.get(value)??value;
-            }
+        try { return await send('--key',scan,value,down,mods); }
+        catch(error) {
+            if(error.code!=='NO_WINDOW')throw error;
+            value=consoleKeys.get(value)??value;
         }
         return send('--console-key',scan,value,down,mods);
     }
@@ -51,11 +49,15 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
         let previous, status, cai=false, pause=16;
         do {
-            const next=performance.now()+pause;
+            const sampled=performance.now();
             const {status:result,text}=await readFrame();
             status=result;
             if(result===0) {
-                if(text.startsWith(kind)&&(!pattern||pattern.test(text)) && (!stable || text===previous)) return text;
+                if(text.startsWith(kind)&&(!pattern||pattern.test(text))) {
+                    if(!stable || text===previous) return text;
+                    // Give EDIT a full polling interval to consume the mouse edge.
+                    pause=50;
+                }
                 previous=text;
             } else if(stable) previous=undefined;
             if(result===71 && kind==='text' && !cai) {
@@ -69,11 +71,11 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
                     }
                     assert.fail('No EDIT Console projection before CAI at '+suffix);
                 });
-                await key(23,73,1,3,true);
-                await key(23,73,0,0,true);
+                // CAI down detaches the Console. Queue both edges on the same handle.
+                await send('--console-key',23,73,1,3,23,73,0,0);
                 cai=true;
             }
-            await delay(Math.max(1,next-performance.now()));
+            await delay(Math.max(1,sampled+pause-performance.now()));
             pause=Math.min(50,pause*2);
         } while(performance.now()<until);
         // Summarize only the final in-memory response. The Console and
@@ -94,8 +96,8 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
     // its input prompt in the same frame before clicking or switching modes.
     const loaded=/^(?=[\s\S]*seedB)[\s\S]*Press ALT to activate menus/i;
     async function document(round,entering) {
-        const stop=performance.now()+10000, stable=entering&&win3;
-        let text=await frame('text',(entering?'full':'dismiss')+round,stable?seed:reader,10000,stable);
+        const stop=performance.now()+10000, stable=entering;
+        let text=await frame('text',(entering?'full':'dismiss')+round,stable&&win3?seed:reader,10000,stable);
         if(tracking.test(text))await tap(1,escape);
         if(tracking.test(text)||!documentReady.test(text)||!seed.test(text))
             text=await frame('text',(entering?'document':'resumed')+round,win3?documentReady:loaded,
@@ -107,18 +109,18 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
         await chord();
         await document(round,true);
         const deadline=performance.now()+5000;
-        if(win3) {
-            await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
-            const open=/^(?![\s\S]*Press ALT to activate menus)(?=[\s\S]*\bNew\b)[\s\S]*Save As/i;
-            // Keep the button down until the visible menu has stopped repainting.
-            try {await frame('text','press'+round,open,deadline-performance.now(),true);}
-            finally {await send('--mouse',0,0,0,0);}
-        } else await send('--mouse',-4096,-4096,0,100,40,4,0,100,0,0,1,100,0,0,0,0);
+        // EDIT consumes button transitions on its own message loop. A timed
+        // release can leave the menu bar active without opening File.
+        const move=win3?0:100;
+        await send('--mouse',-4096,-4096,0,move,40,4,0,move,0,0,1,0);
+        const open=/^(?![\s\S]*Press ALT to activate menus)(?=[\s\S]*\bNew\b)[\s\S]*Save As/i;
+        try {await frame('text','press'+round,open,deadline-performance.now(),true);}
+        finally {await send('--mouse',0,0,0,0);}
         // EDIT paints the labels before it accepts the mouse release. The New
         // item's help replaces "Enter=Display Menu" when selection is ready.
         // The help line and menu body can repaint in separate frames.
-        const ready=win3?/^(?=[\s\S]*Removes currently loaded file from memory)[\s\S]*(?:Save As|New File)/i:menu;
-        const text=await frame('text','menu'+round,ready,win3?deadline-performance.now():5000);
+        const ready=/^(?=[\s\S]*Removes currently loaded file from memory)[\s\S]*(?:Save As|New File)/i;
+        const text=await frame('text','menu'+round,ready,deadline-performance.now(),true);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         await send('--key',1,escape,1,0,1,escape,0,0);
         await document(round,false);

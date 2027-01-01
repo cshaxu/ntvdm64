@@ -8,7 +8,7 @@ import { repo } from '../../support/fixture-process.mjs';
 
 // Keep both directories alive on the same broker until both independent
 // workers have two open searches. Separate names avoid sharing the barrier.
-export async function filenames({stage, bin, application}) {
+export async function filenames({stage, bin, application, queryPid}) {
     const pending = [], folders = [];
     async function ready(work) {
         const file = path.join(work, 'READY.BIN');
@@ -26,15 +26,15 @@ export async function filenames({stage, bin, application}) {
             const name = 'LFNTEST.' + ext;
             const image = ext === 'COM' ? path.join(repo, 'assets/test/dos', name) : win16Image(name);
             const payload = guestPayload(work, image);
-            // Prepare the peer during cold start, but never race two launchers
-            // to create the same broker. Two open searches prove readiness.
-            if (folders.length) await ready(folders.at(-1));
+            // A live DOS worker proves the broker accepted the first launch.
+            // Its two search handles are needed at the barrier, not at launch.
+            if (folders.length && await queryPid('worker') === '0') await ready(folders[0]);
             folders.push(work);
             const job = application(bin, work, payload, 'lfn-' + ext, controller.signal);
             job.then(() => { completed = true; }, () => { completed = true; });
             pending.push(job);
         }
-        await ready(folders.at(-1));
+        await Promise.all(folders.map(ready));
         assert(!completed, 'Concurrent search barrier lost a client');
         for (const work of folders) fs.writeFileSync(path.join(work, 'GO'), '', { flag: 'wx' });
         await Promise.all(pending);

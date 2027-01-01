@@ -39,7 +39,8 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             env: { ...env, MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT: gate.name }, onSpawn: pid => { observerPid = pid; }
         }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
 
-        const pids = target => runtimePackageUsers(observer, runtime).split(/\r?\n/).map(line => line.split('\t'))
+        const users = () => runtimePackageUsers(observer, runtime).split(/\r?\n/).map(line => line.split('\t'));
+        const pids = (target, rows = users()) => rows
             .filter(([, image]) => image?.toLowerCase() === target.toLowerCase()).map(([pid]) => Number(pid));
         const workerPids = () => pids(workerImage);
         async function pin(pid, image) {
@@ -76,14 +77,20 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
                     break;
                 }
                 if (wow) break;
-                await delay(200);
+                await delay(candidates.length >= 2 ? 50 : 100);
             }
             assert(wow, 'No actual WinMine window or expected NETWORK.DRV dialog');
-            const others = workerPids().filter(pid => pid !== wow.pid);
-            const fronts = pids(frontendImage);
+            // Both roles must coexist in a single Job snapshot.
+            const family = users();
+            const others = pids(workerImage, family).filter(pid => pid !== wow.pid);
+            const fronts = pids(frontendImage, family);
             assert(others.length === 1 && fronts.length === 1, 'Expected independent DOS worker and character frontend');
-            const dos = await pin(others[0], workerImage);
-            const frontend = await pin(fronts[0], frontendImage);
+            // Drain both reservations before the finally block releases handles.
+            const pair = await Promise.allSettled([pin(others[0], workerImage), pin(fronts[0], frontendImage)]);
+            const [dos, frontend] = pair.map(result => {
+                if (result.status === 'rejected') throw result.reason;
+                return result.value;
+            });
 
             if (whileRunning) {
                 await whileRunning({ dos, wow, frontend, workerPids });

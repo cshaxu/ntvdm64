@@ -39,7 +39,10 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
         if (sample) await trace(name+' preceding');
         const begin = performance.now(), stop = begin+limit;
         let checks=0, checking=0;
-        for(let wait=40;!done() && performance.now()<stop;wait=Math.min(wait*2,limit>60000?560:150)) {
+        // SETUP may spend tens of seconds copying. Interactive menus can
+        // become ready on the next repaint, even after a slow app launch.
+        const ceiling = setup ? (limit>60000 ? 560 : 150) : 32;
+        for(let wait=setup?40:16;!done() && performance.now()<stop;wait=Math.min(wait*2,ceiling)) {
             const start = performance.now();
             const matched = await condition();
             const now = performance.now();

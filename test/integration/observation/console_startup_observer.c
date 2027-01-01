@@ -593,6 +593,14 @@ static void capture_timeout_guest(FILE *report,HANDLE process,DWORD pid,
         pid,rva,base,offset,path);
     CloseHandle(output);
 }
+/* A Toolhelp parent PID can outlive the original parent. */
+static BOOL process_birth(HANDLE process, const FILETIME *parent, FILETIME *created)
+{
+    FILETIME exited, kernel, user;
+    return process && GetProcessTimes(process, created, &exited, &kernel, &user) &&
+        (!parent || CompareFileTime(created, parent) >= 0);
+}
+
 static void report_children(FILE *report, DWORD parent, BOOL contexts,const char *guest_prefix,
     unsigned depth,const FILETIME *parent_created)
 {
@@ -609,15 +617,11 @@ static void report_children(FILE *report, DWORD parent, BOOL contexts,const char
                                          (contexts ? PROCESS_QUERY_INFORMATION | PROCESS_VM_READ : 0),
                                          FALSE, entry.th32ProcessID);
             DWORD code = 0, length = MAX_PATH;
-            FILETIME created, exited, kernel, user;
+            FILETIME created;
             char path[MAX_PATH] = "unavailable";
             DWORD wait = process ? WaitForSingleObject(process, 0) : WAIT_FAILED;
             BOOL have_code = process && GetExitCodeProcess(process, &code);
-            /* Toolhelp retains numeric parent IDs after their owners exit.
-             * A reused parent PID must not turn an older, unrelated process
-             * (or this observer) into a diagnostic descendant. */
-            if (!process || !GetProcessTimes(process,&created,&exited,&kernel,&user) ||
-                CompareFileTime(&created,parent_created)<0) {
+            if (!process_birth(process, parent_created, &created)) {
                 if(process)CloseHandle(process);
                 continue;
             }
@@ -665,8 +669,8 @@ static void report_children(FILE *report, DWORD parent, BOOL contexts,const char
 static void report_direct_children(FILE *report,DWORD parent,BOOL contexts,const char *guest_prefix)
 {
     HANDLE process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,parent);
-    FILETIME created,exited,kernel,user;
-    if(process && GetProcessTimes(process,&created,&exited,&kernel,&user))
+    FILETIME created;
+    if (process_birth(process, NULL, &created))
         report_children(report,parent,contexts,guest_prefix,0,&created);
     else
         fprintf(report,"parent-identity-unavailable=%lu\n",GetLastError());
@@ -2344,32 +2348,35 @@ static BOOL test_job(HANDLE *job)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS, FIRST_FRONTEND, UNIQUE_WORKER };
+enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS, FIRST_FRONTEND, UNIQUE_WORKER, ACTIVE_WORKER };
 
 /* Read one test launcher's tree without serial WMI queries.  Only open
  * descendants. The caller still pins each exact image before fault injection. */
 typedef struct { DWORD pid, parent; } test_process;
 
-static int report_test_children(DWORD parent, const test_process *rows, size_t size,
+static int report_test_children(DWORD parent, const FILETIME *birth, const test_process *rows, size_t size,
                                 unsigned depth, const char *target, BOOL *ready)
 {
     unsigned count = 0;
     if (!parent || depth > 12) return 1;
     for (size_t i = 0; i < size; ++i) {
         if (rows[i].parent != parent) continue;
-        if (++count > 32) return 1;
+        FILETIME created;
         WCHAR file[MAX_PATH];
         char utf8[MAX_PATH * 4];
         DWORD length = ARRAYSIZE(file);
         HANDLE child = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, rows[i].pid);
-        if (!child) continue;
+        if (!process_birth(child, birth, &created)) {
+            if (child) CloseHandle(child);
+            continue;
+        }
         if (QueryFullProcessImageNameW(child, 0, file, &length) &&
             WideCharToMultiByte(CP_UTF8, 0, file, -1, utf8, sizeof(utf8), NULL, NULL)) {
             printf("%lu %lu %s\n", rows[i].pid, parent, utf8);
             if (!_stricmp(utf8, target)) *ready = TRUE;
         }
         CloseHandle(child);
-        if (report_test_children(rows[i].pid, rows, size, depth + 1, target, ready)) return 1;
+        if (++count > 32 || report_test_children(rows[i].pid, &created, rows, size, depth + 1, target, ready)) return 1;
     }
     return 0;
 }
@@ -2394,8 +2401,13 @@ static int report_test_tree(DWORD root, HANDLE list, const char *target, BOOL *r
         rows[size].pid = row.th32ProcessID;
         rows[size++].parent = row.th32ParentProcessID;
     } while (Process32NextW(list, &row));
-    if (GetLastError() == ERROR_NO_MORE_FILES)
-        result = report_test_children(root, rows, size, 0, target, ready);
+    if (GetLastError() == ERROR_NO_MORE_FILES) {
+        FILETIME birth;
+        HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, root);
+        if (process_birth(process, NULL, &birth))
+            result = report_test_children(root, &birth, rows, size, 0, target, ready);
+        if (process) CloseHandle(process);
+    }
 done:
     free(rows);
     return result;
@@ -2512,7 +2524,8 @@ static int observe_package_processes(const char *root, enum package_query query)
     BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
     BOOL found = FALSE, failure = FALSE;
     DWORD match = 0;
-    BOOL unique = query == FIRST_FRONTEND || query == UNIQUE_WORKER;
+    HANDLE active = NULL;
+    BOOL unique = query == FIRST_FRONTEND || query == UNIQUE_WORKER || query == ACTIVE_WORKER;
     if (root && !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) return 1;
     if (!root) return query == LIST_USERS ? inventory_users(NULL) : 1;
     if (retire && !observer_stage_receipt(directory, L"")) {
@@ -2559,7 +2572,7 @@ static int observe_package_processes(const char *root, enum package_query query)
                 const WCHAR *file = image + n + 1;
                 const WCHAR *name = !_wcsnicmp(file, L"system32\\", 9) ? file + 9 : file;
                 if (unique || query == LIST_FRONTENDS) {
-                    if (query == UNIQUE_WORKER ? _wcsicmp(file, L"ntvdm.exe") : _wcsicmp(name, L"ntcon.exe")) goto next;
+                    if (query != FIRST_FRONTEND ? _wcsicmp(file, L"ntvdm.exe") : _wcsicmp(name, L"ntcon.exe")) goto next;
                     if (match && unique) {
                         fprintf(stderr, "Ambiguous case processes %lu and %lu\n", match, pid);
                         failure = TRUE;
@@ -2597,6 +2610,13 @@ next:
     }
     free(ids);
     CloseHandle(job);
+    if (active) {
+        PROCESS_POWER_THROTTLING_STATE state = { PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+            PROCESS_POWER_THROTTLING_EXECUTION_SPEED, 0 };
+        if (!failure && !SetProcessInformation(active, ProcessPowerThrottling, &state, sizeof(state)))
+            failure = TRUE;
+        CloseHandle(active);
+    }
     if (failure || ferror(stdout)) return 1;
     if (unique) printf("%lu\n", match);
     return (query == CHECK_BUSY && found) || (query == FIND_WORKERS && !found) ? 2 : 0;
@@ -3141,10 +3161,10 @@ static int retirement_batch(const char *id, const char *root)
             if (observe_package_processes(root, FIRST_FRONTEND)) return 1;
             continue;
         }
-        if (action == 'D' || action == 'd') {
+        if (action == 'D' || action == 'd' || action == 'Q') {
             char binary[MAX_PATH];
-            if (_snprintf_s(binary, sizeof(binary), _TRUNCATE, "%s%s", root, action == 'D' ? "\\system32" : "") < 0 ||
-                observe_package_processes(binary, UNIQUE_WORKER)) return 1;
+            if (_snprintf_s(binary, sizeof(binary), _TRUNCATE, "%s%s", root, action != 'd' ? "\\system32" : "") < 0 ||
+                observe_package_processes(binary, action == 'Q' ? ACTIVE_WORKER : UNIQUE_WORKER)) return 1;
             continue;
         }
         if (action == 'W') {

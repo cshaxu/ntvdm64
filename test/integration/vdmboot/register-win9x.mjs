@@ -9,7 +9,7 @@ export function register(context) {
     if (context.wants('patch-relocation-95')) requireBaseline();
     const capture = {resource: 'startup-capture'};
     return join([
-        editors(gate, 'me', bootDisk('me'), capture),
+        editors(gate, 'me', bootDisk('me'), {}),
         editors(gate, '95', bootDisk('95'), capture),
         editors(gate, '98', bootDisk('98'), capture),
         gate('patch-relocation-95', lease => join([

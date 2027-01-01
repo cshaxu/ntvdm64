@@ -63,7 +63,7 @@ async function startupWorker(disk,signal) {
     const deadline=performance.now()+18000;
     do {
         signal.throwIfAborted();
-        const pid=await disk.frontendPid('worker');
+        const pid=await disk.frontendPid('interactive');
         if(pid!=='0')return pid;
     } while(performance.now()<deadline);
     assert.fail('No private audio worker');
@@ -74,13 +74,15 @@ async function captureStartup(disk,endpoint,signal) {
     try {
         disk.startupWorkerPid=startupWorker(disk,signal);
         const pid=await disk.startupWorkerPid;
-        const result=await runOwned(endpoint,[pid,'--startup'],{
+        const result=await runOwned(endpoint,[pid,'--startup',String(reference.length)],{
             env:queueEvidence(disk.binary),capture,timeout:180000,signal
         });
         assert.equal(result.exit,0,'Startup waveform capture failed');
         const levels=[...capture.stdout.matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
         const receipt=compareStartup(reference,levels);
         disk.continuityAt=Date.now();
+        if(process.env.NTVDM_TRACE_ENTRY)console.log('Win'+version,'startup',JSON.stringify(receipt),
+            capture.stdout.match(/^capture buffer .*$/m)?.[0]);
         verifyStartup(receipt);
         if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1')
             assert(/^queue \d+ \d+ /m.test(capture.stdout),'No worker PCM samples captured');

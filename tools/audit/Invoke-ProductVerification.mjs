@@ -73,7 +73,7 @@ function text(file) {
     return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 }
 
-let commandIndex = 0;
+const failures = new Map();
 async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
     const command = supervise ? headlessRun(file, args, timeout) : { executable: file, args };
     const capture = {};
@@ -83,14 +83,14 @@ async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbati
         });
         if (process.env.NTVDM_TRACE_ENTRY && supervise)
             for (const row of capture.stdout.split(/\r?\n/))
-                if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {') || row.startsWith('surface pid ')) console.log(row);
+                if (/^[\w. -]+ ms \d+$/.test(row) || /^Win(95|98|me) startup /.test(row) || row.startsWith('WOW recovery {') || row.startsWith('surface pid ')) console.log(row);
         if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file));
         if (result.exit !== 0) throw Error('Command failed: ' + path.basename(file) + ' exit ' + result.exit);
         return capture.stdout;
     } catch (error) {
-        const output = report('failure-' + (++commandIndex) + '-' + path.basename(file) + '.txt');
+        const output = report('failure-' + (failures.size + 1) + '-' + path.basename(file) + '.txt');
         const detail = [capture.stderr, capture.stdout].join('\n');
-        fs.writeFileSync(output, detail, {flag: 'wx'});
+        failures.set(output, detail);
         const reason = detail.match(/^(?:\w*Error\b|FAIL\b)[^\r\n]*/m);
         throw Error(error.message + ' (see ' + output + ')' + (reason ? '\n' + reason[0].slice(0, 512) : ''), {cause: error});
     }
@@ -306,6 +306,8 @@ try {
         if (phase !== 'ready' && job.tier !== 'L0') deadline(phase, job.tier, job.ticket);
         if (phase === 'ready') job.ready = ms(start);
         if (phase === 'start') job.start = ms(start);
+        if (process.env.NTVDM_TRACE_ENTRY && phase !== 'ready' && job.tier !== 'L0')
+            console.log('lease-event', job.tier, job.ticket, phase, ms(start), job.ready);
         if (phase === 'ready' || phase === 'start') return;
         const end = ms(start);
         leases.push({
@@ -422,6 +424,8 @@ try {
         }
         releaseTestMedia(ownedMedia);
     } finally {
+        // Sibling desktop guards watch the same log root until their jobs exit.
+        for (const [file, detail] of failures) fs.writeFileSync(file, detail, {flag: 'wx'});
         if (process.env.NTVDM_TRACE_ENTRY) {
             console.log('preparation-ms', JSON.stringify(preparationBreakdown));
             for (const row of leases)

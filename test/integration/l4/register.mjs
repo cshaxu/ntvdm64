@@ -57,9 +57,9 @@ export function register(context) {
         for (const {image} of images) image.publish();
     }
     for(const {v,mode,edit,guest,image,dependency,migration} of images) {
-        // The short modes can return to DOS and start the enhanced desktop
-        // on the same disk. Profile/DDE own a separate Windows configuration.
-        const shared=edit && modes && v!=='31';
+        // Keep the real/standard transition on one disk. A standalone standard
+        // mode and its enhanced desktop consume independent installation copies.
+        const shared=edit && modes && mode==='r-s';
         if(edit) work.push(editors(gate,v,image.disk,{dependsOn:[dependency]},
             shared?['--prior-mode',mode]:[]));
         if(shared) modes.push('win'+v+'-vdmboot-windowed-editors');

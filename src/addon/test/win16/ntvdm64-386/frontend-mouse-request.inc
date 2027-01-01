@@ -68,6 +68,28 @@ mov [frontend_request-data+4],ax
 frontend_request_send:
 push word 8
 frontend_write:
+; Each request polls a new name. Never hold the preceding reply open.
+mov bx,[frontend_request-data]
+; Installation shortens the placeholder path in place.
+mov di,frontend_ack_name-data
+.tail:
+inc di
+cmp byte [di],0
+jne .tail
+sub di,8
+mov cx,4
+.digit:
+rol bx,4
+mov al,bl
+and al,15
+cmp al,10
+jb .decimal
+add al,7
+.decimal:
+add al,'0'
+mov [di],al
+inc di
+loop .digit
 push ds
 push word frontend_request_name-data
 push word 0

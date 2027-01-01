@@ -8,14 +8,14 @@ import { withConsole } from '../observation/console.mjs';
 import { ownedDesktop } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { testMedia } from '../../support/test-media.mjs';
-import { dosCases, kernels } from './journeys.mjs';
+import { dosJourneys, kernels } from './journeys.mjs';
 import { applications } from './dos-user.mjs';
 import { ownership, policy, dosOnly, recovery } from './dos-lifecycle.mjs';
 
 const input = fixtureOptions(['System32Root', 'Observer', 'WindowReader', 'BootRoot',
     'Journey', 'RunRoot']);
 const { Journey: journey, Observer: observer } = input;
-assert(Object.hasOwn(dosCases, journey));
+assert(dosJourneys.includes(journey));
 assert.equal(path.basename(input.WindowReader).toLowerCase(), 'worker-window-snapshot.exe');
 
 function files(root) {
@@ -131,6 +131,6 @@ await withEvidence('dos-' + journey, input.RunRoot, async () => {
     const system = fs.realpathSync(input.System32Root);
     const root = /^system32$/i.test(path.basename(system)) ? path.dirname(system) : system;
     await withPhysicalRuntimeStage(root, observer, async (...stage) => {
-        for (const id of dosCases[journey]) await run(id, ...stage);
+        await run(journey, ...stage);
     }, { retireOwnedUsers: true });
 });

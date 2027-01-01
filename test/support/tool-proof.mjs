@@ -11,7 +11,7 @@ export const cleanupInputs = ['test.ini', 'tools/build/DeliveryRoot.cmake', 'too
     'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
     'tools/build/DeliveryRetry.cmake', 'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake',
     'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
-    'tools/audit/DeliveryTiming.mjs'];
+    'tools/audit/DeliveryTiming.mjs', 'test/support/output-path.mjs'];
 
 const extra = new Map([
     ['support/build-environments.test.mjs', ['test/support/build-environment-fixture.cmd',

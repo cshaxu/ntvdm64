@@ -188,6 +188,9 @@ add di,3
 ret
 
 report:
+; The peer checks RDY by name and Windows opens END. Publish only after close.
+push dx
+mov dx,staging
 mov ah,3ch
 xor cx,cx
 int 21h
@@ -203,8 +206,16 @@ jne failed
 mov ah,3eh
 int 21h
 jc failed
+pop di
+push ds
+pop es
+mov dx,staging
+mov ah,56h
+int 21h
+jc failed
 ret
 
+staging db 'C:\',SELF,'.TMP',0
 ready db 'C:\',SELF,'.RDY',0
 peer db 'C:\',PEER,'.RDY',0
 done db 'C:\',SELF,'.END',0

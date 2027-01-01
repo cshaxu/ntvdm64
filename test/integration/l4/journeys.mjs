@@ -12,12 +12,6 @@ export const kernels = new Map([
 
 // Share only the runtime package. Each version boots its own writable disk.
 export const remounts = ['330', '710'];
-export const dosCases = {
-    remount: remounts,
-    applications: familyMedia.map(([, label]) => label.slice(1)).filter(v => !remounts.includes(v)),
-    ownership: ['622'],
-    recovery: ['recovery'],
-    policy: ['policy'],
-    dosonly: ['dosonly']
-};
-export const dosJourneys = Object.keys(dosCases);
+// A remount stays with its original volume. The 6.22 application runs
+// inside the ownership check while its other disk remains locked.
+export const dosJourneys = [...kernels.keys(), 'recovery', 'policy', 'dosonly'];

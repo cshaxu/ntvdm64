@@ -173,19 +173,14 @@ function keyboard() {
     };
 }
 
-async function acknowledge(patch,next,deadline) {
+function acknowledge(patch,next) {
+    const file=n=>patch('MACK'+n.toString(16).toUpperCase().padStart(4,'0')+'.BIN');
+    // The guest closes the previous receipt before issuing this request.
+    if(next>1)fs.unlinkSync(file(next-1));
     const ack=Buffer.alloc(2);
     ack.writeUInt16LE(next);
     fs.writeFileSync(patch('MACK.NEW'),ack);
-    // The reader briefly owns MACK.BIN. Never deliver the input twice.
-    const until=Math.min(deadline,performance.now()+1000);
-    for(;;){
-        try {fs.renameSync(patch('MACK.NEW'),patch('MACK.BIN'));break;}
-        catch(error){
-            if(!['EPERM','EBUSY'].includes(error.code)||performance.now()>=until)throw error;
-            await delay(15);
-        }
-    }
+    fs.renameSync(patch('MACK.NEW'),file(next));
 }
 
 // A request remains current until its exact sequence is acknowledged.
@@ -263,13 +258,13 @@ async function play(disk,{observe,safePowerOff}) {
     Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:process.env.NTVDM_TEMP,TMP:process.env.NTVDM_TEMP,
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
     const controller=new AbortController();
-    let done=false, observerPid, started;
+    let done=false, observerPid, started, wake;
     const launch=['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console'];
     const output={};
     const pending=runConsole(observer, [path.join(binary,'run16.exe'),cwd,'-',...launch,'--observation-timeout-ms',String(timeout)],{
         cwd,env,capture:output,timeout:timeout+15000,signal:controller.signal,
         onSpawn:pid=>{observerPid=pid;started=Date.now();}
-    }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
+    }).then(result=>({result}),error=>({error})).finally(()=>{done=true;wake?.();});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
     const mci=mciAudio&&observeEditorAudio(soundCases,
         () => disk.startupWorkerPid ?? runtimeWorkerPid(observer,runtime),timeout,endpoint,controller.signal);
@@ -277,12 +272,12 @@ async function play(disk,{observe,safePowerOff}) {
     const inputTimings=[];
     Object.assign(disk,{frames:[],roundtrips:[],inputTimings,output});
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
-    let last=performance.now(),wake,sequence=0,active;
+    let last=performance.now(),sequence=0,active;
     // Notifications can coalesce while the guest is still writing the packet.
-    function waitRequest() {
+    function waitRequest(ms) {
         return new Promise(resolve=>{
-            const timer=setTimeout(ready,100);
-            function ready(){clearTimeout(timer);wake=undefined;resolve();}
+            const timer=setTimeout(ready,ms,false);
+            function ready(notified=true){clearTimeout(timer);wake=undefined;resolve(notified);}
             wake=ready;
         });
     }
@@ -290,6 +285,7 @@ async function play(disk,{observe,safePowerOff}) {
         assert.equal(await disk.frontendPid(),pid,'Editor frontend changed');
     }
     async function nextRequest(io) {
+        let retry=100;
         while(!done && performance.now()<deadline) {
             checkStartup(disk);
             for(const test of soundCases??[])if(test.failure)throw test.failure;
@@ -307,7 +303,12 @@ async function play(disk,{observe,safePowerOff}) {
                 await delay(1000);
                 continue;
             }
-            if(!done)await waitRequest();
+            // A change notification can precede close. Retry the unfinished write
+            // on the next frame, then return to the idle fallback.
+            if(!done) {
+                const notified=await waitRequest(retry);
+                retry=notified?16:Math.min(100,retry*2);
+            }
         }
         assert(done,'Owned editor observer deadline');
         const completion=await pending;
@@ -329,7 +330,7 @@ async function play(disk,{observe,safePowerOff}) {
             if(!win3 && ((buttons>=0x3000 && buttons<0x4000)||buttons===0x8000))await checkOwner(frontend);
             await dispatch(disk,io,packet);
             if(!win3 && buttons===0x8000)await checkOwner(frontend);
-            await acknowledge(patch,next,deadline);
+            acknowledge(patch,next);
             disk.lastAckAt=Date.now();
             sequence=next;
             active=undefined;

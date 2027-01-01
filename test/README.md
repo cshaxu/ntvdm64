@@ -69,10 +69,11 @@ L1=10
 L2=10
 L3=20
 L4=35
-L5=100
+L5=180
 ```
 
-Times are positive whole seconds. Base covers startup through queue readiness.
+Times are positive whole seconds. Cold and hot L5 both have a single
+180 s limit across the active intervals of all L5 tasks. Base covers startup through queue readiness.
 The first suite in a clean output root uses cold entry limits. Detect this
 before allocating the delivery root, independently of the build input lock.
 L0 uses cold when it reuses no unit proofs. L4 uses cold when any selected

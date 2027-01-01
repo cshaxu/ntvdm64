@@ -111,11 +111,13 @@ static double sample(const BYTE *p, WORD bits, BOOL floating)
 }
 
 /* Same process-only loopback as the tone witness. Keep a 10 ms RMS
- * envelope, never the samples. End after one second of trailing quiet. */
-static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format, BOOL floating)
+ * envelope, never the samples. A quiet passage cannot end observation
+ * before the reference duration has elapsed since the first audible bin. */
+static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format, BOOL floating,
+                              UINT32 reference_bins)
 {
     ULONGLONG end=GetTickCount64()+160000;
-    UINT32 frames, packet, n=0, quiet=0;
+    UINT32 frames, packet, n=0, quiet=0, elapsed=0;
     DWORD flags;
     BYTE *data;
     double energy=0;
@@ -146,6 +148,7 @@ static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format
                 printf("rms %.8f\n",rms);
                 if(rms>0.0005) { active=TRUE; quiet=0; }
                 else if(active) ++quiet;
+                if(active) ++elapsed;
                 n=0;
                 energy=0;
             }
@@ -158,7 +161,7 @@ static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format
         if(broken) return E_FAIL;
         if(FAILED(hr)) return hr;
         first+=frames;
-        if(quiet>=100) return S_OK;
+        if(quiet>=100 && elapsed>=reference_bins) return S_OK;
     }
     return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
 }
@@ -188,8 +191,13 @@ int wmain(int argc, wchar_t **argv)
     int result=1;
     DWORD pid;
     BOOL control;
-    if(argc!=3) return 2;
-    BOOL startup=!wcscmp(argv[2],L"--startup");
+    BOOL startup=argc==4 && !wcscmp(argv[2],L"--startup");
+    UINT32 bins=0;
+    if(startup) {
+        wchar_t *end;
+        bins=wcstoul(argv[3],&end,10);
+        if(!bins || *end) return 2;
+    } else if(argc!=3 || !wcscmp(argv[2],L"--startup")) return 2;
     control=!wcscmp(argv[2],L"--midi-control");
     if(control) pid=GetCurrentProcessId();
     else {
@@ -197,7 +205,11 @@ int wmain(int argc, wchar_t **argv)
         pid=wcstoul(argv[startup?1:2],&end,10);
         if(!pid || *end) return 2;
     }
-    if(startup) setvbuf(stdout,NULL,_IOFBF,65536);
+    // Buffer the 160 s packet trace locally so pipe backpressure cannot stall capture.
+    if(startup) {
+        static char trace[4*1024*1024];
+        if(setvbuf(stdout,trace,_IOFBF,sizeof trace)) return 2;
+    }
     else setvbuf(stdout,NULL,_IONBF,0);
     hr=CoInitializeEx(NULL,COINIT_MULTITHREADED);
     if(FAILED(hr)) goto done;
@@ -235,16 +247,23 @@ int wmain(int argc, wchar_t **argv)
     if(FAILED(hr)) goto done;
     printf("audio-process-tree pid=%lu\n",pid);
     hr=IAudioClient_Initialize(client,AUDCLNT_SHAREMODE_SHARED,
-        AUDCLNT_STREAMFLAGS_LOOPBACK,1000000,0,format,NULL);
+        AUDCLNT_STREAMFLAGS_LOOPBACK,startup?10000000:1000000,0,format,NULL);
     if(FAILED(hr)) goto done;
     hr=IAudioClient_GetService(client,&capture_iid,(void **)&capture);
     if(FAILED(hr)) goto done;
+    if(startup) {
+        UINT32 capacity;
+        hr=IAudioClient_GetBufferSize(client,&capacity);
+        if(FAILED(hr)) goto done;
+        printf("capture buffer frames=%u\n",capacity);
+        if(!SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_ABOVE_NORMAL)) goto done;
+    }
     hr=IAudioClient_Start(client);
     if(FAILED(hr)) goto done;
     started=TRUE;
     if(startup) {
         queue_open(pid);
-        hr=startup_levels(capture,format,floating);
+        hr=startup_levels(capture,format,floating,bins);
         queue_close();
         fflush(stdout);
         result=FAILED(hr);

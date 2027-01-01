@@ -207,10 +207,10 @@ export function withRetirementBatch(stage, observer, run, instance = process.pid
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
         }, () => send('E', 'empty', 25000), async (role = 'frontend') => {
             if (role === 'frontend') return send('F', /^\d+$/);
-            assert.equal(role, 'worker');
+            assert(role==='worker'||role==='interactive');
             const end = performance.now() + 500;
             for (;;) {
-                const pid = await send(query, /^\d+$/, 10000);
+                const pid = await send(role==="interactive"?"Q":query, /^\d+$/, 10000);
                 if (pid !== '0' || performance.now() >= end) return pid;
                 await delay(50);
             }

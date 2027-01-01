@@ -20,7 +20,7 @@ frontend_keys: times 8 dw 0
 %endif
 frontend_ack: dw 0
 frontend_request_name: db W31_EDITOR_DEST,'\PATCH\MREQ.BIN',0
-frontend_ack_name: db W31_EDITOR_DEST,'\PATCH\MACK.BIN',0
+frontend_ack_name: db W31_EDITOR_DEST,'\PATCH\MACK0000.BIN',0
 %endif
 mouse_half_row: dw 0
 mouse_rect: times 4 dw 0
