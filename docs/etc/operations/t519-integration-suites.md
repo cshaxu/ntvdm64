@@ -1,6 +1,6 @@
 # Integration suite work plan
 
-[T519 acceptance failed](../../history/m0-t519-closure.md) at S24. The following plan
+[S24 closed](../evidence/t519-s24.md#p14-large-acceptance) after the earlier [failed attempt](../../history/m0-t519-closure.md). The following plan
 records historical decisions. The owner ended the component census at B.
 [Current](../../states/CURRENT.md) controls admission. Each stage reviews
 ownership, dependencies, duplication, performance, failure handling and
@@ -32,7 +32,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
 | S22 | Closed by owner after [P68](../evidence/t519-s22.md#final-owner-closure), timing debt retained. |
 | S23 | Closed with [timing debt](../evidence/t519-s23.md#p6-large-verification). [Historical handoff](#s23-readiness). |
-| S24 | [Active P9](../evidence/t519-s24.md#acceptance-reopened). Prior [failed measurements](../../history/m0-t519-closure.md). |
+| S24 | [Closed at P14](../evidence/t519-s24.md#p14-large-acceptance). Prior [failed measurements](../../history/m0-t519-closure.md). |
 | S25–S29 | Withdrawn before admission. No automatic follow-up survey. Retain concrete defects in the [debt ledger](../../states/TODO.md). |
 
 Count each entire command including common preparation and cleanup. Preserve

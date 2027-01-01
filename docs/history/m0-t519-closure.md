@@ -1,6 +1,6 @@
 # M0 T519 failed closure attempt
 
-Closure at 87873a1624 was premature. S24 and T519 remain open. No successor is admitted.
+Closure at 87873a1624 was premature. The later [S24 acceptance](../etc/evidence/t519-s24.md#p14-large-acceptance) leaves T519 open. No successor is admitted.
 The [five queued proposals](../states/QUEUE.md) retain their order.
 The owner cancelled S25–S29 and stopped the per-component census after
 A and B. Resume testing from concrete user-visible failures at the

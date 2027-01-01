@@ -2,29 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T519 S24** Restore Large qualification.
+**M0 T519 open. S24 closed.** No successor admitted.
 
-## Active Packet
+## S24 Closure Record
 
-| Field | Value |
-| --- | --- |
-| Identifier Mode | Numeric T519 S24 P13, Ordinary |
-| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Stop the component census. Run cold and hot Large before closure. |
-| Admission And Approval | Owner approved P12 push, both publications, L1 and cold and hot Large. |
-| Objective | Qualify [P13](../etc/evidence/t519-s24.md#p13-published-candidate) with the approved 180 s cold and hot L5 limit. |
-| Non-goals | No survey restart, product changes or other deadline changes. |
-| Reference Baseline | [Failed attempts and S1–S23](../history/m0-t519-closure.md) |
-| Files And ABI Surface | Published P12 binaries, test fixtures, editor orchestration and evidence. No NTVDM protocol change. |
-| Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | Cold and hot Large. Isolated desktop, four slots, one per task. |
-| Expected Markers | All 23 groups pass, timing and cleanup pass. |
-| Asset Needs | Existing media and private disks. |
-| Reporting Requirements | Record actual timing and failures. |
-| Stop Conditions | Hard timeout or unsafe cleanup. |
-| Exit Criteria | Successful cold and hot Large on final inputs and verified publication. |
-| Similar-Issue Sweep | Timeout and recovery paths. |
-| Evidence | [S24](../etc/evidence/t519-s24.md#acceptance-reopened) |
+The owner stopped the component census after B and accepted a final
+Large run with revised time limits. [P14 results](../etc/evidence/t519-s24.md#p14-large-acceptance)
+follow the [published candidate](../etc/evidence/t519-s24.md#p13-published-candidate).
+No change to guest assertions, the four-slot queue or desktop isolation.
 
 ## S23 Closure Record
 
