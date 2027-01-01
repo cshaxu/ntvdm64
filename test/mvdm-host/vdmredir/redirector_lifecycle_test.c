@@ -38,7 +38,7 @@ CRITICAL_SECTION VrNamedPipeCancelCritSec;
 
 /* The S3-selected source-defined unavailable direction: without the original
  * VDD product hook, VrInitialize must fail before touching guest state. */
-int VDDInstallUserHook(HANDLE module, FARPROC create, FARPROC terminate,
+int WINAPI VDDInstallUserHook(HANDLE module, FARPROC create, FARPROC terminate,
     FARPROC suspend, FARPROC resume)
 {
     (void)module;

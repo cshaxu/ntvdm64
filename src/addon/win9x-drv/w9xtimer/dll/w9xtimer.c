@@ -5,9 +5,7 @@
 
 #define VTD_FREQUENCY 1193180u
 typedef void (WINAPI *SET32)(ULONG);
-typedef void (__cdecl *SETFLAG)(ULONG);
-static SET32 put_eax, put_edx;
-static SETFLAG put_cf;
+static SET32 put_eax, put_edx, put_cf;
 static LARGE_INTEGER origin, frequency;
 static uint64_t last_value;
 static BOOL ready;
@@ -20,7 +18,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
         HMODULE worker = GetModuleHandleW(NULL);
         put_eax = (SET32)GetProcAddress(worker, "setEAX");
         put_edx = (SET32)GetProcAddress(worker, "setEDX");
-        put_cf = (SETFLAG)GetProcAddress(worker, "setCF");
+        put_cf = (SET32)GetProcAddress(worker, "setCF");
         return put_eax && put_edx && put_cf;
     }
     return TRUE;

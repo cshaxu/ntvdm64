@@ -96,7 +96,7 @@ function checkProduct(graph, target, owner) {
 
 const products = [
     [BuildRoot, 'ntvdm.exe', 'ntvdm-exe'], [BuildRoot, 'nthook32.dll', 'nthook-dll'],
-    [BuildRoot, 'VDMREDIR.dll', 'vdmredir-dll'], [BuildRoot, 'VCDEX.DLL', 'mvdm-host'],
+    [BuildRoot, 'VDMREDIR.dll', 'vdmredir-dll'],
     [path.join(path.dirname(BuildRoot), 'wow32'), 'wow32.dll', 'wow32-dll'],
     ...[['launcher', 'run16.exe', 'run16-exe'], ['frontend', 'ntcon.exe', 'ntcon-exe'],
         ['worker', 'ntvwm.exe', 'ntvwm-exe'], ['monitor', 'ntmon.exe', 'ntmon-exe'],

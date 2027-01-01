@@ -43,21 +43,21 @@ static void identity_record(const char *event, USHORT psp)
     }
     SetLastError(saved);
 }
-static VOID identity_create(USHORT psp)
+static VOID WINAPI identity_create(USHORT psp)
 {
     identity_record("create-before", psp);
-    original_create(psp);
+    ((VOID (WINAPI *)(USHORT))original_create)(psp);
     identity_record("create-after", psp);
 }
-static VOID identity_exit(USHORT psp)
+static VOID WINAPI identity_exit(USHORT psp)
 {
     identity_record("exit-before", psp);
-    original_exit(psp);
+    ((VOID (WINAPI *)(USHORT))original_exit)(psp);
     identity_record("exit-after", psp);
 }
 static BOOL identity_install(HANDLE h, PFNVDD_UCREATE c, PFNVDD_UTERMINATE e,
     PFNVDD_UBLOCK b, PFNVDD_URESUME r)
 {
     original_create = c; original_exit = e;
-    return VDDInstallUserHook(h, identity_create, identity_exit, b, r);
+    return VDDInstallUserHook(h, (PFNVDD_UCREATE)identity_create, (PFNVDD_UTERMINATE)identity_exit, b, r);
 }

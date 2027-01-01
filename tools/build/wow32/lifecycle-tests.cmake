@@ -43,10 +43,9 @@ function(wow_lifecycle_case kind source)
     userenv.lib version.lib comdlg32.lib rpcrt4.lib kernel32.lib user32.lib gdi32.lib imm32.lib shell32.lib ole32.lib
     advapi32.lib ntdll.lib comctl32.lib wsock32.lib winmm.lib uuid.lib oldnames.lib libcmt.lib libvcruntime.lib libucrt.lib)
   file(GENERATE OUTPUT "${output}.rsp" CONTENT "\"$<JOIN:${lifecycle_link_inputs},\"\n\">\"\n")
-  set(aliases ${wow_register_imports})
-  list(FILTER aliases EXCLUDE REGEX ":(.*)set(AX|ES)@4=")
+  list(TRANSFORM wow_register_imports REPLACE "=(set[A-Z]+)$" "=_ntvdm_debug_\\1@4" OUTPUT_VARIABLE aliases)
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /NODEFAULTLIB:ntvdm.lib ${aliases} "/alternatename:_setAX@4=_ntvdm_debug_setAX@4" "/alternatename:_setES@4=_ntvdm_debug_setES@4" "/out:${output}" "/map:${output}.map" "@${output}.rsp"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /NODEFAULTLIB:ntvdm.lib ${aliases} "/out:${output}" "/map:${output}.map" "@${output}.rsp"
     DEPENDS "${output}.rsp" ${provider} ${fixture} ${parent} lifecycle_imports lifecycle_native_imports lifecycle_seams wow-imports
       ${lifecycle_direct} "$<TARGET_FILE:${provider}>" ${worker_inputs}
     COMMAND_EXPAND_LISTS VERBATIM)

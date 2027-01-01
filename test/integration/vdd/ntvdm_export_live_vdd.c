@@ -1,6 +1,6 @@
 /* Test-only VDD: exercise NTVDM's own exports inside its real worker. */
 #include <windows.h>
-#include <nt_vdd.h>
+#include "xp_callbacks.h"
 #include <vdmdbg.h>
 #include <dbginfo.h>
 
@@ -139,7 +139,7 @@ static BOOL check_debug_event(HMODULE worker, HMODULE dll)
     return ok;
 }
 
-static VOID on_create(USHORT pdb)
+static VOID WINAPI on_create(USHORT pdb)
 {
     HMODULE parent = GetModuleHandleW(NULL);
     query_fn query = (query_fn)GetProcAddress(parent, "VdmQueryFreeVirtualMemory");
@@ -210,7 +210,7 @@ static VOID on_create(USHORT pdb)
     completed = TRUE;
 }
 
-static VOID on_terminate(USHORT pdb)
+static VOID WINAPI on_terminate(USHORT pdb)
 {
     query_fn query;
     ULONG free_bytes = 0, largest = 0;
@@ -223,8 +223,8 @@ static VOID on_terminate(USHORT pdb)
     }
     report("PASS export query at matching task termination\r\n");
 }
-static VOID on_block(VOID) { }
-static VOID on_resume(VOID) { }
+static VOID WINAPI on_block(VOID) { }
+static VOID WINAPI on_resume(VOID) { }
 
 BOOL WINAPI VDDInitialize(HANDLE instance, DWORD reason, PCONTEXT context)
 {

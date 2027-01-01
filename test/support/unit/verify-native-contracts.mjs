@@ -163,9 +163,9 @@ const profiles = {
         cases: [{ image: 'wow-generic-thunk-unit', name: 'argument-order-and-stack',
             marker: /^errors=0\r?$/m }]
     },
-    'vjoy-gameport': {
-        component: 'mvdm-host', worker: true, cases: [
-            { image: 'vjoy-gameport-test', marker: /^VJOY_GAMEPORT_PASS/m }
+    'vdd-gameport': {
+        component: 'ntvdm-exe', worker: true, cases: [
+            { image: 'vdd-gameport-test', marker: /^VDD_GAMEPORT_PASS/m }
         ]
     },
     'softpc-observer-error': {
@@ -1041,7 +1041,7 @@ const moduleProfiles = new Set([
     'monitor-printer', 'softpc-observer-error',
     'wow-winsock-provider', 'redir-contracts',
     'ccpu-thread-lifecycle', 'wow-callback-abort-ccpu',
-    'ccpu-abi', 'softpc-provider-boundaries', 'vjoy-gameport', 'netlib-packstr',
+    'ccpu-abi', 'softpc-provider-boundaries', 'vdd-gameport', 'netlib-packstr',
     'cpu40-descriptor-domain', 'slave-bios-eoi', 'keyboard-controller-pic', 'pic-reset-eoi',
     'ccpu-event-consumers', 'ccpu-bit-fault', 'ccpu-far-exception', 'ccpu-port-privilege',
     'ccpu-x87-page-test', 'ccpu-x87-span-test', 'ccpu-fist64', 'ccpu-dma-transfer',

@@ -127,8 +127,6 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/cvidc/sinit011.c"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/cvidc/sinit012.c"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/cvidc/sinit013.c"
-  "${CMAKE_SOURCE_DIR}/src/mvdm-host/vdd/mscdex/vdd/sources"
-  "${CMAKE_SOURCE_DIR}/src/mvdm-host/vdd/mscdex/vdd/vcdex.def"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/cpu/src/evid/vglob.c"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/inc/sas.h"
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/inc/gvi.h"
@@ -141,7 +139,7 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
   set(_worker_tree "${CMAKE_BINARY_DIR}/worker")
   ntvdm_child(worker worker "run-ninja-parallel.cmd;msvc-x86.cmd;wow32-lib-base.cmake;unit-cpu-images.txt" "-DSPC486=${SPC486}")
   add_custom_target(worker COMMAND cmd /d /c "${_worker_tree}/run-ninja-parallel.cmd"
-    ntvdm.exe VCDEX.DLL VDMREDIR.dll NTVDMD.DLL VJOY.DLL nthook32.dll
+    ntvdm.exe VDMREDIR.dll nthook32.dll
     ntvwm.exe ntcon.exe ntmon.exe run16.exe ntsrv.exe
     BYPRODUCTS "${_worker_tree}/ntvdm.lib"
     USES_TERMINAL)

@@ -6,12 +6,6 @@ import { guestMedia, verifiedGuestMembers, verifiedGuestInventory } from '../../
 import { readObservationCsv } from './performance-evidence.mjs';
 
 const configurable = new Set(['system.ini', 'system32/autoexec.nt', 'system32/config.nt']);
-const opticalPath = 'system32/vcdex.dll';
-
-function readJson(file) {
-    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-}
-
 function isFile(file) {
     return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
 }
@@ -43,13 +37,6 @@ export function verifyGuestMedia(packageRoot, receipts, admitted) {
     if (process.env.NTVDM_TEST_MEDIA) verifiedGuestMembers(admitted);
     else verifiedGuestInventory(admitted);
 
-    const productFile = ['product-system32-manifest.json', 'system32/release-manifest.json']
-        .map(name => path.join(root, name)).find(isFile);
-    const product = productFile ? readJson(productFile) : [];
-    const optical = product.filter(row => row.Name?.toLowerCase() === 'vcdex.dll');
-    assert(optical.length <= 1, 'Duplicate VCDEX host records');
-    if (optical.length) assert.equal(optical[0].RelativePath.replaceAll('\\', '/').toLowerCase(), opticalPath, 'Invalid VCDEX host path');
-
     const guestHashes = readGuestReceipts(receipts);
     const seen = new Set();
     const failures = [];
@@ -66,9 +53,7 @@ export function verifyGuestMedia(packageRoot, receipts, admitted) {
         const target = path.join(root, ...parts);
         if (!isFile(target)) failures.push('missing: ' + relative);
         else if (!configurable.has(key)) {
-            // VCDEX is built by the host package. The archive takes precedence over historical receipts.
-            const expected = key === opticalPath && optical.length ? optical[0].Sha256 : entry.sha256;
-            if (sample(target) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
+            if (sample(target) !== entry.sha256.toUpperCase()) failures.push('hash mismatch: ' + relative);
             else ++checked;
         }
     }
@@ -86,5 +71,5 @@ export function verifyGuestMedia(packageRoot, receipts, admitted) {
     }
 
     assert(!failures.length, failures.join('\n'));
-    return 'PASS guest media: ' + checked + ' archive/declared host identities; configuration excluded';
+    return 'PASS guest media: ' + checked + ' archive identities; configuration excluded';
 }

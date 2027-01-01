@@ -86,7 +86,7 @@ worker_unit("obj/tests/redirector/vrnmpipe.obj"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnmpipe.c"
   "${profile_10} /Gy /DMVDM_REDIRECTOR_WORKER_EXPORTS")
 worker_link("redirector-netapi-provider-test.exe"
-  "/nologo /OPT:REF /force:multiple /alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12 /alternatename:_setAX@4=_ntvdm_debug_setAX@4 /alternatename:_setES@4=_ntvdm_debug_setES@4 /out:$out /map:$out.map"
+  "/nologo /OPT:REF /force:multiple /alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12 /alternatename:_setAX@4=_ntvdm_debug_setAX@4 /alternatename:_setBX@4=_ntvdm_debug_setBX@4 /alternatename:_setCX@4=_ntvdm_debug_setCX@4 /alternatename:_setCF@4=_ntvdm_debug_setCF@4 /alternatename:_setES@4=_ntvdm_debug_setES@4 /out:$out /map:$out.map"
   "${redirector_system} ole32.lib" INPUTS ${redirector_fixture}
   "obj/tests/redirector/providers.obj" "obj/tests/redirector/async.obj"
   "obj/mvdm-debugger/register_exports.obj"
@@ -220,9 +220,10 @@ worker_group(wow-callback-abort-ccpu "wow-callback-abort-ccpu.exe")
 
 worker_group(ccpu-monitor-boundary "ccpu-monitor-boundary-test.exe")
 
-worker_unit("obj/tests/vjoy_gameport.obj" "${NTVDM_REPO}/test/mvdm-host/vdd/vjoy/gameport_test.c"
-  "${profile_18} /I \"${NTVDM_REPO}/src\"")
-worker_link("vjoy-gameport-test.exe" "/nologo /out:$out" "kernel32.lib"
-  INPUTS "obj/tests/vjoy_gameport.obj" "obj/vjoy/vjoy.obj")
-worker_group(vjoy-gameport "vjoy-gameport-test.exe")
+worker_unit("obj/tests/vdd_gameport.obj" "${NTVDM_REPO}/test/ntvdm-exe/vdd/gameport_test.c"
+  "${profile_1}")
+worker_link("vdd-gameport-test.exe" "/nologo /out:$out" "kernel32.lib"
+  INPUTS "obj/tests/vdd_gameport.obj" "obj/vdd/io_exports.obj" "obj/host/nt_vdd.obj"
+    "obj/support/ios.obj" "obj/ccpu/in.obj" "obj/ccpu/out.obj")
+worker_group(vdd-gameport "vdd-gameport-test.exe")
 worker_group(ccpu-debug-context "debug-register-binding-test.exe" "ccpu-halt-reset-test.exe")

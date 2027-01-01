@@ -3,12 +3,12 @@ setlocal EnableExtensions DisableDelayedExpansion
 set "repo=@NTVDM_STAGE_REPO@"
 call "%repo%\tools\build\select-cmake.cmd" || exit /b 2
 set "build=%repo%\build"
-for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do set "%%N="
+for %%N in (BaselineRoot BuildCache Wow32 OutputRoot NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do set "%%N="
 set "owned="
 :arguments
 if "%~1"=="" goto validate
 set "known="
-for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do if /i "%~1"=="-%%N" set "known=%%N"
+for %%N in (BaselineRoot BuildCache Wow32 OutputRoot NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do if /i "%~1"=="-%%N" set "known=%%N"
 if not defined known exit /b 2
 set "%known%=%~2"
 shift
@@ -75,15 +75,8 @@ if exist "%pending%" del /q "%pending%"
 set "system=%OutputRoot%\system32"
 set "failure=Baseline lacks original system32 media"
 if not exist "%system%\" goto fail
-if not defined Vcdex set "Vcdex=%BuildCache%\VCDEX.DLL"
 >"%pending%" echo [
 set "comma="
-call :image NTVDMD.DLL "%BuildCache%\NTVDMD.DLL" x86 332
-if errorlevel 1 goto fail
-call :image VJOY.DLL "%BuildCache%\VJOY.DLL" x86 332
-if errorlevel 1 goto fail
-call :image VCDEX.DLL "%Vcdex%" x86 332
-if errorlevel 1 goto fail
 call :choose run16.exe "%NativeLauncher%"
 if errorlevel 1 goto fail
 call :choose ntsrv.exe "%NativeService%"

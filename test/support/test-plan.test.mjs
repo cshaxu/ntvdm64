@@ -314,9 +314,6 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert(!medium.has('library-boundary'));
     assert.throws(() => select('small', 'dos-shell'));
     assert.throws(() => select('unknown'));
-    for (const name of ['win30-windowed-editors', 'win31-windowed-editors', 'win95-windowed-editors',
-        'win98-windowed-editors', 'winme-windowed-editors', 'win31-standard', 'dos-install-drivers', 'w9xfat'])
-        assert.throws(() => plan(name));
 });
 
 test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x', () => {

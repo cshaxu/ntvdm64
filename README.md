@@ -127,7 +127,7 @@ The runtime is a cooperating set of executables, not the old single
 | `ntvdm.exe` | DOS machine, SoftPC CCPU40 CPU emulation, guest Windows and Win16 execution | x86 |
 | `ntvwm.exe` | Native Win32 text-program worker | x64 |
 | `ntmon.exe` | Task monitor, querying `ntsrv` | x64 |
-| `WOW32.DLL`, `VDMREDIR.DLL`, `VCDEX.DLL` | Selected NTVDM support providers | x86 |
+| `WOW32.DLL`, `VDMREDIR.DLL` | Selected NTVDM support providers | x86 |
 | `nthook32.dll`, `nthook64.dll` | Managed process integration for the corresponding architecture | x86 / x64 |
 
 The CPU is emulated in software; the product does not depend on hardware V86

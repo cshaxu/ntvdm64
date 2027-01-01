@@ -1,10 +1,5 @@
 # Explicit admitted composition; no cached graph is read.
 include(bindings.cmake)
-worker_unit("obj/vcdex/vcdex.obj" "${NTVDM_REPO}/src/mvdm-host/vdd/mscdex/vdd/vcdex.c" "${profile_18} /FIvcdex_abi.h")
-worker_resource("obj/vcdex/vcdex.res" "${NTVDM_REPO}/src/mvdm-host/vdd/mscdex/vdd/vcdex.rc" "/nologo")
-worker_link("VCDEX.DLL" "/alternatename:_setAX@4=setAX /nologo /dll /machine:x86 /entry:VDDInitialize@12 /base:0x2000000 /map:$out.map /def:${NTVDM_REPO}/src/mvdm-host/vdd/mscdex/vdd/vcdex.def /implib:$out.lib /out:$out" "kernel32.lib user32.lib pathcch.lib"
-  INPUTS "obj/vcdex/vcdex.obj" "obj/vcdex/vcdex.res" "ntvdm.lib"
-  DEPENDS "${NTVDM_REPO}/src/mvdm-host/vdd/mscdex/vdd/vcdex.def")
 worker_unit("obj/cvidc/vglob.obj" "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/cpu/src/evid/vglob.c" "${profile_5}")
 worker_unit("obj/ntvdm/session/session.obj" "${NTVDM_REPO}/src/ntvdm-exe/session/session.c" "${profile_19}")
 worker_unit("obj/tests/cpu40_descriptor_domain_fixture.obj" "${NTVDM_REPO}/test/integration/ccpu/cpu40_descriptor_domain_fixture.c" "${profile_12}")
@@ -46,12 +41,15 @@ worker_archive("compat-worker-thread.lib"
 worker_unit("obj/adapter-basesrv/mvdm_command_binding.obj" "${NTVDM_REPO}/src/ntvdm-exe/command/command_launch.c" "${profile_25}")
 
 worker_unit("obj/mvdm-debugger/register_exports.obj" "${NTVDM_REPO}/src/ntvdm-exe/debugger/register_exports.c" "${profile_22}")
+worker_unit("obj/vdd/service_exports.obj" "${NTVDM_REPO}/src/ntvdm-exe/vdd/service_exports.c" "${profile_22}")
+worker_unit("obj/vdd/io_exports.obj" "${NTVDM_REPO}/src/ntvdm-exe/vdd/io_exports.c" "${profile_1}")
+worker_unit("obj/mvdm-debugger/context.obj" "${NTVDM_REPO}/src/ntvdm-exe/debugger/context.c" "${profile_22}")
 worker_original_sources(debugger_sources "${NTVDM_REPO}/src/mvdm-host/dbg/sources.inc")
 foreach(name IN LISTS debugger_sources)
   get_filename_component(stem "${name}" NAME_WE)
   set(object "obj/mvdm-debugger/${stem}.obj")
   worker_unit("${object}" "${NTVDM_REPO}/src/mvdm-host/dbg/${name}"
-    "${profile_1} /FI\"${NTVDM_REPO}/src/compat/guest-fs/mvdm_package_load_interface.h\"")
+    "${profile_1} /DDBGDispatch=ntvdm_exe_debugger_dispatch /FI\"${NTVDM_REPO}/src/compat/guest-fs/mvdm_package_load_interface.h\"")
   list(APPEND debugger_objects "${object}")
 endforeach()
 
@@ -596,6 +594,7 @@ worker_archive("original-softpc-host-fixture-roots.lib"
   "${host_objects}")
 
 worker_archive("softpc-bindings.lib"
+  "obj/vdd/service_exports.obj" "obj/vdd/io_exports.obj"
   "obj/compat/guest_fs.obj" "obj/compat/pcm.obj"
   "obj/adapter-softpc/guest_fs_instances.obj"
 
@@ -638,10 +637,10 @@ worker_archive("monitor-bindings.lib"
 worker_archive("kernel-vdm-printer.lib"
   "obj/compat/monitor.obj")
 worker_archive("debugger-bindings.lib"
-  "obj/compat/dbg_registers.obj" ${debugger_objects} "obj/mvdm-debugger/register_exports.obj")
+  "obj/compat/dbg_registers.obj" ${debugger_objects} "obj/mvdm-debugger/register_exports.obj" "obj/mvdm-debugger/context.obj")
 
 worker_group("original-softpc-candidate" "original-ccpu386.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-support.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-redir.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-softpc-host-roots.lib" "softpc-bindings.lib" "vdmredir-dll-bindings.lib" "worker-shell.lib" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj")
-worker_group("product-programs" "run16.exe" "ntsrv.exe" "ntvdm.exe" "ntvwm.exe" "ntcon.exe" "ntmon.exe" "VDMREDIR.dll" "NTVDMD.DLL" "VJOY.DLL")
+worker_group("product-programs" "run16.exe" "ntsrv.exe" "ntvdm.exe" "ntvwm.exe" "ntcon.exe" "ntmon.exe" "VDMREDIR.dll")
 worker_unit("obj/tests/ccpu_halt_reset_test.obj" "${NTVDM_REPO}/test/integration/ccpu/ccpu_halt_reset_test.c" "${profile_1} /std:c11")
 worker_unit("obj/tests/ccpu_host_fixture_seams.obj" "${NTVDM_REPO}/test/support/ccpu_host_fixture_seams.c" "${profile_1}")
 worker_unit("obj/tests/ccpu_bounded_execution_fixture_seams.obj" "${NTVDM_REPO}/test/integration/ccpu/ccpu_bounded_execution_fixture_seams.c" "${profile_1}")
@@ -660,10 +659,9 @@ worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/soft
   "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("debug-register-binding-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/dpmi_binding_test.obj" "obj/compat/dbg_registers.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/address.obj")
-worker_unit("obj/tests/debugger_segment_notice_test.obj" "${NTVDM_REPO}/test/mvdm-host/dbgdll/segment_notice_test.c"
-  "/I \"${NTVDM_REPO}/src/mvdm-host/dbgdll\" ${profile_1} /Di386 /DWIN_32 /DDEBUG")
-worker_link("debugger-segment-notice-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/debugger_segment_notice_test.obj" "obj/ntvdmd/segment.obj")
+worker_unit("obj/tests/debugger_context_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/debugger/context_test.c" "${profile_22}")
+worker_link("debugger-context-test.exe" "/nologo /machine:x86 /out:$out" "kernel32.lib"
+  INPUTS "obj/tests/debugger_context_test.obj" "obj/mvdm-debugger/context.obj")
 worker_unit("obj/tests/debugger_event_transport_test.obj" "${NTVDM_REPO}/test/integration/debugger/debugger_event_transport_test.c" "${profile_1}")
 worker_link("debugger-event-transport-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/debugger_event_transport_test.obj")
@@ -742,7 +740,7 @@ worker_link("cvidc-vector-binding-fixture.exe" "/nologo /force:multiple /map:$ou
   INPUTS "obj/tests/cvidc_vector_binding_fixture.obj" "obj/tests/cvidc_sas_fixture.obj" "obj/tests/ccpu_host_fixture_seams.obj" "worker-base.lib" "worker-shell.lib" "worker-command-bindings.lib" "original-softpc-host-fixture-roots.lib" "original-softpc-support.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-base-vdm.lib" "softpc-fixture-bindings.lib" "vdmredir-dll-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj" "original-ccpu386.lib" "obj/host/softpc-resource.res" "obj/compat/vm_text.obj" "obj/compat/display.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "common-base-srv-client-core.lib" "common-base-srv-client-launch.lib" "obj/worker/stub.obj" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-crt-compat.lib" "compat-worker-thread.lib" "lib-thread.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
 worker_link("x87-layout-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/x87_layout_fixture.obj")
-worker_link("VDMREDIR.dll" "/alternatename:_setAX@4=setAX /alternatename:_setES@4=setES /nologo /dll /entry:mvdm_vdmredir_dll_entry@12 /alternatename:_call_ica_hw_interrupt@12=call_ica_hw_interrupt /def:${NTVDM_REPO}/src/mvdm-host/vdmredir/daytona/vdmredir.def /implib:$out.lib /out:$out /map:$out.map" "kernel32.lib advapi32.lib netapi32.lib rpcrt4.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+worker_link("VDMREDIR.dll" "/alternatename:_setAX@4=setAX /alternatename:_setBX@4=setBX /alternatename:_setCX@4=setCX /alternatename:_setCF@4=setCF /alternatename:_VDDInstallUserHook@20=VDDInstallUserHook /alternatename:_setES@4=setES /nologo /dll /entry:mvdm_vdmredir_dll_entry@12 /alternatename:_call_ica_hw_interrupt@12=call_ica_hw_interrupt /def:${NTVDM_REPO}/src/mvdm-host/vdmredir/daytona/vdmredir.def /implib:$out.lib /out:$out /map:$out.map" "kernel32.lib advapi32.lib netapi32.lib rpcrt4.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS ${redir_objects} "obj/redir/vdmredir.res" "ntvdm.lib" "vdmredir-dll-bindings.lib")
 worker_link("original-softpc-forced-closure.dll" "/nologo /dll /noentry /force:unresolved /force:multiple /out:$out /implib:$out.lib /wholearchive:original-ccpu386.lib /wholearchive:original-softpc-bios.lib /wholearchive:original-softpc-keymouse.lib /wholearchive:original-softpc-system.lib /wholearchive:original-softpc-disks.lib /wholearchive:original-softpc-support.lib /wholearchive:original-softpc-video.lib /wholearchive:original-softpc-cvidc.lib /wholearchive:original-softpc-comms.lib /wholearchive:original-softpc-dos.lib /wholearchive:original-mvdm-dem.lib /wholearchive:original-mvdm-command.lib /wholearchive:original-mvdm-xms.lib /wholearchive:original-mvdm-dpmi32.lib /wholearchive:original-mvdm-host-suballoc.lib /wholearchive:original-mvdm-host-oemuni.lib /wholearchive:original-softpc-base-trace.lib /wholearchive:original-softpc-host-roots.lib /wholearchive:softpc-bindings.lib /wholearchive:softpc-win32-bindings.lib worker-base.lib /wholearchive:monitor-bindings.lib /wholearchive:debugger-bindings.lib /wholearchive:session.lib /wholearchive:mvdm-softpc-effective-address.lib obj/compat/ccpu_host.obj kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib" ""
   INPUTS "original-ccpu386.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-support.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-softpc-host-roots.lib" "softpc-bindings.lib" "worker-shell.lib" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj"

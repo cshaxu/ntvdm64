@@ -20,4 +20,4 @@ set_target_properties(vdmfat PROPERTIES OUTPUT_NAME VDMFAT RUNTIME_OUTPUT_DIRECT
 add_executable(vdmfat-contract EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/addon/vdmboot/vdmfat-contract.c")
 target_compile_options(vdmfat-contract PRIVATE /W4 /WX /wd4191)
 target_link_options(vdmfat-contract PRIVATE /EXPORT:getDS=_getDS@0 /EXPORT:getSI=_getSI@0
-  /EXPORT:MGetVdmPointer)
+  /EXPORT:MGetVdmPointer=_MGetVdmPointer@12)

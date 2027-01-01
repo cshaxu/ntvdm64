@@ -22,8 +22,6 @@ function inventory(dir) {
 }
 const prior = inventory(release);
 const output = path.join(root, 'publication'), build = path.join(root, 'producer');
-const aliases = ['MOUSE101.DRV', 'MOUSE30.DRV', 'MOUSE31.DRV', 'MOUSE203.DRV', 'RMMCOMP.386', 'PATH31.EXE', 'PATH95.EXE', 'IOSCMP95.SYS',
-    'COMPAT95.SYS', 'RMMCMP95.386', 'IOSCMP95.386', 'PDBCMP95.386', 'FATCMP95.SYS', 'FATCMP95.DLL', 'LFNCMP95.386', 'LFNCMP95.DLL', 'TMRCMP98.386', 'TMRCMP98.DLL'];
 
 const logs = [];
 
@@ -49,7 +47,6 @@ assert.equal(boundary.exit, 0, 'Publication boundary failed');
 fs.mkdirSync(output);
 fs.mkdirSync(build);
 for (const dir of ['addon.tools','addon.drivers','addon.vdmboot']) fs.cpSync(path.join(release,dir),path.join(output,dir),{recursive:true});
-for (const alias of aliases) fs.writeFileSync(path.join(output, alias), 'superseded test image', { flag: 'wx' });
 
 // Replay the generated publisher using a disposable copy of the build receipts.
 const verifier = path.join(build, 'verify-inputs.cmake');
@@ -94,7 +91,6 @@ const current = inventory(output);
 
 assert.equal(current.utilities.length, prior.utilities.length);
 assert.deepEqual(current.drivers.map(dr => dr.id).sort(), prior.drivers.map(dr => dr.id).sort());
-for (const alias of aliases) assert(!fs.existsSync(path.join(output, alias)), 'Retired name remains: ' + alias);
 for (const before of prior.drivers) {
     const expected = structuredClone(before);
     const actual = current.drivers.find(row => row.id === before.id);
@@ -199,13 +195,6 @@ async function withReadLock(file, action) {
     }
 }
 
-const alias = path.join(output, 'MOUSE30.DRV');
-fs.writeFileSync(alias, 'locked superseded fixture', { flag: 'wx' });
-const locked = snapshot(output);
-await withReadLock(alias, () => publish('reject-locked-alias'));
-assert.deepEqual(snapshot(output), locked, 'Locked alias rollback');
-await publish('recover-after-alias', 0);
-assert(!fs.existsSync(alias));
 // Unchanged destinations are skipped. Force a real replacement of the locked copy.
 fs.appendFileSync(addonPath(output,'HASH.EXE'), 'obsolete fixture');
 const restored = snapshot(output);
@@ -213,5 +202,5 @@ await withReadLock(addonPath(output,'HASH.EXE'), () => publish('reject-locked-de
 assert.deepEqual(snapshot(output), restored, 'Locked destination rollback');
 assert.deepEqual(inventory(release), prior, 'Release manifest changed');
 writeJson(path.join(root, 'result.json'), { result: 'pass', utilities: current.utilities.length, drivers: current.drivers.length,
-    retiredAliases: aliases.length, cases: logs, boundary: readJson(path.join(root, 'boundary/result.json')) });
+    cases: logs, boundary: readJson(path.join(root, 'boundary/result.json')) });
 console.log('PASS addon publication, input receipts, stale qualification, and locked destination controls');

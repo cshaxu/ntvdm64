@@ -34,17 +34,11 @@ enum { ADLIB_USER_EMULATION=0,ADLIB_DIRECT_IO=1,ADLIB_KERNEL_EMULATION=2,
 
 typedef struct { void *lock,*master,*slave,*delay,*undelay,*iret,*hook,*table,*idle; } VDMICAUSERDATA;
 enum { VDM_VIRTUAL_INTERRUPTS=0x200, EFLAGS_NT_MASK=0x4000, EFLAGS_RF_MASK=0x10000,
-       VDM_BREAK_EXCEPTIONS=8, VDM_TRACE_HISTORY=128, INITIAL_VDM_TIB_FLAGS=0x4010,
-       VDMTI_TIMER_TICK=1, VDMTI_TIMER_MODE=3, VDMTI_TIMER_PENTIUM=3 };
+       VDM_TRACE_HISTORY=128, INITIAL_VDM_TIB_FLAGS=0x4010 };
 #endif
 #pragma pack(push,1)
 typedef struct {
-    USHORT Type,wData;
-    ULONG lData,Time,eax,ebx,ecx,edx,esi,edi,ebp,esp,eip,eflags;
-    USHORT cs,ds,es,fs,gs,ss;
-} VDM_TRACEENTRY,*PVDM_TRACEENTRY;
-typedef struct {
-    PVDM_TRACEENTRY pTraceTable;
+    void *pTraceTable;
     BYTE Flags,NumPages;
     USHORT CurrentEntry;
     LARGE_INTEGER TimeStamp;

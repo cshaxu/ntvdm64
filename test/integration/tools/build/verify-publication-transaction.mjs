@@ -21,7 +21,7 @@ function setup(name) {
     fs.mkdirSync(stage, { recursive: true });
     fs.mkdirSync(destination);
     const args = ['-DSTAGE=' + stage, '-DDESTINATION=' + destination, '-DFILES=FIRST.EXE;SECOND.EXE',
-        '-DRETIRE=OLD.EXE', '-P', publisher];
+        '-P', publisher];
     return { stage, destination, args, transaction: path.join(destination, '.ntvdm64-publication') };
 }
 function publish(args, code) {
@@ -35,15 +35,13 @@ function publish(args, code) {
     write(path.join(stage, 'FIRST.EXE'), 'candidate-first');
     write(path.join(stage, 'SECOND.EXE'), 'candidate-second');
     write(path.join(destination, 'FIRST.EXE'), 'original-first');
-    write(path.join(destination, 'OLD.EXE'), 'retired');
     write(path.join(destination, 'user.ini'), 'unrelated');
     publish(args, 0);
     publish(args, 0);
     assert.equal(read(path.join(destination, 'FIRST.EXE')), 'candidate-first');
     assert.equal(read(path.join(destination, 'SECOND.EXE')), 'candidate-second');
     assert.equal(read(path.join(destination, 'user.ini')), 'unrelated');
-    assert(!fs.existsSync(path.join(destination, 'OLD.EXE')));
-    console.log('PASS deployment, repeat, retirement and unrelated file');
+    console.log('PASS deployment, repeat and unrelated file');
 }
 {
     const {stage, destination, args} = setup('conflict');
@@ -126,10 +124,8 @@ function publish(args, code) {
     }
     console.log('PASS mid-publication failure rolls back applied files and preserves the second writer');
 }
-for (const legacy of [false, true]) {
-    const fixture = setup(legacy ? 'recover-legacy' : 'recover');
-    const {destination, args} = fixture;
-    const transaction = legacy ? path.join(fixture.stage, 'publication-transaction') : fixture.transaction;
+{
+    const {destination, args, transaction} = setup('recover');
     fs.mkdirSync(path.join(transaction, 'old'), {recursive: true});
     fs.mkdirSync(path.join(transaction, 'new'));
     write(path.join(transaction, 'journal.txt'),

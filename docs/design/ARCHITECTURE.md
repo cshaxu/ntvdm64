@@ -407,7 +407,7 @@ environment text are not root authorities. Internal executables, media and
 the exact WOW32/VDMREDIR provider names use their declared package-relative
 locations. Missing local providers do not fall back to user search.
 
-Delivery checks the 13 images, their architectures and SHA256 manifest.
+Delivery checks the 10 images, their architectures and SHA256 manifest.
 Staging must preserve the linked bytes. A selected companion is resolved
 beside its owner and checked against static application and protocol versions.
 Unused siblings do not block unrelated launches. Missing required providers
@@ -1378,7 +1378,8 @@ also describe how the resulting products communicate at runtime.
 
 Use shared Lib for matching file, path, text and digest contracts. The
 NTVDM and WOW32 loaders share one compiled adapter for adjacent package
-DLLs. It keeps the product allowlist, version check and UTF-16 load.
+DLLs. It keeps the allowlist and UTF-16 load. Project DLLs require a matching
+version. VCDEX, VJOY and NTVDMD use the original guest media identities.
 WINPATH takes the executable directory once for its sibling tools and
 working directory. Offline tools share bounded Storage reads. Keep the
 format-specific size limit, byte encoding, create-new and replacement

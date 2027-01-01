@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const graphs = {
-    'x86/worker': ['ntvdm.exe', 'VCDEX.DLL', 'VDMREDIR.dll', 'nthook32.dll'],
+    'x86/worker': ['ntvdm.exe', 'VDMREDIR.dll', 'nthook32.dll'],
     'x86/wow32': ['wow32.dll'],
     'x64/win32': ['all'],
     'x64/frontend': ['ntcon.exe'],

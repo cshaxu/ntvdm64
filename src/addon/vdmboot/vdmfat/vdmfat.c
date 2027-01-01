@@ -12,7 +12,7 @@ typedef struct
 } REQUEST;
 #pragma pack(pop)
 typedef WORD(WINAPI *GET16)(void);
-typedef BYTE *(__cdecl *MAP)(ULONG, ULONG, BYTE);
+typedef BYTE *(WINAPI *MAP)(ULONG, ULONG, BYTE);
 static GET16 g_ds, g_si;
 static MAP g_map;
 

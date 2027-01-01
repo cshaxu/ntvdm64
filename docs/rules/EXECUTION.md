@@ -313,7 +313,7 @@ Changes to either boot runtime payload require host dual publication.
 For all other addons, addon-only work does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then
-commit/push. If the work changes any of the thirteen host product components,
+commit/push. If the work changes any of the ten host product components,
 apply the host delivery and Full rules above. Addon acceptance must still
 identify the actual published binaries and preserve original guest inputs.
 
@@ -961,9 +961,8 @@ or weaken output assertions as a throughput optimization.
 #### Current host release and committed assets
 
 Deliver the complete coherent host set from current production inputs.
-The thirteen images are run16.exe, ntsrv.exe, ntcon.exe, ntvdm.exe, ntvwm.exe,
-ntmon.exe, WOW32.DLL, VDMREDIR.DLL, nthook32.dll, nthook64.dll, VCDEX.DLL,
-NTVDMD.DLL and VJOY.DLL. Commit assets/release/core/manifest.json with
+The ten images are run16.exe, ntsrv.exe, ntcon.exe, ntvdm.exe, ntvwm.exe,
+ntmon.exe, WOW32.DLL, VDMREDIR.DLL, nthook32.dll and nthook64.dll. Commit assets/release/core/manifest.json with
 the corresponding release images and production changes. Compare SHA-256
 of every published image at both destinations against the tested manifest,
 including unchanged members. Preserve a recoverable previous package.

@@ -1,5 +1,4 @@
 file,name,consumer,reason
-test/mvdm-host/dbgdll/segment_notice_test.c,DbgGetContext EventParams SendVDMEvent fDebugged xxxDbgSegmentNotice,xxxDbgSegmentNotice,XP declarations or test doubles
 test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c,GetConsoleKeyboardLayoutNameA GetVDMAddr LocateKDF MvdmGetConsoleCP NtvdmGetSystemDirectoryA RcMessageBox Sim32pGetVDMPointer TerminateVDM bPifFastPaste cmdGetKbdLayout cmdInitConsole compat_wow_shadow_registry_initialize compat_wow_shadow_registry_shutdown getCX getDS getDX getSI setDX,cmdGetKbdLayout LocateKDF,XP declarations or test doubles
 test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c,WINNT,windows.h,SDK input
 test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c,compat_wow_test_seed_keyboard keyboard_fixture_system_directory,tools/build/worker/keyboard-tests.cmake,link or build spelling
@@ -294,7 +293,6 @@ test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c,InvalidateConsol
 test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c,PCDisplay,src/mvdm-host/softpc.new/base/inc/gvi.h,XP declaration or double
 test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c,host_screen_scale,src/mvdm-host/softpc.new/host/inc/nt_graph.h,XP declaration or double
 test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c,sc,src/mvdm-host/softpc.new/base/video/video.c,XP declaration or double
-test/mvdm-host/vdd/vjoy/gameport_test.c,JoyData VDDDeInstallIOHook VDDInstallIOHook VdmParametersInfo bAttemptedInit bDataValid bEnabled,vjoy.h,XP declarations or test doubles
 test/mvdm-host/vdmredir/dlc_worker_event_test.c,CloseHandle CreateEvent CreateThread DlcWorkerCompletionEvent DlcWorkerEvent DlcWorkerThreadHandle VrDlcWorkerThread,dlc_worker_exact.h,XP declarations or test doubles
 test/mvdm-host/vdmredir/dlc_worker_event_test.c,WIN32_LEAN_AND_MEAN,windows.h,SDK input
 test/mvdm-host/vdmredir/redir_async_queue_test.c,AsyncEventQueueCritSec AsyncEventQueueHead AsyncEventQueueTail CRITDUMP DBGPRINT FrozenVdmContext ICA_MASTER ICA_SLAVE IF_DEBUG LocalAlloc LocalFree QueuedInterruptCritSec QueuedInterrupts VR_ASYNC_DISPOSITION call_ica_hw_interrupt,redir_interrupt.h redir_queue_exact.h,XP declarations or test doubles

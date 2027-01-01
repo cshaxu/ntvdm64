@@ -41,7 +41,7 @@ pit2-gate
 sound-midi
 s45-cmdkeyb-shadow-fixture
 oem-support-fixture
-debugger-segment-notice-test
+debugger-context-test
 ccpu-debug-match-test
 debug-register-binding-test
 environment-projection-fixture
@@ -80,7 +80,7 @@ frontend-base-service-test
 nthook-classification-test
 console-bitmap-test
 native-int-prefix
-vjoy-gameport-test
+vdd-gameport-test
 netlib-packstr
 cpu40-descriptor-domain-fixture
 slave-bios-eoi-test

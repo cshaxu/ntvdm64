@@ -84,8 +84,8 @@ static void ntvdm_exe_record(USHORT psp, BOOL entering)
     ntvdm_exe_worker_task_observer_offer(&o->outbox, &e);
 }
 
-static VOID ntvdm_exe_entered(USHORT psp) { ntvdm_exe_record(psp, TRUE); }
-static VOID ntvdm_exe_left(USHORT psp) { ntvdm_exe_record(psp, FALSE); }
+static VOID WINAPI ntvdm_exe_entered(USHORT psp) { ntvdm_exe_record(psp, TRUE); }
+static VOID WINAPI ntvdm_exe_left(USHORT psp) { ntvdm_exe_record(psp, FALSE); }
 
 DWORD ntvdm_exe_dos_observer_start(ntvdm_exe_dos_observer *o, ntvdm_exe_session *owner)
 {
@@ -96,7 +96,7 @@ DWORD ntvdm_exe_dos_observer_start(ntvdm_exe_dos_observer *o, ntvdm_exe_session 
     o->owner = owner;
     o->cpu = GetCurrentThreadId();
     ntvdm_exe_registered = o;
-    if (VDDInstallUserHook(GetModuleHandleW(NULL), ntvdm_exe_entered, ntvdm_exe_left, NULL, NULL)) return 0;
+    if (VDDInstallUserHook(GetModuleHandleW(NULL), (PFNVDD_UCREATE)ntvdm_exe_entered, (PFNVDD_UTERMINATE)ntvdm_exe_left, NULL, NULL)) return 0;
     status = GetLastError();
     ntvdm_exe_registered = NULL;
     ntvdm_exe_worker_task_observer_stop(&o->outbox);

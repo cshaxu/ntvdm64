@@ -581,11 +581,11 @@ const profiles = {
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_main.c',
             'test/mvdm-host/softpc-new/base/ccpu386/ccpu_notification_fixture.c']
     },
-    'debugger-segment-notice': {
-        worker: true, component: 'mvdm-host', target: 'debugger-segment-notice-test.exe',
-        after: ['src/mvdm-host/dbgdll/segment.c', 'test/mvdm-host/dbgdll/segment_notice_test.c'],
-        cases: [one('debugger-segment-notice-test',
-            ['PASS NTVDMD original debugger segment-notice routing and bounded payload'])]
+    'debugger-context': {
+        worker: true, component: 'ntvdm-exe', target: 'debugger-context-test.exe',
+        after: ['src/ntvdm-exe/debugger/context.c', 'test/ntvdm-exe/debugger/context_test.c'],
+        cases: [one('debugger-context-test',
+            ['PASS NTVDM debugger context capture and writeback'])]
     },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [

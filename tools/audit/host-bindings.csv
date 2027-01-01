@@ -63,3 +63,8 @@ test/wow32-dll/wow_task_close_result_fixture.c,W32HungAppNotifyThread,src/wow32-
 test/ntsrv-exe/service/worker_wait_test.c,EnterCriticalSection RegisterWaitForSingleObject UnregisterWaitEx,src/ntsrv-exe/service/worker_registry.c,worker wait observation seams
 test/ntsrv-exe/service/base_service_reservation_test.c,__imp_SleepConditionVariableCS,src/ntsrv-exe/service/frontend_registry.c,x64 SDK condition wait observation
 test/ntsrv-exe/service/base_service_reservation_test.c,ntsrv_exe_base_service_register_frontend_root,src/ntsrv-exe/service/lifecycle.c,frontend admission fixture
+src/ntvdm-exe/debugger/context.c,getFS setFS,src/mvdm-host/softpc.new/base/cvidc/accessfn.c,CCPU segment access
+src/ntvdm-exe/vdd/service_exports.c,ExpSim32GetVDMPointer,src/mvdm-host/softpc.new/host/src/sim32.c,CCPU guest address mapping
+src/ntvdm-exe/vdd/io_exports.c,VddAdapter,src/mvdm-host/softpc.new/host/src/nt_vdd.c,CCPU VDD adapter table
+test/ntvdm-exe/debugger/context_test.c,DBGDispatch getFS getGS setFS setGS,src/ntvdm-exe/debugger/context.c,actual debugger entry and mock CPU segments
+test/ntvdm-exe/vdd/gameport_test.c,c_getAH c_IOVirtualised host_ica_lock host_ica_unlock dmaGetAdaptor dma_request RcErrorDialogBox VdmParametersInfo,tools/build/worker/observation-tests.cmake,SoftPC I/O provider doubles

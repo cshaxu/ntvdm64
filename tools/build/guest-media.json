@@ -1,6 +1,6 @@
 {
   "schema": "ntvdm64.guest-archive.v2",
-  "archive_sha256": "e794c67d3c976a9c8f065a889fc76753d9304aaf572fcdcd0646ad94a704ccbb",
+  "archive_sha256": "847a9236fcfb6f7073e643c7e5867231a2929eb73c9d0ed757a3f4a0552d3e25",
   "tests": {
     "DOS": "412d730def323beb6a84f82bd73270d0cc54c9bffe11260c6addf0869c011b25",
     "WIN16": "59abcc0119da795d8bf0195800a4670baff57388d13a3cecdb107fcf1949a3ba",
@@ -47,6 +47,7 @@
     {"path": "WINNT/SYSTEM32/mscdexnt.exe", "bytes": 817, "sha256": "76d61639a4178896c62373109f1b1ae2ae28eab472adafba8246ff6254787b08"},
     {"path": "WINNT/SYSTEM32/NETAPI.DLL", "bytes": 108464, "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a"},
     {"path": "WINNT/SYSTEM32/NLSFUNC.EXE", "bytes": 7052, "sha256": "a49e8c6c392f0fd323b52c1fa612420a9fc0258ba59413ccb3d2d19b1f229ee8"},
+    {"path": "WINNT/SYSTEM32/NTVDMD.DLL", "bytes": 15360, "sha256": "1993dc8b41eb51ed2206a91a78d26c2c156974ec91e58d176d4ecb1edcb7436f"},
     {"path": "WINNT/SYSTEM32/NTDOS.SYS", "bytes": 27866, "sha256": "66cdd0ab42e21058926a946ded7f19e080404dd703f801b4003deafeac93be85"},
     {"path": "WINNT/SYSTEM32/NTIO.SYS", "bytes": 33840, "sha256": "560532c538bbcef4dda5fff0f9146e906f7adc3af5765d342a6df080edb58f02"},
     {"path": "WINNT/SYSTEM32/PMSPL.DLL", "bytes": 46592, "sha256": "6ccfe02dc29219851b11e64be907b8394f9cd0d5c26f319cb1cfb1f42601bf2c"},
@@ -58,7 +59,8 @@
     {"path": "WINNT/SYSTEM32/SYSTEM.DRV", "bytes": 3360, "sha256": "104b6ba95431995bc808768819926246078c2353b2ef10baff99ab07ecdba1c9"},
     {"path": "WINNT/SYSTEM32/TOOLHELP.DLL", "bytes": 13888, "sha256": "b673812fdd612b786e89c9a9c23bb4d9f5838444be6d6bb75bc38eecdd00f32d"},
     {"path": "WINNT/SYSTEM32/USER.EXE", "bytes": 47872, "sha256": "f7323a28ea709ff05ea0f57268a4bc69400627a7912599fc4beb1ea3f67fcd06"},
-    {"path": "WINNT/SYSTEM32/VCDEX.DLL", "bytes": 22016, "sha256": "3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde"},
+    {"path": "WINNT/SYSTEM32/VCDEX.DLL", "bytes": 7680, "sha256": "7794257310657e9e4a1a2e7ad07a30f10c523828c9fed62cdbfd938d3457e67a"},
+    {"path": "WINNT/SYSTEM32/VJOY.DLL", "bytes": 4608, "sha256": "df5a7712e70eed44d451ef255eec466692572d7e16f0c6ae0642b051a6f53cc3"},
     {"path": "WINNT/SYSTEM32/VGA.DRV", "bytes": 2176, "sha256": "4aa6b6f6598829ba9a02c0abf2de1b622d43b8944824407fc8b03c78b72522e8"},
     {"path": "WINNT/SYSTEM32/WIN.COM", "bytes": 18432, "sha256": "064ab9987f2781bd77a63c2fb27d046cceb21bfde3eee7c7703b5c79948aacd3"},
     {"path": "WINNT/SYSTEM32/WIN87EM.DLL", "bytes": 13312, "sha256": "d3a72576176ca90c8a45512ec68f2a19a715ff0b935886531a3954f90a85c43d"},

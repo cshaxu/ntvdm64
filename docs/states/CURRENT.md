@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T521 S2** Win9x Setup and legacy driver retirement.
+**Active: M0 T521 S3** XP retail VDD recovery.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S2 P6, Ordinary |
+| Identifier Mode | Numeric T521 S3 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | S1 closed at c6cb258ecd. P2 completed at a2373f4346. P3 completed at 1d54abdb42. Owner approved dual publication of the boot pair. |
-| Objective | Publish core, addon.drivers, addon.tools and addon.vdmboot separately with one manifest per directory. |
-| Non-goals | No changes to the host, NTDOS, VDMBOOT, VDMFAT or the retained VxDs. |
-| Reference Baseline | d8d9a0ee7c, release 0.0.521, protocol 84. |
-| Files And ABI Surface | Retire the NLSSET and LOCALE utilities and W9XLFN VDD. Update installers and verification. |
+| Original Owner Request | Restore retail VCDEX and VJOY and evaluate NTVDMD. |
+| Admission And Approval | Owner authorized the x86 ABI repair, retirement of all three private builds and unused mirrors, validation and dual publication. |
+| Objective | Separate guest originals from versioned products. |
+| Non-goals | No XP network stack import. Keep VDMREDIR built locally. |
+| Reference Baseline | 44ea57ae82, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Guest media, adjacent DLL loader, worker graph, tests and publication. |
 | Applicable Rules | All project rules. |
-| Verification | Archive integrity, publication and recovery, setup and DOS code page checks. |
-| Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
-| Asset Needs | User-supplied application ZIPs. |
-| Reporting Requirements | Separate media, Setup and L5. |
-| Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Verified archives and remote synchronization. Real Setup acceptance follows in S3 to S5. |
-| Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
+| Verification | Loader regression, device dispatch, debugger comparison, publication recovery and Large 23/23 passed in t521s3p1p. |
+| Expected Markers | [One-time replacement and ABI comparison](../etc/evidence/t521-s3.md). |
+| Asset Needs | XP Professional SP3 x86 VOL X14-73974. |
+| Reporting Requirements | Separate no-device evidence from physical hardware. |
+| Stop Conditions | Do not retire NTVDMD without equivalent context restoration. |
+| Exit Criteria | Verified dual publication and clean remote synchronization. |
+| Similar-Issue Sweep | One-time installed image replacement complete. Removed old publication aliases, legacy journal fallback and migration-only tests. |
+
+## S2 Closure Record
+
+[Media and handoff](../etc/evidence/t521-s2.md) at 44ea57ae82. Fresh installations follow in S4 through S6.
 
 ## S1 Closure Record
 
@@ -251,8 +255,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.520, protocol 84, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. See the [T519 product and test boundary](../history/m0-t519-closure.md). T508 used
+APP_VERSION 0.0.521, protocol 84, CCPU and 10 host images.
+VCDEX.DLL, VJOY.DLL and NTVDMD.DLL are supplied by WINNT.zip. See the [T519 product and test boundary](../history/m0-t519-closure.md). T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).

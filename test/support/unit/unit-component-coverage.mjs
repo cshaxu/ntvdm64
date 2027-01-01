@@ -9,9 +9,6 @@ export async function productionPaths(cwd, run = execFile) {
 const packageProviders = new Map([
     ['mvdm-templates', {lane: 'native-contracts', profile: 'ccpu-shared-xp-video',
         case: 'cvidc-vector-binding-fixture'}],
-    ['ntvdmd-dll', {lane: 'host-objects', suite: 'debugger-segment-notice',
-        case: 'debugger-segment-notice-test'}],
-    ['vjoy-dll', {lane: 'native-contracts', profile: 'vjoy-gameport', case: 'vjoy-gameport-test'}]
 ]);
 
 export function infrastructureCase({component, architecture, lane}) {

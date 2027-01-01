@@ -19,7 +19,7 @@ const output = path.join(run, 'candidate');
 const success = await stageSystem32({ ...common, BaselineRoot: fixture, OutputRoot: output }, path.join(run, 'candidate.log'));
 assert.equal(success.exit, 0, 'Stage failed; see candidate.log');
 const images = verifiedPackageManifest(output);
-assert.equal(images.length, 13);
+assert.equal(images.length, 10);
 const selected = {
     'run16.exe': common.NativeLauncher, 'ntsrv.exe': common.NativeService, 'ntcon.exe': common.NativeFrontend,
     'ntvwm.exe': common.NativeWorker, 'ntmon.exe': common.NativeMonitor, 'wow32.dll': common.Wow32,
@@ -54,7 +54,6 @@ const negatives = [
     ['outside-worker', { NativeWorker: 'O:\\winnt\\system32\\ntvwm.exe' }, 'Native worker requires both Hooks'],
     ['outside-diagnostic', { DiagnosticNtvdm: path.join(repo, 'assets/release/core/ntvdm.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-diagnostic-map', { DiagnosticNtvdm: path.join(run, 'absent.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
-    ['missing-vcdex', { Vcdex: path.join(run, 'absent.dll') }, 'Wrong PE machine input: VCDEX.DLL'],
 ];
 
 if (common.NativeFrontend) {
@@ -68,9 +67,7 @@ if (common.NativeMonitor) {
     // Retain all inputs consulted before monitor selection.
     const nativeCache = path.join(run, 'monitor-negative-cache');
     fs.mkdirSync(nativeCache);
-    for (const name of ['NTVDMD.DLL', 'VJOY.DLL', 'VCDEX.DLL', 'ntvdm.exe']) {
-        fs.copyFileSync(path.join(common.BuildCache, name), path.join(nativeCache, name));
-    }
+    fs.copyFileSync(path.join(common.BuildCache, 'ntvdm.exe'), path.join(nativeCache, 'ntvdm.exe'));
     for (const name of ['run16.exe', 'ntsrv.exe']) fs.copyFileSync(path.join(nativeCache, 'ntvdm.exe'), path.join(nativeCache, name));
     fs.copyFileSync(common.NativeMonitor, path.join(nativeCache, 'ntmon.exe'));
     negatives.push(
@@ -88,6 +85,6 @@ const manifest = path.join(output, 'product-system32-manifest.json');
 const before = hashFile(manifest);
 await reject('existing', {}, 'fresh repository-build staging root', output);
 assert.equal(hashFile(manifest), before, 'Existing stage was not preserved');
-writeJson(path.join(run, 'results.json'), { components: 13, overlayMovedByteExactly: true, sourcePreserved: true,
+writeJson(path.join(run, 'results.json'), { components: 10, overlayMovedByteExactly: true, sourcePreserved: true,
     mixedLayoutRejected: true, conflictingOverlaysRejected: true, rejectedCases: negatives.map(([name]) => name) });
 console.log('PASS system32 staging, unchanged images, registry preservation and rejection cases');

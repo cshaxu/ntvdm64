@@ -265,7 +265,7 @@ const shareable = new Set([
     'command-initialization:command-initialization-fixture:command-initialization-fixture',
     'command-keyboard-shadow:s45-cmdkeyb-shadow-fixture:s45-cmdkeyb-shadow-fixture',
     'cpu40-descriptor-domain:cpu40-descriptor-domain-fixture:cpu40-descriptor-domain-fixture',
-    'debugger-segment-notice:debugger-segment-notice-test:debugger-segment-notice-test',
+    'debugger-context:debugger-context-test:debugger-context-test',
     'dpmi-swint-selected:dpmi-swint-selected:dpmi-swint-selected',
     'dpmi-swint-selected:dpmi-swint-selected:hardware-owner',
     'dpmi-swint-selected:dpmi-swint-selected:monitor-tib-layout',

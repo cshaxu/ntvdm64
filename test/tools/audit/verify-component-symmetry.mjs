@@ -55,11 +55,11 @@ test('current owners, ABI bindings, public users, private tests and exact exclus
   assert.deepEqual(verifyComponentSymmetry(snapshot), []);
   snapshot.delete(contract);
   snapshot.delete('test/lib-win32/file/identity_test.c');
-  snapshot.delete('test/mvdm-host/dbgdll/segment_notice_test.c');
+  snapshot.delete('test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c');
   const missing = verifyComponentSymmetry(snapshot);
   assert.ok(missing.includes(consumer + ': unresolved include lib-win32/file/public_interface.h'));
   assert.ok(missing.includes('missing test source file/identity_test'));
-  assert.ok(missing.includes('missing mirror test source test/mvdm-host/dbgdll/segment_notice_test.c'));
+  assert.ok(missing.includes('missing mirror test source test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c'));
 });
 
 testFailures('owner paths, misplaced tests, casing collisions and filename spelling', expectFailure => {
@@ -217,8 +217,6 @@ test('host images require local declarations, legal owner paths and real fixture
   snapshot.set('src/ntsrv-exe/service/include/Bad-Name.h', '#include "ntvdm-exe/session/session.h"');
   snapshot.set('test/nthook-dll/extra_test.c', 'int nthook_dll_undefined(void); int helper(void);');
   snapshot.set('src/run16-exe/main.c', '');
-  snapshot.set('src/ntvdmd-dll/target.cmake', '');
-  snapshot.delete('src/vjoy-dll/target.cmake');
   snapshot.delete('test/ntcon-exe/session_fixture.h');
   const issues = verifyComponentSymmetry(snapshot);
   for (const fragment of [
@@ -227,7 +225,6 @@ test('host images require local declarations, legal owner paths and real fixture
     'src/ntsrv-exe/opennt/legacy.h: wrong host owner', 'wrong host filename', 'outward include of private host src/ntvdm-exe/session/session.h',
     'wrong symbol nthook_dll_undefined, missing provider', 'wrong symbol helper, expected nthook_dll_test_',
     'missing host registration test/nthook-dll/extra_test.c', 'stale exception wWinMain',
-    'missing image assembly src/ntvdmd-dll', 'missing image assembly src/vjoy-dll',
     'stale exception for white-box include test/ntcon-exe/session_fixture.h',
   ]) assert.ok(issues.some(issue => issue.includes(fragment)), fragment);
 });

@@ -142,7 +142,7 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const ini=fs.readFileSync(path.join(win,'SYSTEM.INI'),'latin1');
     const section=/^\[386Enh\][^\n]*\n([^\[]*)/im.exec(ini)[1];
     assert.match(ini,/^mouse\.drv=mouse\.drv\s*$/im);
-    assert.doesNotMatch(ini,/\0|sftcon|krnlexec|\\kit\\|^paging=off/im);
+    assert.doesNotMatch(ini,/\0|\\kit\\|^paging=off/im);
     assert.doesNotMatch(section,/^paging\s*=\s*(?:off|no|0|false)\s*$/im);
     for(const driver of drivers.slice(1))
         assert.equal(section.split(/\r?\n/).filter(x=>x.trim().toUpperCase()==='DEVICE='+driver).length,1);
@@ -177,7 +177,6 @@ export async function install({c,logs,boot,version,addon,dos}) {
         if(version==='30') execFileSync('expand.exe',[path.join(kit,image),original]);
         assert.equal(hashFile(path.join(win,'SYSTEM',image)),hashFile(original),image);
     }
-    assert(!fs.readdirSync(c,{recursive:true}).some(file=>/sftcon\.sys|krnlexec\.sys/i.test(file)));
     restore();
     fs.rmSync(kit,{recursive:true});
     if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'post setup ms',Math.round(performance.now()-returned));

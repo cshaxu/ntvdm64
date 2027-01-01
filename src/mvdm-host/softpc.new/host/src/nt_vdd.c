@@ -200,7 +200,7 @@ WORD FreeVddAdapter(HANDLE hVdd)
       {
         if (VddAdapter[w] == hVdd) {
             VddAdapter[w] = 0;
-            return w;
+            return (w + SPARE_ADAPTER1);
             }
         }
 

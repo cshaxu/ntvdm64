@@ -1253,7 +1253,7 @@ VOID VDDTerminateUserHook(USHORT DosPDB)
 
     while(puh) {
         if(puh->uterm_handler)
-            (puh->uterm_handler)(DosPDB);
+            ((VOID (WINAPI *)(USHORT))puh->uterm_handler)(DosPDB);
         puh = puh->next;
     }
     return;
@@ -1277,7 +1277,7 @@ VOID VDDCreateUserHook(USHORT DosPDB)
 
     while(puh) {
         if(puh->ucr_handler)
-            (puh->ucr_handler)(DosPDB);
+            ((VOID (WINAPI *)(USHORT))puh->ucr_handler)(DosPDB);
         puh = puh->next;
     }
     return;

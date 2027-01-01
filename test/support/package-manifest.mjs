@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 
 export const packageComponents = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe',
-    'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll',
-    'VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'];
+    'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll'];
 const allowedNames = new Set(packageComponents.map(name => name.toLowerCase()));
 const keys = new Set(['Name', 'RelativePath', 'Machine', 'Sha256']);
 const hash = /^[a-f\d]{64}$/i;
@@ -77,7 +76,7 @@ export function parsePackageManifest(bytes) {
         advance();
     } while (true);
     if (current !== ']' || !/^[ \t\r\n]*$/.test(text.slice(token.lastIndex)) ||
-        seen.size < 10 || packageComponents.slice(0, seen.size).some(name => !seen.has(name.toLowerCase()))) {
+        seen.size !== packageComponents.length || packageComponents.some(name => !seen.has(name.toLowerCase()))) {
         throw Error('Invalid manifest component set or trailing input');
     }
     return rows;

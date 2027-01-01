@@ -63,7 +63,7 @@ Revision History:
 // external functions
 //
 
-extern BOOL VDDInstallUserHook(HANDLE, FARPROC, FARPROC, FARPROC, FARPROC);
+extern BOOL WINAPI VDDInstallUserHook(HANDLE, FARPROC, FARPROC, FARPROC, FARPROC);
 
 //
 // prototypes

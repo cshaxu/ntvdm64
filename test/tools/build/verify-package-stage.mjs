@@ -1,6 +1,6 @@
 // @tool-integration shared
 import test from 'node:test';
-import { packageComponents, readPackageManifest } from '../../support/package-manifest.mjs';
+import { readPackageManifest } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -152,19 +152,13 @@ async function verify(out) {
     });
     console.log('PASS unchanged physical copies and source hashes');
 
-    // The layout cases need only the smallest supported manifest, including
-    // the five real marker images and WOW32.DLL for the collision checks.
-    const layout = rows.filter(row => packageComponents.slice(0, 10).includes(row.Name));
-    assert.equal(layout.length, 10);
-    for (const row of rows) if (!layout.includes(row)) fs.unlinkSync(path.join(system, row.Name));
-    // The real 13-image transfer above already compared every byte.
     // Subsequent collision and layout checks need only distinct content.
-    for (const row of layout) {
+    for (const row of rows) {
         const file = path.join(system, row.Name);
         fs.writeFileSync(file, Buffer.from(row.Sha256, 'hex'));
         row.Sha256 = hashFile(file);
     }
-    writeJson(path.join(pkg, manifestName), layout);
+    writeJson(path.join(pkg, manifestName), rows);
     const test = path.join(out, 'probe.bin');
     fs.writeFileSync(test, Buffer.from([0, 1, 127, 255]));
     const assertCopy = file => assert.equal(hashFile(file), hashFile(test));

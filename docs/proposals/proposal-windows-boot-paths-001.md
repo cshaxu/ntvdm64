@@ -23,22 +23,24 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 ## Sequence
 
 1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
-   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S6.
+   SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S7.
 2. S2 [rebuild win9x-setup](../etc/evidence/t521-s2.md) from win95-setup.
    Verify reversible mouse CAB preparation and first-restart deployment.
-   Check bindings on each real installation in S3 through S5.
-3. S3 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+   Check bindings on each real installation in S4 through S6.
+3. S3 [restore XP retail VCDEX, VJOY and NTVDMD](../etc/evidence/t521-s3.md),
+   retain local VDMREDIR and verify both deployment paths.
+4. S4 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
-4. S4 prove Windows 98 and separately SE. Capture the first rejected write
+5. S5 prove Windows 98 and separately SE. Capture the first rejected write
    and verify persisted data after restart before attributing a failure
    to reboot signaling.
-5. S5 prove Me on SPC486 through hardware and system configuration,
+6. S6 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-6. S6 audit remaining legacy fixtures after S2 retired the old kit.
+7. S7 audit remaining legacy fixtures after S2 retired the old kit.
    Preserve useful CAB preparation and independent checks. Confirm that
    no supported installer requires the six images retired in S1.
-7. S7 run fresh installations in L5 and the installed-system matrix.
+8. S8 run fresh installations in L5 and the installed-system matrix.
    Preserve audio, LFN, two DOS VMs, input, display, persistence and
    shutdown. Validate retained Win3.x paths, double publication, Large,
    cleanup and remote synchronization. Report gaps by edition.

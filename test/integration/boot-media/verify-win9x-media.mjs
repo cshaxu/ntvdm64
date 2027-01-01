@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
-import { verifyOriginalStreams, verifyCabinetRejection } from '../tools/setup/cabinet.mjs';
+import { verifyOriginalStreams } from '../tools/setup/cabinet.mjs';
 import { configureWindows, dlls, drivers, kit, runSetupScript as run } from './win9x-handoff.mjs';
 
 const media = {pwin95:'WIN95_03.CAB', pwin98:'CATALOG4.CAB', pwinme:'BASE2.CAB'};
@@ -35,7 +35,6 @@ function handoff(work, moved, name) {
         assert.equal(fs.readFileSync(conflict,'ascii'),'keep');
         assert.equal(fs.readFileSync(ini,'latin1'),original);
         assert.deepEqual(fs.readdirSync(system),[]);
-        assert(!fs.existsSync(path.join(runtime,'W9XLFN.DLL')));
         fs.unlinkSync(conflict);
     }
     configure('C:\\WINALT');
@@ -168,5 +167,4 @@ function verify(name, source, root) {
 
 const {MediaRoot,RunRoot} = fixtureOptions(['MediaRoot','RunRoot']);
 const root = freshEvidence('OutputRoot',['--output-root',RunRoot]);
-await verifyCabinetRejection(repo,root);
-for (const name of Object.keys(media)) verify(name,path.resolve(MediaRoot,name),root);
+verify(path.basename(MediaRoot),MediaRoot,root);

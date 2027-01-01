@@ -7,7 +7,7 @@
 static ULONG low, high, carry;
 void WINAPI setEAX(ULONG v) { low = v; }
 void WINAPI setEDX(ULONG v) { high = v; }
-void __cdecl setCF(ULONG v) { carry = v; }
+void WINAPI setCF(ULONG v) { carry = v; }
 static const char *missing;
 static FARPROC worker_export(HMODULE worker, const char *name)
 {
@@ -44,6 +44,7 @@ static void verify_memory(void)
     }
     missing = NULL;
     CHECK(TestDllMain(NULL, DLL_PROCESS_ATTACH, NULL));
+    CHECK(put_cf == setCF);
     reset(10000000);expect(0,1);TestInit();CHECK(!carry);expect(0,0);
     ticks+=10000000;expect(1193180,0);TestInit();expect(1193180,0);
     ticks+=5000000;expect(1789770,0);--ticks;expect(1789770,1);

@@ -11,10 +11,9 @@ refresh to regenerate PEHOST.PIF for the selected runtime without editing WIN.IN
 
 `DRVCFG.CMD INPUT CANDIDATE INI.EXE install|select|remove ROOT SETTINGS`
 
-`SETTINGS` is the package-owned ordered list `on=NAME;off=NAME`. This internal
-CMD entry is copied beside WIN.CMD by the Win30/Win31 Setup and Win95 launch
-packages. Driver names and desired states come from those callers. It is not
-a general command line for importing untrusted driver lists.
+`SETTINGS` is the package-owned ordered list `on=NAME;off=NAME`. Test preparation
+supplies the driver names and desired states. Only the requested names
+participate in the edit.
 
 The script reads generic INI enumeration, selects exact leaf filenames in
 `[386Enh] device` entries, and invokes generic INI writes by occurrence.

@@ -250,12 +250,6 @@ function verifyPackage(root, admitted) {
         matchCache('nthook64.dll', NativeHook64);
         names.push('nthook64.dll');
     } else assert(!NativeHook64, 'Hook64 build input missing from runtime');
-    for (const name of ['VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL']) {
-        if (fs.existsSync(path.join(cache, name)) || fs.existsSync(path.join(binary, name))) {
-            matchCache(name);
-            names.push(name);
-        }
-    }
     const manifest = names.map(Name => {
         const row = rows.get(Name.toLowerCase());
         return { Name, Sha256: row.sha256, Machine: row.machine };

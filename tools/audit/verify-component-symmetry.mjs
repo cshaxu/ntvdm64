@@ -7,8 +7,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const compat = new Set('base server command console guest-fs guest-memory worker vm wow redirector runtime xp-abi'.split(' '));
 const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread'.split(' '));
 const common = new Set('base-srv codec guest-memory native-hook protocol rpc'.split(' '));
-const hosts = new Set(('ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ntvdmd-dll ' +
-  'ntvwm-exe run16-exe vdmredir-dll vjoy-dll wow32-dll').split(' '));
+const hosts = new Set(('ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ' +
+  'ntvwm-exe run16-exe vdmredir-dll wow32-dll').split(' '));
 const hostModules = {
   'ntsrv-exe': ['service', 'transport'],
   'ntvdm-exe': ['command', 'debugger', 'frontend', 'monitor', 'redir', 'session', 'softpc', 'vdd', 'win32', 'wow'],
@@ -28,7 +28,7 @@ const excluded = /^(?:(?:src|test)\/(?:lib|kvm)|src\/(?:mvdm-(?:guest|host|templ
 const mirrorTest = /^test\/(?:non-mvdm|mvdm-host)\//;
 const testOwners = new Map();
 for (const [layer, roots] of [
-  ['mvdm-host', 'dbgdll dos dos/command dos/dem dpmi32 oemuni suballoc vdd/vjoy vdmredir wow32 wow32/i386 xms-486 ' +
+  ['mvdm-host', 'dos dos/command dos/dem dpmi32 oemuni suballoc vdmredir wow32 wow32/i386 xms-486 ' +
     'softpc-new/host/inc softpc-new/host/src ' +
     'bios ccpu386 disks keymouse support system video'.split(' ').map(role => 'softpc-new/base/' + role).join(' ')],
   ['non-mvdm', 'base/ntos/rtl base/win32/client ds/netapi/netlib ds/netapi/rap ds/netapi/xactsrv windows/core/ntuser/client']
@@ -581,12 +581,6 @@ function hostRegistrations(files, failures, included) {
   }
   for (const owner of absent) failures.push('missing host owner ' + owner);
   for (const file of inputs) failures.push('missing host source ' + file);
-  const worker = files.get('tools/build/worker/CMakeLists.txt') ?? '';
-  for (const image of ['ntvdmd', 'vjoy']) {
-    const target = 'src/' + image + '-dll/target.cmake';
-    if (!worker.includes('/' + target + '"') || !files.get(target)?.includes('worker_link("' + image.toUpperCase() + '.DLL"'))
-      failures.push('missing image assembly ' + target);
-  }
 }
 
 // Check all references, including strings, decorated imports and generated inputs.
@@ -755,5 +749,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;
-  } else console.log('Component symmetry passed for lib-win32, compat, mirror tests, common, both E roles and eleven host images.');
+  } else console.log('Component symmetry passed for lib-win32, compat, mirror tests, common, both E roles and the host components.');
 }

@@ -7,8 +7,8 @@ set(owners_C1 non-mvdm)
 set(owners_C2 mvdm-host mvdm-templates addon)
 set(owners_D common)
 set(owners_E frontend-base worker-base)
-set(owners_F ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ntvdmd-dll
-  ntvwm-exe run16-exe vdmredir-dll vjoy-dll wow32-dll)
+set(owners_F ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe
+  ntvwm-exe run16-exe vdmredir-dll wow32-dll)
 
 function(layer_owners from result)
   set(selected "")

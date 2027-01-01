@@ -16,7 +16,7 @@ set_source_files_properties("${NTVDM_REPO}/src/addon/win9x-drv/w9xtimer/dll/w9xt
   OBJECT_DEPENDS "${NTVDM_REPO}/build/.ninja/addon/w9xtimer-vdd/source-inputs.json")
 add_executable(w9xtimer-counter-test "${NTVDM_REPO}/test/addon/win9x-drv/w9xtimer/dll/counter-test.c")
 target_compile_options(w9xtimer-counter-test PRIVATE /W4 /WX /wd4191)
-target_link_options(w9xtimer-counter-test PRIVATE /EXPORT:setEAX=_setEAX@4 /EXPORT:setEDX=_setEDX@4 /EXPORT:setCF)
+target_link_options(w9xtimer-counter-test PRIVATE /EXPORT:setEAX=_setEAX@4 /EXPORT:setEDX=_setEDX@4 /EXPORT:setCF=_setCF@4)
 set_target_properties(w9xtimer-counter-test PROPERTIES OUTPUT_NAME w9xtimer-contract)
 # The standalone contract owns both inputs. Addon units already built the DLL.
 add_custom_target(w9xtimer-contract DEPENDS w9xtimer-counter-test w9xtimer-vdd)

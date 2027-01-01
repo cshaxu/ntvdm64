@@ -56,11 +56,11 @@ MIDL, DLL exports and the existing installer/image-machine fixtures are native
 targets in the same stable `msvc-x64-release/hook` tree. The fixture launcher
 comes from the actual native launcher producer, never published assets.
 
-`tools/build.cmd` configures and builds all thirteen host images and addons with native
+`tools/build.cmd` configures and builds all ten host images and addons with native
 CMake/Ninja, building AMD64 producers before their x86 consumers. It works
 from any current directory and accepts optional `x64` or `x86` selection;
 x86 requires the current native producers. `worker/CMakeLists.txt` owns the
-CCPU40 worker, VCDEX, VDMREDIR, Hook32 and existing worker fixtures. Original
+CCPU40 worker, VDMREDIR, Hook32 and existing worker fixtures. Original
 source lists, selected flags, export ordinals and source hashes remain live
 inputs. No released package is used to bootstrap host compilation.
 

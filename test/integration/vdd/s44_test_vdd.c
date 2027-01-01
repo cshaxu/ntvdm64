@@ -3,7 +3,7 @@
  * path, whose standalone binding reads package-local NTVDM.REG. */
 
 #include <windows.h>
-#include <nt_vdd.h>
+#include "xp_callbacks.h"
 enum { TEST_VDD_DMA_ALL = VDD_DMA_ADDR | VDD_DMA_COUNT | VDD_DMA_PAGE | VDD_DMA_STATUS };
 
 static HANDLE s_module;
@@ -22,21 +22,21 @@ static VOID on_memory_fault(PVOID address, ULONG access)
 }
 #endif
 
-static VOID on_inb(WORD port, BYTE *data)
+static VOID WINAPI on_inb(WORD port, BYTE *data)
 {
     (void)port;
     *data=0xffu;
     trace("IO_INB");
 }
 
-static VOID on_outb(WORD port, BYTE data)
+static VOID WINAPI on_outb(WORD port, BYTE data)
 {
     (void)port;
     (void)data;
     trace("IO_OUTB");
 }
 
-static VDD_IO_HANDLERS s_io_handlers={
+static test_io_handlers s_io_handlers={
     on_inb, NULL, NULL, NULL, on_outb, NULL, NULL, NULL
 };
 
@@ -57,7 +57,7 @@ static void trace(const char *marker)
     CloseHandle(file);
 }
 
-static VOID on_create(USHORT pdb)
+static VOID WINAPI on_create(USHORT pdb)
 {
     (void)pdb;
     trace("CREATE");
@@ -72,18 +72,18 @@ static VOID on_create(USHORT pdb)
 #endif
 }
 
-static VOID on_terminate(USHORT pdb)
+static VOID WINAPI on_terminate(USHORT pdb)
 {
     (void)pdb;
     trace("TERMINATE");
 }
 
-static VOID on_block(VOID)
+static VOID WINAPI on_block(VOID)
 {
     trace("BLOCK");
 }
 
-static VOID on_resume(VOID)
+static VOID WINAPI on_resume(VOID)
 {
     trace("RESUME");
 }
@@ -152,6 +152,7 @@ BOOL WINAPI VDDInitialize(HANDLE module, DWORD reason, PCONTEXT context)
         VDDDeInstallUserHook(s_module);
 #elif defined(S44_BOP_PROVIDER)
         trace("DETACH");
+        VDDDeInstallIOHook(s_module, 1, &s_port_range);
         if (!VDDDeInstallUserHook(s_module))
             trace("HOOK_REMOVE_FAIL");
         else

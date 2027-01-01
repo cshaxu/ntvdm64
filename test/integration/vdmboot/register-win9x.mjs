@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { repo } from '../../support/fixture-process.mjs';
+import { verifyCabinetRejection } from '../tools/setup/cabinet.mjs';
 import { requireBaseline } from '../../addon/win9x-drv/verify-baseline.mjs';
 import { bootTools } from '../boot-media/register-shared.mjs';
 export const media = wants => ['95','98','me'].some(v => wants('win'+v+'-vdmboot-windowed-editors')) ? ['DOS','WIN32'] : [];
@@ -18,9 +20,11 @@ export function register(context) {
             lease(() => relocate('links9x', '--win95', systemFile('95', ''),
                 '--win98', systemFile('98', ''), '--win-me', systemFile('me', '')), 'links'),
             // Keep bulk CAB extraction out of time-sensitive startup recordings.
-            lease(() => node('test/integration/boot-media/verify-win9x-media.mjs', [
-                '--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media'),
-                '--run-root', report('addon-media-win9x')], {timeout:600000}), 'media', capture.resource)
+            lease(() => verifyCabinetRejection(repo, report('.')), 'cabinet-rejection', capture.resource)
+                .then(() => join(['pwin95','pwin98','pwinme'].map(edition => lease(() =>
+                    node('test/integration/boot-media/verify-win9x-media.mjs', [
+                        '--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media', edition),
+                        '--run-root', report('addon-media-' + edition)], {timeout:600000}), edition))))
         ]), { group: true })
     ]);
 }

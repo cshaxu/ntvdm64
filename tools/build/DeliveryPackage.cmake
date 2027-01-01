@@ -1,5 +1,5 @@
 set(boot_runtime VDMBOOT.COM VDMFAT.DLL)
-set(images NTVDMD.DLL VCDEX.DLL VDMREDIR.DLL VJOY.DLL WOW32.DLL ntcon.exe
+set(images VDMREDIR.DLL WOW32.DLL ntcon.exe
   nthook32.dll nthook64.dll ntmon.exe ntsrv.exe ntvdm.exe ntvwm.exe run16.exe)
 
 # All production, recovery and test packages start from the same runtime.
@@ -122,7 +122,8 @@ macro(package_layout)
   require_hash("${pkg}/${manifest}" "${stamp}")
   file(READ "${pkg}/${manifest}" rows)
   string(JSON count LENGTH "${rows}")
-  if(NOT count EQUAL 13)
+  list(LENGTH images required)
+  if(NOT count EQUAL required)
     message(FATAL_ERROR "Invalid product manifest")
   endif()
   set(remaining ${images})
@@ -130,7 +131,8 @@ macro(package_layout)
   foreach(name IN LISTS boot_runtime)
     list(APPEND destinations "${installed}/system32/${name}")
   endforeach()
-  foreach(i RANGE 0 12)
+  math(EXPR last "${count} - 1")
+  foreach(i RANGE 0 ${last})
     string(JSON name GET "${rows}" ${i} Name)
     string(JSON sha GET "${rows}" ${i} Sha256)
     if(NOT name IN_LIST remaining)

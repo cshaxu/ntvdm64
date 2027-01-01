@@ -35,20 +35,6 @@ if not exist "%PATCH%\" mkdir "%PATCH%" || (
   set "RESULT=4"
   goto done
 )
-if exist "%PATCH%\MOUSE.DRV" (
-  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\addon.drivers\MOUSE.DRV" "%PATCH%\MOUSE.DRV" >nul
-  if errorlevel 1 (
-    echo Refusing to remove an unrecognised PATCH\MOUSE.DRV.
-    set "RESULT=5"
-    goto done
-  )
-  echo Remove: MOUSE.DRV =^> %PATCH%
-  del /q "%PATCH%\MOUSE.DRV" || (
-    echo Could not remove superseded PATCH\MOUSE.DRV.
-    set "RESULT=5"
-    goto done
-  )
-)
 if exist "%TARGET%\MOUSE.DRV.BAK" (
   "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\addon.drivers\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul
   if errorlevel 1 (

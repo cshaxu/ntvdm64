@@ -161,12 +161,10 @@ Restore non-original connections instead of inventing new decoupling tables.
 | C2 | `mvdm-host` |
 | D | `common` |
 | E | `frontend-base`, `worker-base` |
-| F | `ntcon-exe`, `nthook-dll`, `ntmon-exe`, `ntsrv-exe`, `ntvdm-exe`, `ntvdmd-dll`, `ntvwm-exe`, `run16-exe`, `vdmredir-dll`, `vjoy-dll`, `wow32-dll` |
+| F | `ntcon-exe`, `nthook-dll`, `ntmon-exe`, `ntsrv-exe`, `ntvdm-exe`, `ntvwm-exe`, `run16-exe`, `vdmredir-dll`, `wow32-dll` |
 
-`ntvdmd-dll` and `vjoy-dll` own image assembly and link configuration.
-The debugger and joystick implementations remain in C2 under
-`mvdm-host/dbgdll` and `mvdm-host/vdd/vjoy`. VCDEX is assembled by the
-worker build from its original C2 VDD sources.
+NTVDMD, VCDEX and VJOY
+are unmodified guest binaries from WINNT.zip. NTVDM owns the x86 callback and register-context boundaries.
 
 Apply the rule to each source unit under its owning component, including
 when another product compiles it. Check direct, transitive and forced
@@ -303,6 +301,8 @@ process. Keep the ABI record and the verified import-to-provider mapping.
 Reuse that evidence while the relevant ABI and provider ownership remain
 unchanged. Recheck only the bindings affected by a change.
 
+The x86 worker exposes XP stdcall services to retail VDDs and dispatches
+their callbacks with the same convention. The CCPU keeps its internal ABI.
 NTVDMD and VJOY also import the worker ABI. For example, the worker publishes
 C2's `VdmMapFlat` for `dbgdll` and C2's `VDDInstallIOHook` for VJOY. Resolve the
 remaining imports by their source providers when changing those interfaces.

@@ -49,7 +49,7 @@ function prepareCheckout(cwd, slot) {
             assert(fs.existsSync(bin + 'COMMAND.COM'));
             assert.equal(value('--build-cache'), 'assets/release/core');
             const images = JSON.parse(fs.readFileSync('assets/release/core/manifest.json'));
-            assert.equal(images.length, 13);
+            assert.equal(images.length, 10);
             for (const {Name} of images)
                 assert.deepEqual(fs.readFileSync('assets/release/core/'+Name), fs.readFileSync(bin+Name));
             assert(!fs.existsSync(value('--runtime-root')+'/../cache'));

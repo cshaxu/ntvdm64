@@ -10,7 +10,7 @@ foreach(language IN ITEMS C RC)
   set(CMAKE_${language}_FLAGS "" CACHE STRING "Explicit source profiles" FORCE)
   set(CMAKE_${language}_FLAGS_RELEASE "" CACHE STRING "Explicit source profiles" FORCE)
 endforeach()
-# Runtime selection is explicit per unit, including original VCDEX's default.
+# Runtime selection is explicit per unit, including test-only providers.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "")
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 get_filename_component(msvc_bin "${CMAKE_C_COMPILER}" DIRECTORY)
@@ -66,10 +66,8 @@ if(NOT NTVDM_VSDEVCMD)
 endif()
 configure_file(run-ninja-parallel.cmd.in "${CMAKE_BINARY_DIR}/run-ninja-parallel.cmd" @ONLY)
 configure_file("../wow32/msvc-x86.cmd.in" "${CMAKE_BINARY_DIR}/msvc-x86.cmd" @ONLY)
-include("${NTVDM_REPO}/src/ntvdmd-dll/target.cmake")
-include("${NTVDM_REPO}/src/vjoy-dll/target.cmake")
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntvdm.exe"
-  "${CMAKE_BINARY_DIR}/VCDEX.DLL" "${CMAKE_BINARY_DIR}/VDMREDIR.dll" "${CMAKE_BINARY_DIR}/NTVDMD.DLL" "${CMAKE_BINARY_DIR}/VJOY.DLL"
+  "${CMAKE_BINARY_DIR}/VDMREDIR.dll"
   "${CMAKE_BINARY_DIR}/nthook32.dll")
 
 add_custom_target(frontend-library DEPENDS

@@ -8,9 +8,7 @@ if(action STREQUAL "supported")
       message(FATAL_ERROR "Expected ${expected_rows} manifest rows, got ${actual}")
     endif()
   endfunction()
-  foreach(count RANGE 10 13)
-    check_subset(${count})
-  endforeach()
+  check_subset(10)
   # Keep the production parser intact. For each include, intercept its
   # fatal diagnostic at the script boundary and return from that file.
   macro(message level)

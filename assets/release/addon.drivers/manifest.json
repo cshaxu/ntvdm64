@@ -210,16 +210,16 @@
   "file" : "W9XTIMER.DLL",
   "id" : "w9xtimer-vdd",
   "source" : "src/addon/win9x-drv/w9xtimer/dll/w9xtimer.c",
-  "sourceSha256" : "BD6E0561CEEDA73C61DF07F09E3214A4F7820E39FBD7B92118824F21E4326625",
+  "sourceSha256" : "A7EF35B2FCA604FD917F3BDB1D00063860B89FDEE4B1F9622B452B0BCF5F0E89",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xtimer/dll/w9xtimer.c",
-      "sha256" : "bd6e0561ceeda73c61df07f09e3214a4f7820e39fbd7b92118824f21e4326625"
+      "sha256" : "a7ef35b2fca604fd917f3bdb1d00063860b89fdee4b1f9622b452b0bcf5f0e89"
     },
     {
       "path" : "tools/build/addon/w9xtimer/CMakeLists.txt",
-      "sha256" : "a58ce78be0fabdbe47f7530b7a3bd24106d1062593d7a1d2bae9a0b207b6089c"
+      "sha256" : "37dfdaef1008708ae8f2d66e5cff56b2f21d75d97a4024efd1a15375d47d946f"
     },
     {
       "path" : "tools/build/addon/w9xtimer/build.cmd",
@@ -242,5 +242,5 @@
     }
   ]
 ,
-"sha256":"81C387E00FCDF78EAA6A375D8E760FD2D2EFB6FDEFA3A11A6CA81BFDE76D8FCA"}
+"sha256":"D1393BBDD4E5B462A78D1949EC305031FA7D235C408E6B922E76744A3A72754E"}
 ]}

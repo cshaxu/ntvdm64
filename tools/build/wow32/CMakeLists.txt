@@ -137,7 +137,7 @@ add_custom_target(wow-imports DEPENDS ${imports})
 add_library(wow32 SHARED ${objects} "${NTVDM_REPO}/src/common/protocol/version.rc")
 set_target_properties(wow32 PROPERTIES LINKER_LANGUAGE C PREFIX "")
 add_dependencies(wow32 wow-imports obj_tests_wow-boundary-adapter_obj obj_tests_wow-boundary-thunk_obj)
-set(wow_register_imports "/alternatename:_setAX@4=setAX" "/alternatename:_setES@4=setES")
+set(wow_register_imports "/alternatename:_setAX@4=setAX" "/alternatename:_setBX@4=setBX" "/alternatename:_setCX@4=setCX" "/alternatename:_setCF@4=setCF" "/alternatename:_setES@4=setES")
 list(APPEND wow_register_imports
   /alternatename:_GetHFONT@4=_GetHFONT /alternatename:_GdiCleanCacheDC@4=_GdiCleanCacheDC
   /alternatename:_AddFontResourceTracking@8=_AddFontResourceTracking

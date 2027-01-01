@@ -36,7 +36,7 @@ static WORD split;
 static BYTE sector[4096];
 WORD WINAPI getDS(void) { return 0x1200; }
 WORD WINAPI getSI(void) { return 0x100; }
-BYTE *__cdecl MGetVdmPointer(ULONG address, ULONG bytes, BYTE protected_mode)
+BYTE *WINAPI MGetVdmPointer(ULONG address, ULONG bytes, BYTE protected_mode)
 {
     if (protected_mode) abort();
     if (address == 0x12000100 && bytes == 16) return (BYTE *)&packet;
@@ -464,6 +464,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(FreeLibrary(dll));
 
     Begin();
+    CHECK(g_map == MGetVdmPointer);
     const DWORD failures[] = { ERROR_DISK_FULL, ERROR_WRITE_FAULT };
     for (unsigned i = 0; i < ARRAYSIZE(failures); i++) {
         packet.kind = 0;

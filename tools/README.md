@@ -196,7 +196,7 @@ refuses an existing installation and publishes only guest and host files.
 After test-only edits use the same `test RUN LEVEL` or `full RUN REVIEW LEVEL`.
 The runner verifies publication hashes and preserves the package and backups.
 It archives stale test receipts under attempt-N and runs the selected suite
-again. Mixed worker graph changes require matching all 13 incremental host
+again. Mixed worker graph changes require matching all 10 incremental host
 outputs. Production changes still require a fresh build. If abandoning an
 interrupted publication without a final receipt, use `tools/delivery.cmd rollback RUN`.
 The script verifies the entire current publication and backup index before
@@ -280,7 +280,7 @@ firmware rejection, media-path and WOW initial-environment fixtures.
 an explicit runtime input and fresh build evidence directory; media copying
 belongs to test setup, not a configure-time generator.
 
-`build.cmd` builds all 13 host images and the addons. `build-addon.cmd [component]` builds
+`build.cmd` builds all 10 host images and the addons. `build-addon.cmd [component]` builds
 all authored addons or one selected target. See the addon source index for
 the separate test targets. Both use stable native CMake/Ninja caches.
 `build-fixtures.cmd x86|x64 <group>` builds the migrated standalone groups:

@@ -87,11 +87,7 @@ async function verify(out) {
     assert.equal(lines.length, rows.length);
     for (const row of rows) assert(lines.includes([row.Name, row.Machine, row.Sha256].join(' ')));
     const trial = path.join(out, 'manifest.json');
-    for (const omit of [['VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'], ['NTVDMD.DLL', 'VJOY.DLL'], ['VJOY.DLL']]) {
-        const subset = rows.filter(row => !omit.includes(row.Name));
-        writeJson(path.join(out, 'manifest-' + subset.length + '.json'), subset);
-    }
-    fs.writeFileSync(path.join(out, 'manifest-13.json'), '\uFEFF' + baseline);
+    fs.writeFileSync(path.join(out, 'manifest-10.json'), '\uFEFF' + baseline);
     const vectors = malformedManifests(baseline, rows);
     // The last byte fails after the parser has collected every valid row.
     // Exercise the actual command's exit and output handling at that boundary.
@@ -119,7 +115,7 @@ async function verify(out) {
     const repository = path.join(out, 'repository');
     const core = path.join(repository,'core');
     fs.mkdirSync(core,{recursive:true});
-    // Physical runtime fixtures may use subsets. The publish gate must require all 13.
+    // Verify the complete set of host binaries.
     const x64 = new Set(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe', 'ntmon.exe', 'nthook64.dll']);
     // Check every real release image before testing replacement and rollback.
     // Transactions need distinct bytes, hard links and real destination names.
@@ -201,7 +197,7 @@ async function verify(out) {
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
     await delivery(/Hash mismatch/);
     fs.copyFileSync(path.join(core, 'WOW32.DLL'), wow);
-    writeManifest(JSON.stringify(rows.filter(row => row.Name !== 'VJOY.DLL')));
+    writeManifest(JSON.stringify(rows.slice(1)));
     await delivery(/Invalid product manifest/);
     writeManifest(complete);
     fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');

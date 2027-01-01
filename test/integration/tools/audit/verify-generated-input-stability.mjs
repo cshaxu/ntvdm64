@@ -7,7 +7,7 @@ import { fixtureOptions, hashFile, repo } from '../../../support/fixture-process
 const { NinjaExecutable = 'ninja' } = fixtureOptions([], ['NinjaExecutable']);
 const native = path.join(repo, 'build/.ninja');
 const products = [
-    ['msvc-x86-release/worker', 'ntvdm.exe', 'VCDEX.DLL', 'VDMREDIR.dll', 'NTVDMD.DLL', 'VJOY.DLL', 'nthook32.dll'],
+    ['msvc-x86-release/worker', 'ntvdm.exe', 'VDMREDIR.dll', 'nthook32.dll'],
     ['msvc-x86-release/wow32', 'wow32.dll'], ['msvc-x64-release/launcher', 'run16.exe'],
     ['msvc-x64-release/frontend', 'ntcon.exe'], ['msvc-x64-release/worker', 'ntvwm.exe'],
     ['msvc-x64-release/monitor', 'ntmon.exe'], ['msvc-x64-release/service', 'ntsrv.exe'],
@@ -52,4 +52,4 @@ for (let iteration = 0; iteration < 2; ++iteration) {
         assert.match(plan.stdout, /ninja: no work to do\./i, 'Prebuilt product graph is not a no-op: ' + directory);
     }
 }
-console.log('PASS thirteen PE architectures, two CMD no-op builds and eight no-op Ninja graphs');
+console.log('PASS ten PE architectures, two CMD no-op builds and eight no-op Ninja graphs');

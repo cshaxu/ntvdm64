@@ -37,22 +37,10 @@ test('component coverage discovers tracked production owners and requires a pass
     ]).unknown, ['test-support']);
 });
 
-test('package coverage requires its exact provider witness and keeps original guest external', () => {
-    const tracked = ['ntvdmd-dll', 'vjoy-dll', 'mvdm-host', 'mvdm-guest']
-        .map(name => `src/${name}/source`);
-    const providerCase = {lane: 'native-contracts', component: 'mvdm-host', architecture: 'x86',
-        profile: 'vjoy-gameport', case: 'vjoy-gameport-test', passed: true};
-    const wrongCase = {...providerCase, lane: 'host-objects', suite: 'debugger-segment-notice',
-        case: 'debugger-segment-notice-test', architecture: 'x64'};
-    const otherOwner = {...wrongCase, component: 'ntvdmd-dll', architecture: 'x86'};
-    const cases = [providerCase, wrongCase, otherOwner];
-    const result = unitComponentCoverage(tracked, cases);
-    assert.deepEqual(result.uncovered, ['ntvdmd-dll']);
-    assert.deepEqual(result.unknown, []);
-    assert.deepEqual(result.coverage.find(row => row.name === 'mvdm-guest'),
-        {name: 'mvdm-guest', kind: 'external-guest', runs: 0});
-    cases.push({...wrongCase, architecture: 'x86'});
-    assert.deepEqual(unitComponentCoverage(tracked, cases).uncovered, []);
+test('guest media remains external to host component coverage', () => {
+    const result = unitComponentCoverage(['src/mvdm-guest/source'], []);
+    assert.deepEqual(result.coverage, [{name: 'mvdm-guest', kind: 'external-guest', runs: 0}]);
+    assert.deepEqual(result.uncovered, []);
 });
 
 test('C-VID templates require the generated worker device fixture', () => {

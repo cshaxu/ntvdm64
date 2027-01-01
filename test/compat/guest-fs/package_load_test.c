@@ -58,9 +58,9 @@ int main(void)
     static const compat_guest_fs_test_case cases[] = {
         {"C:\\old\\wow32", "WOW32.DLL", "PVW", 0, 0},
         {"f:vdmredir.DlL", "VDMREDIR.DLL", "PVW", 0, 0},
-        {"other/vcdex.dll", "VCDEX.DLL", "PVW", 0, 0},
-        {"VJOY.DLL", "VJOY.DLL", "PVW", 0, 0},
-        {"NTVDMD", "NTVDMD.DLL", "PVW", 0, 0},
+        {"other/vcdex.dll", "VCDEX.DLL", "PW", 0, 0},
+        {"VJOY.DLL", "VJOY.DLL", "PW", 0, 0},
+        {"NTVDMD", "NTVDMD.DLL", "PW", 0, 0},
         {"wow32.dll", "WOW32.DLL", "P", ERROR_PATH_NOT_FOUND, 0},
         {"wow32.dll", "WOW32.DLL", "PV", 0, ERROR_REVISION_MISMATCH},
         {"C:\\old\\WOW32X.DLL", "C:\\old\\WOW32X.DLL", "A", 0, 0},

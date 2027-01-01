@@ -730,9 +730,9 @@ extern USHORT __cdecl getIP(VOID);
 #define NTVDM_EXPORTED_SETTER __cdecl
 #endif
 extern VOID NTVDM_EXPORTED_SETTER setAX(USHORT val);
-extern VOID __cdecl setCX(USHORT val);
+extern VOID NTVDM_EXPORTED_SETTER setCX(USHORT val);
 extern VOID __cdecl setDX(USHORT val);
-extern VOID __cdecl setBX(USHORT val);
+extern VOID NTVDM_EXPORTED_SETTER setBX(USHORT val);
 extern VOID __cdecl setSP(USHORT val);
 extern VOID __cdecl setBP(USHORT val);
 extern VOID __cdecl setSI(USHORT val);
@@ -790,7 +790,7 @@ extern ULONG getEFLAGS(VOID);
 extern USHORT __cdecl getMSW(VOID);
 
 extern VOID setAF(ULONG val);
-extern VOID setCF(ULONG val);
+extern VOID NTVDM_EXPORTED_SETTER setCF(ULONG val);
 extern VOID setDF(ULONG val);
 extern VOID setIF(ULONG val);
 extern VOID setOF(ULONG val);

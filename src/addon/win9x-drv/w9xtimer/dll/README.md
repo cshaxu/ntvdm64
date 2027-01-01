@@ -1,7 +1,7 @@
 # W9XTIMER.DLL
 
 Independently authored MSVC x86 /MT VDD, loaded in the worker by W9XTIMER.386.
-It uses existing setEAX/setEDX stdcall and setCF cdecl exports; no new host API,
+It uses the XP stdcall exports setEAX, setEDX and setCF. No new host API,
 BOP number, guest memory mapping, background thread or callback is introduced.
 
 TmrInit (stdcall) initializes a worker-local QueryPerformanceCounter epoch once.

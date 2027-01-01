@@ -4,6 +4,9 @@
     extern void __cdecl set##reg(width); \
     void WINAPI ntvdm_debug_set##reg(width v) { set##reg(v); }
 NTVDM_EXE_REG_WRITE(AX, USHORT)
+NTVDM_EXE_REG_WRITE(BX, USHORT)
+NTVDM_EXE_REG_WRITE(CX, USHORT)
+NTVDM_EXE_REG_WRITE(CF, ULONG)
 NTVDM_EXE_REG_WRITE(EAX, ULONG)
 NTVDM_EXE_REG_WRITE(EBX, ULONG)
 NTVDM_EXE_REG_WRITE(ECX, ULONG)
