@@ -1155,11 +1155,15 @@ and their runner still use memory and pipes without creating files.
 
 | Tier | Guest | Extracted setup media | Installed system |
 | --- | --- | --- | --- |
-| L3 | Windows 1.01 | `test-l3/ewin101` | `test-l3/w101` |
-| L3 | Windows 2.03 | `test-l3/ewin203` | `test-l3/w203` |
+| L3 | Windows 1.01 | `ewin101` | `w101` |
+| L3 | Windows 2.03 | `ewin203` | `w203` |
 | L4 | Windows 3.0 | `ewin30` | `w30c` |
 | L4 | Windows 3.1 | `ewin31` | `w31c` |
 | L4 | Chinese Windows 3.2 | `pwin32` | `w32c` |
+
+For L3, extract each ZIP at the configured root, apply the patch in place
+and run the medium's PATCH/SETUP.CMD under NTDOS. Pass the corresponding
+installation path above. L3 does not use VDMBOOT.
 
 The L4 installed system paths are the mapped C drive roots. Place MS-DOS
 6.22 at each root. Run original SETUP.EXE directly from the host media

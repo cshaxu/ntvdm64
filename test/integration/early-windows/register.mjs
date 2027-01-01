@@ -1,4 +1,4 @@
-import { testRoot, withScratchDirectory } from '../../support/output-path.mjs';
+import { testRoot, withScratchDirectory, workRoot } from '../../support/output-path.mjs';
 import { gateProgress } from '../../support/gate-budget.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -40,7 +40,7 @@ export function register({ setupGate: gate, join, node, nodeExe, markCold, integ
                     inputs.onOutput(data);
                     reuse.onOutput(data);
                     desktop.onOutput(data);
-                }}), testRoot('L3'), true);
+                }}), workRoot, true);
             });
             for (const stage of [media, ready])
                 primary.then(() => stage.reject(Error('Missing installation handoff')), stage.reject);

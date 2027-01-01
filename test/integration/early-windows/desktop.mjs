@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, repo, withScratchDirectory } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, withScratchDirectory, workRoot as tempRoot } from '../../support/fixture-process.mjs';
 import { withSurface } from '../observation/surface.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
@@ -117,14 +117,14 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     // ph16hlpr.cmd resolves the PEHOST.PIF shell beside the selected launcher.
     fs.copyFileSync(path.join(bin,'COMMAND.COM'),path.join(stage,'COMMAND.COM'),fs.constants.COPYFILE_EXCL);
     const deny=Mode==='deny';
-    const win=path.join(deny ? stage : path.dirname(WorkRoot),'w'+Version);
+    const win=path.join(deny ? stage : tempRoot,'w'+Version);
     const copy=path.join(WorkRoot,'W'+Version);
     await trace();
     if (deny) fs.renameSync(copy,win);
     else {
         const start=Date.now();
         await withScratchDirectory('ewin'+Version, media =>
-            installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot,trace,media), path.dirname(win), true);
+            installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot,trace,media), tempRoot, true);
         const finish=Date.now();
         await retire(true);
         if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'retire ms',Date.now()-finish);

@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P3, Ordinary |
+| Identifier Mode | Numeric T521 S6 P4, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Migrate L0 through L4 working directories. |
-| Admission And Approval | Owner requested fixed paths and direct host media access. |
-| Objective | Use tier-owned test I/O and separate 3.x C drives. |
+| Original Owner Request | Place L3 media and installed systems directly under the configured root. |
+| Admission And Approval | Owner requested NTDOS setup without VDMBOOT. |
+| Objective | Install ewin101 and ewin203 into w101 and w203. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | 4e2d4ab1a1, release 0.0.521, protocol 84. |
+| Reference Baseline | e574ecb072, release 0.0.521, protocol 84. |
 | Files And ABI Surface | Test runner, fixtures and documentation only. |
 | Applicable Rules | All project rules. |
-| Verification | Medium with real installations and cleanup. |
-| Expected Markers | L0 through L4 pass, Windows 3.x boots without setup media. |
+| Verification | L3 with real installations and cleanup. |
+| Expected Markers | Both NTDOS desktops pass after media removal. |
 | Asset Needs | Repository DOS and Windows media through Chinese 3.2. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified Medium, recorded paths and remote synchronization. |
+| Exit Criteria | Verified L3, recorded paths and remote synchronization. |
 | Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
 [S6 measurement and acceptance](../etc/evidence/t521-s6.md)
