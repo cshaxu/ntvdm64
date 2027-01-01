@@ -2,17 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T520 S4** Large passed. Finalize delivery.
+**Active: M0 T520 S4** Delivered 8192917a74. Large 23/23.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T520 S4 P1, Ordinary |
+| Identifier Mode | Numeric T520 S4 P2, Ordinary |
 | Candidate Proposal | [Drive retirement](../proposals/proposal-retire-host-drive-mapping-001.md) |
 | Original Owner Request | S2–S4, regression first, remove mapping, dual publish and Large. |
 | Admission And Approval | Owner approved S2–S4 after S1. |
-| Objective | Reconcile fixtures and verify delivery. |
+| Objective | Record verified delivery and remaining evidence. |
 | Non-goals | No VDMBOOT, VDMFAT or user INI changes. |
 | Reference Baseline | S1 4c02159332. C1 zero, C2 1326/5553. |
 | Files And ABI Surface | Host, C2, tests, build graph. |

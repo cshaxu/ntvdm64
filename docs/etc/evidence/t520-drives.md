@@ -104,3 +104,16 @@ helpers. Automated review rejected their wholesale retirement because
 of independent historical coverage. These scripts are outside Large.
 No host drive substitutions were made. Interrupted forensic slots stay
 in the configured temporary root, outside the repository.
+
+### S4 P2 cleanup and synchronization
+
+P1 reached main at 8192917a74. This was one validated delivery for the
+coupled regression, implementation and graph changes. The delivery tool
+removed 404 files (32,680,247 bytes). After consumers exited, removed
+eight owned failure trees without file links, two mirror inventories
+and five review/recovery files. No delivery, scratch or media leases
+remain. One unregistered pre-fix investigation, failed-test-dPGRnI,
+retains 108 directory entries for files, including 44 hard-link entries.
+Automated review declined unlinking the 22 pairs. Keep this isolated
+copy until authorized cleanup of the linked fixture. Reusable win3-proofs
+and shared locks are outside this cleanup. P2 changes documentation only.
