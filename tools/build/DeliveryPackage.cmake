@@ -1,4 +1,4 @@
-set(boot_runtime VDMBOOT.COM VDMFAT.DLL)
+set(boot_runtime VDMBOOT.COM VDMFAT.DLL VDMBOOT.PIF)
 set(images VDMREDIR.DLL WOW32.DLL ntcon.exe
   nthook32.dll nthook64.dll ntmon.exe ntsrv.exe ntvdm.exe ntvwm.exe run16.exe)
 

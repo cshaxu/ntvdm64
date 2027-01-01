@@ -75,7 +75,7 @@ await withScratchDirectory('test-inputs', async out => {
         if (includesOwner('addon')) {
             units.addons = ['drivers', 'vdmboot', 'tools'].flatMap(group => {
                 const data = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon.' + group, 'manifest.json')));
-                return (data.drivers ?? data.utilities).map(row => row.file);
+                return (data.drivers ?? data.utilities).filter(row => row.architecture !== 'profile').map(row => row.file);
             });
             assert(units.addons.length, 'Empty addon manifest');
         }

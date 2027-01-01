@@ -88,7 +88,7 @@ function prepareSelection(cwd) {
     const manifest = JSON.stringify(images);
     stage('manifest.json', manifest);
     stage('nthook32-LICENSE.txt', 'license');
-    for (const [dir, names] of [['drivers',['test.sys']],['tools',['tool.exe']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL']]]) {
+    for (const [dir, names] of [['drivers',['test.sys']],['tools',['tool.exe']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL','VDMBOOT.PIF']]]) {
         const folder = '../addon.' + dir + '/';
         fs.mkdirSync(path.join(release, folder));
         const rows = names.map(file => {

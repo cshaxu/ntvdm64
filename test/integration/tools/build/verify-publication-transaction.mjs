@@ -58,7 +58,7 @@ function publish(args, code) {
 {
     const {stage, destination, args} = setup('manifest');
     const files = [];
-    for (const [folder,names] of [['drivers',['FIRST.EXE']],['tools',['SECOND.EXE']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL']]]) {
+    for (const [folder,names] of [['drivers',['FIRST.EXE']],['tools',['SECOND.EXE']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL','VDMBOOT.PIF']]]) {
         const prefix = 'addon.' + folder + '/';
         fs.mkdirSync(path.join(stage,prefix));
         const rows = names.map(file => {

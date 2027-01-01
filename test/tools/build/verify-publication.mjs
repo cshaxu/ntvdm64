@@ -162,8 +162,8 @@ async function verify(out) {
         }
         stamps += stage(addons,file,JSON.stringify(inventory)).toLowerCase();
     }
-    const pair = ['VDMBOOT.COM','VDMFAT.DLL'];
-    for (const file of pair) fs.copyFileSync(path.join(addons,'addon.vdmboot',file),path.join(system,file));
+    const bootFiles = ['VDMBOOT.COM','VDMFAT.DLL','VDMBOOT.PIF'];
+    for (const file of bootFiles) fs.copyFileSync(path.join(addons,'addon.vdmboot',file),path.join(system,file));
     fs.writeFileSync(path.join(out, 'addons.txt'), hashBytes(stamps).toLowerCase());
     const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
@@ -181,16 +181,16 @@ async function verify(out) {
     const recovery = await delivery(/Runtime recovery requires a missing directory/, 'recover');
     assert.match(recovery, /Testing second recovery/);
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
-    const boot = pair.map(name => path.join(installed,'system32',name));
+    const boot = bootFiles.map(name => path.join(installed,'system32',name));
     for (const file of boot) assert.equal(hashFile(file),hashFile(path.join(repository,'addon.vdmboot',path.basename(file))));
     for (const file of members) {
         const target = path.join(installed,'system32',path.basename(file));
-        if (!pair.includes(path.basename(file)) && fs.existsSync(target))
+        if (!bootFiles.includes(path.basename(file)) && fs.existsSync(target))
             assert.notEqual(hashFile(target),hashFile(path.join(repository,file)),file);
     }
     fs.appendFileSync(boot[1],'changed');
     await delivery(/VDMFAT/i);
-    fs.copyFileSync(path.join(system,pair[1]),boot[1]);
+    fs.copyFileSync(path.join(system,bootFiles[1]),boot[1]);
     const wow = path.join(system, 'WOW32.DLL');
     fs.unlinkSync(wow);
     await delivery(/WOW32[.]DLL/);
