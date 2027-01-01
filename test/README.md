@@ -235,8 +235,9 @@ For Windows 1.01 and 2.03 run the [media and installation tests](integration/ear
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
-For Win9x use the registered VDMBOOT tests. The old NTDOS setup
-fixtures refer to [retired images](../docs/etc/evidence/t521-s1.md).
+For Win9x the L5 media gate verifies the [VDMBOOT kit](../tools/win9x-setup/README.md)
+against three source copies and a first-restart fixture. Live installations
+require separate guest evidence.
 
 ## Integration tests
 

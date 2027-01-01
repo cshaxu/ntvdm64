@@ -643,6 +643,12 @@ patch is authorized. Existing CAB-local replacement and adjacent-backup recovery
 apply. This scope does not authorize other guest replacements or publication
 of tools/addons into O:/WINNT.
 
+### T521 S2 original DOS boot files
+
+The VDMBOOT kit supersedes the T490 COMMAND.COM substitution. Keep the
+original Windows media DOS components unchanged. The existing CAB-local
+mouse replacement and VMD fallback carry over to win9x-setup.
+
 ### Owner-directed BIOS default DAC width repair (2026-12-06)
 
 The owner admits a bounded host video correction in

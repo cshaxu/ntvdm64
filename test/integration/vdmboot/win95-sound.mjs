@@ -8,22 +8,18 @@ import {matchesSafePowerOff} from '../ntvdm64-386/safe-power-off.mjs';
 
 // Installed Simplified Chinese Windows 95, C:\KIT on the same private MS-DOS disk.
 // Use the guest's WAVE.INF and device installer, never import another registry.
-export function prepareSound(c,base,addon) {
+export function prepareSound(c) {
     checkedPath(c);
-    checkedPath(base);
     const win=path.join(c,'WINDOWS'), system=path.join(win,'SYSTEM');
     assert(fs.existsSync(path.join(c,'KIT/WIN95_10.CAB')));
     assert.match(fs.readFileSync(path.join(win,'INF/WAVE.INF'),'latin1'),/\[PNPB000_Device\]/i);
     assert(!fs.existsSync(path.join(system,'MSSBLST.DRV')),'Expected the original pre-sound disk');
-    for(const name of ['INSIGNIA.386','MLTITASK.386','W9XLFN.386','W9XTIMER.386','W9XLFN.DLL','W9XTIMER.DLL'])
-        fs.copyFileSync(addon(name),path.join(name.endsWith('.DLL')?base:system,name));
     const edit=(file,pattern,value)=>{
         const name=path.join(win,file);
         const bytes=fs.readFileSync(name,'latin1');
         assert.match(bytes,pattern);
         fs.writeFileSync(name,bytes.replace(pattern,value),'latin1');
     };
-    edit('SYSTEM.INI',/^device=INSIGNIA\.386$/im,'device=W9XTIMER.386\r\ndevice=W9XLFN.386\r\ndevice=INSIGNIA.386');
     edit('WIN.INI',/^run=$/im,'run=control.exe');
 }
 

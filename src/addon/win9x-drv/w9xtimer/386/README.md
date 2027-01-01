@@ -29,7 +29,7 @@ ERROR_INVALID_PARAMETER. This is observation, not a guest clock control API.
 Build through tools/build-addon.cmd w9xtimer and w9xtimer-vdd. Source-level
 external-boundary tests execute the assembled initialization and hook with the
 existing Unicorn fixture; real 16-bit selector/BOP transition requires guest
-integration evidence. Install using tools/win95-setup, from assets/release.
+integration evidence. Install using tools/win9x-setup, from assets/release.
 
 The hook-chain header follows the documented Hook_Proc convention:
 https://jacobfilipp.com/DrDobbs/articles/DDJ/1996/9605/9605c/9605c.htm

@@ -1,4 +1,5 @@
 import { shortPattern } from '../../support/output-path.mjs';
+import { configureWindows, dlls, drivers } from '../boot-media/win9x-handoff.mjs';
 import { prepareSound, installSound } from './win95-sound.mjs';
 import { prepareLfnPair, pairDone } from './lfn-pair.mjs';
 import assert from 'node:assert/strict';
@@ -23,18 +24,14 @@ const release = path.join(repo,'assets/release');
 function preparePair(c, base, logs) {
     assert(Installed && Version==='95' && new RegExp(String.raw`^${shortPattern}\\[0-9a-f]\\BOOT$`, 'i').test(base));
     const system=path.join(c,'WINDOWS','SYSTEM');
-    for(const [dir,file] of [['insignia','INSIGNIA.386'],['w9xlfn','W9XLFN.386']])
-        fs.copyFileSync(path.join(BootRoot||release,...(BootRoot?[dir]:[]),file),path.join(system,file));
     writeJson(path.join(logs,'drivers.json'),Object.fromEntries(
-        ['INSIGNIA.386','W9XLFN.386','MLTITASK.386'].map(name=>[name,hashFile(path.join(system,name))])));
+        drivers.map(name=>[name,hashFile(path.join(system,name))])));
     function update(file, pattern, replacement) {
         const dest=path.join(c,file);
         const text=fs.readFileSync(dest,'latin1');
         assert.match(text,pattern);
         fs.writeFileSync(dest,text.replace(pattern,replacement),'latin1');
     }
-    if(!/^device=W9XLFN\.386\r?$/im.test(fs.readFileSync(path.join(c,'WINDOWS/SYSTEM.INI'),'latin1')))
-        update('WINDOWS/SYSTEM.INI',/^device=MLTITASK\.386\r?$/im,'device=MLTITASK.386\r\ndevice=W9XLFN.386\r');
     update('WINDOWS/WIN.INI',/^run=\r?$/im,'run=C:\\A.COM C:\\B.COM\r');
     prepareLfnPair(c,base);
 }
@@ -84,7 +81,11 @@ await withEvidence('win9x',RunRoot,async logs=>{
         }
         prepare(c);
         if(SoundInstall||LfnPair)fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE='+cwd[0].toUpperCase()+'\r\n');
-        if(SoundInstall)prepareSound(c,cwd,addon);
+        if (Installed) {
+            // A continuation gets a fresh host directory. Never repair the guest here.
+            for (const file of dlls) fs.copyFileSync(path.join(release,file),path.join(cwd,file));
+        }
+        if(SoundInstall)prepareSound(c);
         if(LfnPair)preparePair(c,cwd,logs);
         if(LfnPair)writeJson(path.join(logs,'inputs.json'),Object.fromEntries(
             ['A.COM','B.COM','CONFIG.SYS','AUTOEXEC.BAT','MSDOS.SYS','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(file=>[file,hashFile(path.join(c,file))])));
@@ -137,7 +138,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
                     await io.send(pid,'cd \\kit\r');
                     step++;
                 } else if (step===1 && text.toUpperCase().endsWith('C:\\KIT>')) {
-                    const command=['setup',SetupArgs,AnswerFile?'C:\\ANSWER.INF':''].filter(Boolean).join(' ');
+                    const command=['setup',SetupArgs ?? '/is',AnswerFile?'C:\\ANSWER.INF':''].filter(Boolean).join(' ');
                     await io.send(pid,command+'\r');
                     step++;
                 }
@@ -162,6 +163,11 @@ await withEvidence('win9x',RunRoot,async logs=>{
             }
             assert.equal(status,35,'Expected a synchronized warm restart');
             assert(step>=2);
+            if (!Installed) {
+                configureWindows(cwd,path.join(c,'KIT'),c,'C:\\WINDOWS');
+                for (const file of drivers)
+                    assert.equal(hashFile(path.join(c,'WINDOWS/SYSTEM',file)),hashFile(path.join(release,file)),file);
+            }
             fs.cpSync(c,path.join(logs,'installed'),{recursive:true,preserveTimestamps:true});
             console.log('PASS Setup restart');
         }

@@ -7,9 +7,8 @@ The owner confirmed completion of all manual acceptance, including S13.
 The following plan and observations preserve the implementation history.
 
 This follow-up extends the Windows 95 installation scope originally
-delivered under T490. It does not reopen that work. The existing
-[win95-setup package](../../tools/win95-setup/README.md) now owns both media
-preparation and installed launch for 95 and 98. Extend that package to Me.
+delivered under T490. It does not reopen that work. The historical win95-setup launcher was superseded by the
+[VDMBOOT handoff](../../tools/win9x-setup/README.md) in T521.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
 [S7](../history/m0-t496-s7-closure.md) and

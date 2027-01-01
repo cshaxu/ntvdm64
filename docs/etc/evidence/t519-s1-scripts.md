@@ -102,12 +102,12 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [scheduling-witness.cmd](../../../test/integration/multitask/scheduling-witness.cmd) | 配套 |  |
+| scheduling-witness.cmd (`c6cb258ecd:test/integration/multitask/scheduling-witness.cmd`) | 配套 |  |
 | `verify-win31-profile-witness.mjs` | 专项 |  |
-| [verify-win31-setup-modes.mjs](../../../test/integration/multitask/verify-win31-setup-modes.mjs) | 专项 |  |
-| [verify-win95-guest-only.mjs](../../../test/integration/multitask/verify-win95-guest-only.mjs) | 大增量 |  |
-| [verify-win95-launch-matrix.mjs](../../../test/integration/multitask/verify-win95-launch-matrix.mjs) | 大增量 |  |
-| [windows-scheduling.mjs](../../../test/integration/multitask/windows-scheduling.mjs) | 配套 |  |
+| verify-win31-setup-modes.mjs (`c6cb258ecd:test/integration/multitask/verify-win31-setup-modes.mjs`) | 专项 |  |
+| verify-win95-guest-only.mjs (`c6cb258ecd:test/integration/multitask/verify-win95-guest-only.mjs`) | 大增量 |  |
+| verify-win95-launch-matrix.mjs (`c6cb258ecd:test/integration/multitask/verify-win95-launch-matrix.mjs`) | 大增量 |  |
+| windows-scheduling.mjs (`c6cb258ecd:test/integration/multitask/windows-scheduling.mjs`) | 配套 |  |
 
 ## test/integration/native-console
 
@@ -218,7 +218,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-system32-package-staging.mjs](../../../test/integration/observation/verify-system32-package-staging.mjs) | 对账 |  |
 | [verify-test-input-preparation.mjs](../../../test/integration/observation/verify-test-input-preparation.mjs) | 工具 |  |
 | [verify-twelve-chain-records.mjs](../../../test/integration/observation/verify-twelve-chain-records.mjs) | 配套 |  |
-| [verify-w9x-mouse.mjs](../../../test/integration/observation/verify-w9x-mouse.mjs) | 大增量 |  |
+| verify-w9x-mouse.mjs (`c6cb258ecd:test/integration/observation/verify-w9x-mouse.mjs`) | 大增量 |  |
 | [verify-win31-mouse-reports.mjs](../../../test/integration/observation/verify-win31-mouse-reports.mjs) | 配套 |  |
 | [verify-win95-paging-result.mjs](../../../test/integration/observation/verify-win95-paging-result.mjs) | 大增量 |  |
 | [verify-win95-setup-stage.mjs](../../../test/integration/observation/verify-win95-setup-stage.mjs) | 专项 |  |
@@ -324,16 +324,16 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [prepare-test-inputs.cmd](../../../test/integration/setup/prepare-test-inputs.cmd) | 配套 | 是 |
 | [prepare-win31-editors.cmd](../../../test/integration/setup/prepare-win31-editors.cmd) | 配套 |  |
 | [prepare-win31-matrix.cmd](../../../test/integration/setup/prepare-win31-matrix.cmd) | 配套 |  |
-| [prepare-win95-patch.cmd](../../../test/integration/setup/prepare-win95-patch.cmd) | 配套 |  |
+| prepare-win95-patch.cmd (`c6cb258ecd:test/integration/setup/prepare-win95-patch.cmd`) | 配套 |  |
 | [prepare-wow-diagnostic.cmd](../../../test/integration/setup/prepare-wow-diagnostic.cmd) | 配套 |  |
-| [reapply-win95-test-launch.cmd](../../../test/integration/setup/reapply-win95-test-launch.cmd) | 配套 |  |
+| reapply-win95-test-launch.cmd (`c6cb258ecd:test/integration/setup/reapply-win95-test-launch.cmd`) | 配套 |  |
 | [rebase-guest-paths.cmd](../../../test/integration/setup/rebase-guest-paths.cmd) | 配套 |  |
 | [relocate-guest-hives.cmd](../../../test/integration/setup/relocate-guest-hives.cmd) | 配套 |  |
-| [select-guest-launch.cmd](../../../test/integration/setup/select-guest-launch.cmd) | 配套 |  |
+| select-guest-launch.cmd (`c6cb258ecd:test/integration/setup/select-guest-launch.cmd`) | 配套 |  |
 | [stage-system32.cmd](../../../test/integration/setup/stage-system32.cmd) | 配套 |  |
 | [stage-win9x.mjs](../../../test/integration/setup/stage-win9x.mjs) | 配套 |  |
-| [verify-disabled-vxd.mjs](../../../test/integration/setup/verify-disabled-vxd.mjs) | 大增量 |  |
-| [verify-guest-launch-inputs.mjs](../../../test/integration/setup/verify-guest-launch-inputs.mjs) | 中候选 |  |
+| verify-disabled-vxd.mjs (`c6cb258ecd:test/integration/setup/verify-disabled-vxd.mjs`) | 大增量 |  |
+| verify-guest-launch-inputs.mjs (`c6cb258ecd:test/integration/setup/verify-guest-launch-inputs.mjs`) | 中候选 |  |
 | [verify-guest-path-preparation.mjs](../../../test/integration/setup/verify-guest-path-preparation.mjs) | 中候选 |  |
 | [verify-win31-preparation.mjs](../../../test/integration/setup/verify-win31-preparation.mjs) | 中候选 |  |
 | [verify-win31-probe-paths.mjs](../../../test/integration/setup/verify-win31-probe-paths.mjs) | 配套 |  |
@@ -387,16 +387,16 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [setup-profile-fixture.mjs](../../../test/integration/tools/setup/setup-profile-fixture.mjs) | 工具 |  |
+| setup-profile-fixture.mjs (`c6cb258ecd:test/integration/tools/setup/setup-profile-fixture.mjs`) | 工具 |  |
 | [verify-early-windows-setup.mjs](../../../test/integration/early-windows/setup-contracts.mjs) | 工具 |  |
-| [verify-setup-artwork.mjs](../../../test/integration/tools/setup/verify-setup-artwork.mjs) | 工具 |  |
-| [verify-setup-profile.mjs](../../../test/integration/tools/setup/verify-setup-profile.mjs) | 工具 |  |
-| [verify-setup-workflow.mjs](../../../test/integration/tools/setup/verify-setup-workflow.mjs) | 工具 |  |
-| [verify-win95-installed-profile.mjs](../../../test/integration/tools/setup/verify-win95-installed-profile.mjs) | 大增量 |  |
-| [verify-win95-launch-profiles.mjs](../../../test/integration/tools/setup/verify-win95-launch-profiles.mjs) | 大增量 |  |
-| [verify-win95-setup-media.mjs](../../../test/integration/tools/setup/verify-win95-setup-media.mjs) | 专项 |  |
-| [verify-win95-setup-profile.mjs](../../../test/integration/tools/setup/verify-win95-setup-profile.mjs) | 大增量 |  |
-| [win95-setup-fixture.mjs](../../../test/integration/tools/setup/win95-setup-fixture.mjs) | 工具 |  |
+| verify-setup-artwork.mjs (`c6cb258ecd:test/integration/tools/setup/verify-setup-artwork.mjs`) | 工具 |  |
+| verify-setup-profile.mjs (`c6cb258ecd:test/integration/tools/setup/verify-setup-profile.mjs`) | 工具 |  |
+| verify-setup-workflow.mjs (`c6cb258ecd:test/integration/tools/setup/verify-setup-workflow.mjs`) | 工具 |  |
+| verify-win95-installed-profile.mjs (`c6cb258ecd:test/integration/tools/setup/verify-win95-installed-profile.mjs`) | 大增量 |  |
+| verify-win95-launch-profiles.mjs (`c6cb258ecd:test/integration/tools/setup/verify-win95-launch-profiles.mjs`) | 大增量 |  |
+| verify-win95-setup-media.mjs (`c6cb258ecd:test/integration/tools/setup/verify-win95-setup-media.mjs`) | 专项 |  |
+| verify-win95-setup-profile.mjs (`c6cb258ecd:test/integration/tools/setup/verify-win95-setup-profile.mjs`) | 大增量 |  |
+| win95-setup-fixture.mjs (`c6cb258ecd:test/integration/tools/setup/win95-setup-fixture.mjs`) | 工具 |  |
 
 ## test/integration/tools/win-path
 

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, writeJson } from '../../support/fixture-process.mjs';
 
 const [stage, ...args] = process.argv.slice(2);
 const optional = {
-    stage1: ['Command', 'RequirePreparedTarget'],
+    stage1: ['RequirePreparedTarget'],
     stage2: ['ReadyFile']
 };
 assert(Object.hasOwn(optional, stage), 'Use stage1 or stage2');
-const options = fixtureOptions(stage === 'stage1' ? ['CaseRoot', 'Prepared', 'Mouse'] : ['CaseRoot'], optional[stage], args);
+const options = fixtureOptions(stage === 'stage1' ? ['CaseRoot', 'Prepared', 'Mouse', 'Command'] : ['CaseRoot'], optional[stage], args);
 const root = fs.realpathSync(options.CaseRoot);
 const drive = path.join(root, 'retained-drivec');
 const evidence = buildOwnedPath(path.join(root, 'verified-' + stage + '.json'));
@@ -28,29 +28,22 @@ function verifyStageOne() {
     for (const marker of ['FileCopy=Passed', 'Detection=Passed', 'RootFilesRenamed=OK']) {
         assert(events.includes(marker), 'Missing original Setup marker: ' + marker);
     }
-    const commands = options.Command ?? path.join(repo, 'assets/release/COMMAND.COM');
     const checks = [
         ['WINDOWS/WININIT.EXE', path.join(options.Prepared, 'main/files/wininit.exe')],
         ['WINDOWS/SYSTEM/KRNL386.EXE', path.join(options.Prepared, 'main/files/krnl386.exe')],
         ['WINDOWS/SYSTEM/MOUSE.DRV', options.Mouse],
-        ['COMMAND.COM', commands], ['WINDOWS/COMMAND.COM', commands]
+        ['COMMAND.COM', options.Command], ['WINDOWS/COMMAND.COM', options.Command]
     ];
     for (const [name, input] of checks) assert.equal(hashFile(artifact(name)), hashFile(input), 'Installed input differs: ' + name);
     if (preparedTarget) {
         assert(events.includes('Restart=Passed'), 'Original Setup did not complete restart preparation');
         const observer = text(path.join(root, 'observer.txt')).split(/\r?\n/);
         assert(observer.includes('result=exited') && observer.includes('exit=0x00000000'), 'Source SETUP.CMD failed');
-        const host = path.join(root, 'setup-host-drive.txt');
-        const expected = (fs.existsSync(host) ? text(host).trim() : 'C:') + '\\WINDOWS';
-        assert.equal(text(artifact('WINDOWS/PATCH/ROOT.DOS')).trim(), expected, 'Target guest root mismatch');
-        for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'KRNLEXEC.SYS',
-            'w9xcore.sys', 'w9xlfn.386', 'W9XLFN.DLL', 'INSIGNIA.386', 'MLTITASK.386', 'w9xcore.386', 'w9xtimer.386', 'W9XTIMER.DLL', 'W9XFAT.SYS', 'W9XFAT.DLL']) {
-            assert.equal(hashFile(artifact('WINDOWS/PATCH/' + name)), hashFile(artifact('SETUPIN/PATCH/' + name)),
-                'Automatic deployment differs: ' + name);
+        for (const driver of ['INSIGNIA.386', 'MLTITASK.386', 'W9XLFN.386', 'W9XTIMER.386']) {
+            assert.equal(hashFile(artifact('WINDOWS/SYSTEM/' + driver)), hashFile(artifact('SETUPIN/PATCH/' + driver)),
+                'Automatic deployment differs: ' + driver);
         }
-        for (const folder of ['SETUPIN/PATCH', 'WINDOWS/PATCH']) {
-            assert(!fs.existsSync(artifact(folder + '/MOUSE.DRV')), 'Mouse must come from installation CABs');
-        }
+        assert(!fs.existsSync(artifact('SETUPIN/PATCH/MOUSE.DRV')), 'Mouse must come from installation CABs');
         assert(!fs.existsSync(artifact('SETUPIN/PATCH/FINISH.CMD')), 'Unexpected separate FINISH entry');
     }
     const identities = ['IO.SYS', 'MSDOS.SYS', 'COMMAND.COM', 'WINDOWS/WIN.COM', 'WINDOWS/WININIT.INI',

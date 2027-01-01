@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {writeJson} from '../../support/fixture-process.mjs';
 
-// Read the same W3/W4 version as W9XCORE. A staging path need not name the OS.
+// Read the W3/W4 version from VMM32.VXD. A staging path need not name the OS.
 export function win9xCpuProfiles(image) {
     assert.equal(image.toString('ascii', 0, 2), 'MZ');
     const offset = image.readUInt32LE(0x3c);

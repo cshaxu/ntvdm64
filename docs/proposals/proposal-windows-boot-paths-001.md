@@ -7,11 +7,13 @@
 
 The user supplies a bootable DOS directory and original installation files.
 Use win9x-setup APPLY on a separate copy, place the prepared kit on the
-directory disk, start VDMBOOT in an exclusive worker and run SETUP.EXE
-manually from DOS. Setup owns IO.SYS, MSDOS.SYS and COMMAND.COM. Reopen
-the same disk for every restart. Keep the kit available until installation
-finishes. No host drive substitution, NTDOS graft, startup script that
-chooses a DOS version, preinstalled disk or post-install driver injection.
+directory disk, start VDMBOOT in an exclusive worker and run SETUP.EXE /IS
+manually from DOS. Setup owns IO.SYS, MSDOS.SYS and COMMAND.COM. At the
+first synchronized exit run the media PATCH/SETUP.CMD from the host boot
+folder. Supply the directory backing C and the guest Windows path. This
+is the only driver configuration step. Reopen the same disk after each
+restart. Keep the kit available until installation finishes. No host drive
+substitution, NTDOS graft, preinstalled disk or test-side driver injection.
 
 Preserve the original operating systems and source media, host, NTDOS,
 INSIGNIA.386 and MLTITASK.386. Keep early Windows on NTDOS and Windows
@@ -22,10 +24,9 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 
 1. S1 inventory old and new consumers, media identities and gaps. P2 archives and retires
    SFTCON, KRNLEXEC, W9XCORE and W9XFAT ahead of S6.
-2. S2 establish installation regressions and a common reversible kit.
-   Prove each required driver is installed by Setup. Supply the host DLLs
-   beside the boot runtime. Verify the LFN and timer bindings on each
-   version. Test installed state before any observer can change it.
+2. S2 [rebuild win9x-setup](../etc/evidence/t521-s2.md) from win95-setup.
+   Verify reversible mouse CAB preparation and first-restart deployment.
+   Check bindings on each real installation in S3 through S5.
 3. S3 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
@@ -34,7 +35,7 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    to reboot signaling.
 5. S5 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
-6. S6 retire the old win95-setup kit and remaining legacy launch fixtures.
+6. S6 audit remaining legacy fixtures after S2 retired the old kit.
    Preserve useful CAB preparation and independent checks. Confirm that
    no supported installer requires the six images retired in S1.
 7. S7 run fresh installations in L5 and the installed-system matrix.

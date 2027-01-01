@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T521 S1** Win9x Setup and legacy driver retirement.
+**Active: M0 T521 S2** Win9x Setup and legacy driver retirement.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S1 P2, Ordinary |
+| Identifier Mode | Numeric T521 S2 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | Owner approved archiving and retiring four driver families in S1. |
-| Objective | Archive and retire SFTCON, KRNLEXEC, W9XCORE and W9XFAT. |
-| Non-goals | No host, guest OS, shared driver or Setup migration changes. |
-| Reference Baseline | 531b91fa0b, release 0.0.520, protocol 84. |
-| Files And ABI Surface | Addon source, fixtures, build and release. No host ABI change. |
+| Admission And Approval | S1 closed at c6cb258ecd. Owner approved rebuilding win9x-setup from win95-setup. |
+| Objective | Restore reversible CAB preparation and first-restart driver deployment. |
+| Non-goals | No host, guest OS, shared driver changes or installed-disk substitution. |
+| Reference Baseline | c6cb258ecd, release 0.0.520, protocol 84. |
+| Files And ABI Surface | Setup scripts and media tests. No host ABI change. |
 | Applicable Rules | All project rules. |
-| Verification | Check ZIP against Git, publish addon, verify L0 and documentation. |
-| Expected Markers | [Inventory](../etc/evidence/t521-s1.md) and ordered retirement plan. |
+| Verification | Red then green on private media and handoff fixtures. |
+| Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
 | Asset Needs | Read-only pwin95, pwin98, pwinme. |
 | Reporting Requirements | Separate media, Setup and L5. |
 | Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Verified archive, four families removed and surviving addon coverage intact. |
+| Exit Criteria | Three media round trips and driver deployment. Real Setup acceptance follows in S3 to S5. |
 | Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
+
+## S1 Closure Record
+
+[Inventory and archive](../etc/evidence/t521-s1.md) at c6cb258ecd.
 
 ## T520 Closure Record
 

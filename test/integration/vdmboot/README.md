@@ -186,7 +186,7 @@ Installation and continuation after warm restart need separate receipts.
 ## Windows 9x installation experiments
 
 Use [Win9x Setup](../../../tools/win9x-setup/README.md) to prepare the
-source. The full verify-media command also tests the three CAB profiles.
+source. The L5 media test checks all three CAB profiles and the host handoff.
 For a fresh directory disk run the following from the repository.
 
 ~~~cmd
@@ -196,8 +196,8 @@ node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
 ~~~
 
 Select 95, 98 or me. The test copies the starting DOS and the prepared kit
-into an owned stage. It types the directory and Setup commands and accepts
-the initial routine disk check. Inspect the private desktop through the
+into an owned stage. It runs SETUP.EXE /IS by default. After the first synchronized restart
+it runs the media PATCH/SETUP.CMD for the default C:\WINDOWS installation. Inspect the private desktop through the
 test input and display tools. A warm reboot must return 35. If Setup has marked Restart=Passed but the
 worker did not return 35, the unsynchronized copy is diagnostic only.
 The same applies to failed continuation boots. The private RunRoot/unsynchronized
@@ -219,9 +219,7 @@ and verifies that each VM updated only its own Chinese file, leaving the
 CP437 collision untouched. boot.json records the host uptime and boot
 binary hashes separately from the guest input and driver inventories.
 It retires the private observation after reading both receipts.
-It makes no shutdown or fresh installation assertion. To verify candidate
-driver placement in media use -AddonRoot build/.ninja/addon with
-verify-media.mjs and a fresh RunRoot.
+It makes no shutdown or fresh installation assertion. Verify the published kit through the L5 media gate.
 
 ## Firmware takeover checks
 

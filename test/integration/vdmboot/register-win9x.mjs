@@ -18,7 +18,7 @@ export function register(context) {
             lease(() => relocate('links9x', '--win95', systemFile('95', ''),
                 '--win98', systemFile('98', ''), '--win-me', systemFile('me', '')), 'links'),
             // Keep bulk CAB extraction out of time-sensitive startup recordings.
-            lease(() => node('test/integration/boot-media/verify-media.mjs', [
+            lease(() => node('test/integration/boot-media/verify-win9x-media.mjs', [
                 '--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media'),
                 '--run-root', report('addon-media-win9x')], {timeout:600000}), 'media', capture.resource)
         ]), { group: true })

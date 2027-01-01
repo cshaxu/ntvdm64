@@ -3,8 +3,8 @@
 ## Scope and status
 
 Admitted on 2026-12-15. [T498 closure](../history/m0-t498-closure.md) records the eight-image delivery and remaining limitations. This proposal covers the ten products originally built
-from `src/addon/win95-drv/`. Keep the existing [Windows Setup package](../../tools/win95-setup/README.md)
-and its other dependencies, including KRNLEXEC.SYS, INSIGNIA.386 and MLTITASK.386.
+from `src/addon/win95-drv/`. T521 superseded that installer with the
+[VDMBOOT package](../../tools/win9x-setup/README.md).
 
 ## Release contract
 

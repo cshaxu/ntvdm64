@@ -1,35 +1,27 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-if "%~7"=="" exit /b 64
-if not "%~8"=="" exit /b 64
+if "%~5"=="" exit /b 64
+if not "%~6"=="" exit /b 64
 set "MEDIA=%~f1"
 set "WORK=%~f2"
 set "CAB=%~f3"
 set "HASH=%~dp3HASH.EXE"
 set "MOUSE=%~f4"
 set "INI=%~f5"
-set "SECOND=command.com"
-if /i "%~7"=="native" set "SECOND=setupc.inf"
-set "LAYOUT=%~dp6layout.inf"
-set "COMMAND=%~f6"
-set "WINLOGO=%~f7"
 if exist "%WORK%" exit /b 3
 mkdir "%WORK%\sets" "%WORK%\payload" "%WORK%\catalogs" || exit /b 3
 "%CAB%" scan "%MEDIA%" >"%WORK%\scan.tsv" || exit /b 1
 findstr /b /c:"cabinet	" "%WORK%\scan.tsv" >"%WORK%\cabs.tsv" || exit /b 1
-findstr /i /c:"	mouse.drv	" /c:"	%SECOND%	" "%WORK%\scan.tsv" >"%WORK%\requested.tsv" || exit /b 1
+findstr /i /c:"	mouse.drv	" "%WORK%\scan.tsv" >"%WORK%\requested.tsv" || exit /b 1
 findstr /i /r /c:"	layout[0-9]*\.inf	" "%WORK%\scan.tsv" >"%WORK%\catalogues.tsv" || exit /b 1
-findstr /i /c:"	mouse.drv	" "%WORK%\requested.tsv" >nul || exit /b 1
-findstr /i /c:"	%SECOND%	" "%WORK%\requested.tsv" >nul || exit /b 1
 for /f "usebackq tokens=2-5 delims=	" %%A in ("%WORK%\cabs.tsv") do call :link "%%A" "%%B" "%%C" "%%D" || exit /b 1
-if not "%SECOND%"=="setupc.inf" call :artwork WINBOOT.SYS || exit /b 1
-for /f "usebackq tokens=2 delims=	" %%A in ("%WORK%\cabs.tsv") do call :payload "%%A" || exit /b 1
+for /f "usebackq tokens=2 delims=	" %%A in ("%WORK%\requested.tsv") do call :payload "%%A" || exit /b 1
+for %%F in ("%MOUSE%") do set "NEW_BYTES=%%~zF"
 set "MOUSE_CONFIGURED="
-set "COMMAND_CONFIGURED="
 set /a SERIAL=0 >nul
+if "%PROFILE%"=="95" call :windows95 || exit /b 1
 for /f "usebackq tokens=2,3 delims=	" %%A in ("%WORK%\catalogues.tsv") do call :catalogue "%%A" "%%B" || exit /b 1
 if not defined MOUSE_CONFIGURED exit /b 1
-if not defined COMMAND_CONFIGURED exit /b 1
 rem Resolve CAB-level metadata only after all payload and LAYOUT edits.
 for /f "usebackq tokens=1-3 delims=	" %%A in ("%WORK%\scan.tsv") do if /i "%%A"=="member" if /i "%%C"=="predrv.inf" call :predrv "%%B" "%%C" || exit /b 1
 for /d %%A in ("%WORK%\payload\*") do if not exist "%WORK%\sets\%%~nxA" move "%%~fA" "%WORK%\sets\%%~nxA" >nul || exit /b 1
@@ -71,48 +63,38 @@ goto parent
 
 :payload
 call :head "%~1"
-if /i not "%HEAD%"=="%~1" exit /b 0
-set "ROOT=%HEAD%"
-set "REPLACEMENTS="
-set "MOUSE_ADDED="
-set "COMMAND_ADDED="
-for /f "usebackq tokens=2,3 delims=	" %%A in ("%WORK%\requested.tsv") do call :payload_member "%%A" "%%B" || exit /b 1
-if not defined REPLACEMENTS exit /b 0
-"%CAB%" replace "%MEDIA%\%ROOT%" "%WORK%\payload\%ROOT%" %REPLACEMENTS%
+if exist "%WORK%\payload\%HEAD%" exit /b 0
+"%CAB%" replace "%MEDIA%\%HEAD%" "%WORK%\payload\%HEAD%" --replace mouse.drv "%MOUSE%"
 exit /b %errorlevel%
 
-:payload_member
-call :head "%~1"
-if /i not "%HEAD%"=="%ROOT%" exit /b 0
-if /i "%~2"=="mouse.drv" if not defined MOUSE_ADDED (
-  set REPLACEMENTS=%REPLACEMENTS% --replace "%~2" "%MOUSE%"
-  set "MOUSE_ADDED=1"
-)
-if /i "%~2"=="%SECOND%" if not defined COMMAND_ADDED (
-  set REPLACEMENTS=%REPLACEMENTS% --replace "%~2" "%COMMAND%"
-  set "COMMAND_ADDED=1"
-)
-exit /b 0
-
-:catalogue
+:open_catalogue
 call :head "%~1"
 set "CAT_ROOT=%HEAD%"
 set "CAT_NAME=%~2"
 if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
 set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
-if "%SECOND%"=="setupc.inf" if /i "%CAT_NAME%"=="layout.inf" set "INPUT=%LAYOUT%"
 set "CHANGED="
+exit /b 0
+
+:windows95
+rem The directory disk has no IDE controller. Keep the original PDR in its CAB.
+call :open_catalogue PRECOPY1.CAB setupc.inf || exit /b 1
+"%INI%" "%INPUT%" "%WORK%\boot.inf" insert-after CmdDelete=win "CmdAdd=win.com,/D:F" || exit /b 1
+set "INPUT=%WORK%\setupc.inf"
+findstr /v /i /x /l /c:"esdi_506.pdr" "%WORK%\boot.inf" >"%INPUT%" || exit /b 1
+goto rebuild
+
+:catalogue
+call :open_catalogue "%~1" "%~2" || exit /b 1
 "%INI%" list "%INPUT%" --codepage 28591 >"%WORK%\listing.tsv" || exit /b 1
-for /f "usebackq tokens=1,2,3,4,* delims=	" %%A in ("%WORK%\listing.tsv") do (
+findstr /i /b /r /c:"[0-9][0-9]*	active	SourceDisksFiles	mouse\.drv	" "%WORK%\listing.tsv" >"%WORK%\mouse.tsv"
+if errorlevel 2 exit /b 1
+if errorlevel 1 exit /b 0
+for /f "usebackq tokens=1,5 delims=	" %%A in ("%WORK%\mouse.tsv") do (
   set "OCCURRENCE=%%A"
-  set "STATE=%%B"
-  set "SECTION=%%C"
-  set "NAME=%%D"
-  set "VALUE=%%E"
-  call :catalogue_row
-  if errorlevel 1 exit /b 1
+  set "VALUE=%%B"
+  call :catalogue_row || exit /b 1
 )
-if not defined CHANGED exit /b 0
 
 :rebuild
 set "SOURCE=%MEDIA%"
@@ -137,11 +119,10 @@ set REPLACEMENTS=%REPLACEMENTS% --replace "%~1" "%~2"
 exit /b 0
 
 :catalogue_row
-if /i not "%STATE%"=="active" exit /b 0
-if /i not "%SECTION%"=="SourceDisksFiles" exit /b 0
-if /i not "%NAME%"=="mouse.drv" if /i not "%NAME%"=="%SECOND%" exit /b 0
-set /a FIELD=0 >nul
 setlocal EnableDelayedExpansion
+set /a FIELD=0 >nul
+set "DISK="
+set "BYTES="
 for %%V in ("!VALUE:,=" "!") do (
   set /a FIELD+=1 >nul
   if !FIELD!==1 set "DISK=%%~V"
@@ -149,22 +130,16 @@ for %%V in ("!VALUE:,=" "!") do (
 )
 endlocal & set "DISK=%DISK%" & set "BYTES=%BYTES%"
 set /a MATCHES=0 >nul
-for /f "usebackq tokens=2,3,4 delims=	" %%A in ("%WORK%\requested.tsv") do call :match "%%A" "%%B" "%%C" || exit /b 1
-if not "%MATCHES%"=="1" (echo Unresolved catalog member: %CAT_NAME%/%NAME%& exit /b 1)
+for /f "usebackq tokens=2,4 delims=	" %%A in ("%WORK%\requested.tsv") do call :match "%%A" "%%B" || exit /b 1
+if not "%MATCHES%"=="1" (echo Unresolved catalog member: %CAT_NAME%/mouse.drv& exit /b 1)
 call :info "%MATCH_CAB%" || exit /b 1
 set "ORIGINAL_INDEX=%CAB_INDEX%"
 call :head "%MATCH_CAB%"
 set "NEW_INDEX="
-for /f "usebackq tokens=2,5,6 delims=	" %%A in ("%WORK%\payload\%HEAD%\members.tsv") do if /i "%%A"=="%NAME%" if "%%C"=="%ORIGINAL_INDEX%" set "NEW_INDEX=%%B"
+for /f "usebackq tokens=2,5,6 delims=	" %%A in ("%WORK%\payload\%HEAD%\members.tsv") do if /i "%%A"=="mouse.drv" if "%%C"=="%ORIGINAL_INDEX%" set "NEW_INDEX=%%B"
 if not defined NEW_INDEX exit /b 1
 set /a NEW_DISK=NEW_INDEX+1 >nul
-if /i "%NAME%"=="mouse.drv" (
-  for %%F in ("%MOUSE%") do set "NEW_BYTES=%%~zF"
-  set "MOUSE_CONFIGURED=1"
-) else (
-  for %%F in ("%COMMAND%") do set "NEW_BYTES=%%~zF"
-  set "COMMAND_CONFIGURED=1"
-)
+set "MOUSE_CONFIGURED=1"
 set /a SERIAL+=1 >nul
 setlocal EnableDelayedExpansion
 set "NEW_VALUE="
@@ -182,16 +157,17 @@ for %%V in ("!VALUE:,=" "!") do (
   )
   if !FIELD!==1 (set "NEW_VALUE=!PART!") else set "NEW_VALUE=!NEW_VALUE!,!PART!"
 )
-"!INI!" "!INPUT!" "!WORK!\layout-!SERIAL!.inf" set "!SECTION!" "!NAME!" "!NEW_VALUE!" --occurrence "!OCCURRENCE!" --codepage 28591
+"!INI!" "!INPUT!" "!WORK!\layout-!SERIAL!.inf" set "SourceDisksFiles" "mouse.drv" "!NEW_VALUE!" --occurrence "!OCCURRENCE!" --codepage 28591
 if errorlevel 1 (endlocal & exit /b 1)
 endlocal
 set "INPUT=%WORK%\layout-%SERIAL%.inf"
-set "CHANGED=1"
 exit /b 0
 
 :match
-if /i not "%~2"=="%NAME%" exit /b 0
-if not "%~3"=="%BYTES%" exit /b 0
+rem LAYOUT describes the installed system. Me has an identical size and disk number in MINI.
+call :head "%~1" || exit /b 1
+if /i "%HEAD%"=="MINI.CAB" exit /b 0
+if not "%~2"=="%BYTES%" exit /b 0
 call :info "%~1" || exit /b 1
 set /a NUMBER=CAB_INDEX+1 >nul
 if not "%NUMBER%"=="%DISK%" exit /b 0
@@ -200,13 +176,8 @@ set "MATCH_CAB=%~1"
 exit /b 0
 
 :predrv
-call :head "%~1"
-set "CAT_ROOT=%HEAD%"
-set "CAT_NAME=%~2"
-if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
-set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
+call :open_catalogue "%~1" "%~2" || exit /b 1
 set "CRC_SECTION=Setup.CABS.CRC"
-set "CHANGED="
 "%INI%" list "%INPUT%" --comma-section "%CRC_SECTION%" --codepage 28591 >"%WORK%\crc.tsv" || exit /b 1
 rem Pass only validated cabinet leaf names and decimal values to CALL.
 findstr /i /c:"	active	" "%WORK%\crc.tsv" >"%WORK%\active.tsv"
@@ -253,27 +224,3 @@ exit /b 0
 set /p "CRC="<"%WORK%\crc.txt" || exit /b 1
 set /a "CRC=0x%CRC:~-4%" >nul
 exit /b %errorlevel%
-
-:artwork
-if exist "%MEDIA%\%~1" call :logo "%MEDIA%\%~1" || exit /b 1
-for /f "usebackq tokens=1-3 delims=	" %%A in ("%WORK%\scan.tsv") do if /i "%%A"=="member" if /i "%%C"=="%~1" call :cab_logo "%%B" "%~1" || exit /b 1
-exit /b 0
-
-:cab_logo
-call :head "%~1"
-set "ART_ROOT=%WORK%\catalogs\%HEAD%"
-if not exist "%ART_ROOT%" "%CAB%" extract "%MEDIA%\%HEAD%" "%ART_ROOT%" || exit /b 1
-call :logo "%ART_ROOT%\files\%~2"
-exit /b %errorlevel%
-
-:logo
-"%WINLOGO%" "%~1" "%WORK%\logo-next.sys"
-if "%errorlevel%"=="2" exit /b 0
-if errorlevel 1 exit /b 1
-if exist "%WORK%\LOGO.SYS" (
-  fc /b "%WORK%\LOGO.SYS" "%WORK%\logo-next.sys" >nul || (echo Conflicting boot artwork in media.& exit /b 1)
-  del /q "%WORK%\logo-next.sys"
-) else (
-  move "%WORK%\logo-next.sys" "%WORK%\LOGO.SYS" >nul || exit /b 1
-)
-exit /b 0
