@@ -1,7 +1,17 @@
 # Retire ntvdm64.ini and host-side private drive mapping
 
-Candidate in the [queue](../states/QUEUE.md). Only
-[Current](../states/CURRENT.md) admits implementation.
+Admitted as [M0 T520 S1](../states/CURRENT.md) for audit and planning.
+Implementation follows separate approval of the removal plan.
+
+## S1 starting point
+
+The production literal in [worker startup](../../src/ntvdm-exe/softpc/mvdm_standalone_worker.c)
+leads from ntvdm_exe_connect_drives to compat_guest_fs_drives_open.
+An error returns before the file provider and per-VM instances are initialized.
+Audit those consumers separately from parsing the mapping. Removing the entire
+startup function would also remove the execution service connection.
+
+## Proposed outcome
 
 An obsolete C drive mapping to a missing directory can abort worker startup
 before COMMAND or Windows 1.01 Setup appears. Remove the worker's
