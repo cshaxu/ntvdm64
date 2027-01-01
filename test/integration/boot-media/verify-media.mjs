@@ -23,7 +23,7 @@ function verifyWin3(name, kit, work) {
     const template = suffix => compressed
         ? expand(kit,system+suffix,suffix ? 'old' : 'new')
         : read(kit,system+suffix);
-    assert.equal(compressed ? expand(kit,mouse,'mouse') : read(kit,mouse),read(path.join(repo,'assets/release'),'MOUSE.DRV'));
+    assert.equal(compressed ? expand(kit,mouse,'mouse') : read(kit,mouse),read(path.join(repo,'assets/release/addon.drivers'),'MOUSE.DRV'));
     const drivers = name === 'ewin30' ? /4:INSIGNIA\.386\r\n4:MLTITASK\.386\r\n/g :
         /    1:INSIGNIA\.386\r\n    1:MLTITASK\.386\r\n/g;
     const inf = read(kit,'SETUP.INF');
@@ -67,7 +67,7 @@ function verifyMedia(name, source, root, kit, mark) {
         assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
         for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
         for (const file of drivers)
-            assert.equal(files[file], hashFile(path.join(repo, 'assets/release', file)));
+            assert.equal(files[file], hashFile(path.join(repo, 'assets/release/addon.drivers', file)));
         verifyWin3(name,kit,work);
         assert.throws(()=>prepare('APPLY',kit));
         if (name === 'ewin30') {

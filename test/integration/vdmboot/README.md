@@ -144,7 +144,7 @@ The [installed sources](../../README.md#installed-windows-sources) for
 Full are whole disks. Use the 95 disk with its original Windows startup
 and INSIGNIA and MLTITASK entries in SYSTEM, and 98 and Me disks with
 the four device entries at the disk root. On the private copy the gate
-supplies the release W9XTIMER and W9XLFN pairs, INSIGNIA and MLTITASK.
+supplies the release W9XTIMER pair and W9XLFN.386, INSIGNIA and MLTITASK.
 Both PIFs invoke the installed Windows COMMAND.COM. The /K probes
 synchronize the two VMs and check different current directories, long
 names, missing names and CP936 updates before the editor commands.

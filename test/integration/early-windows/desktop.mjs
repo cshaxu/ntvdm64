@@ -32,7 +32,7 @@ function prepareProfile(win) {
     const config = path.join(patch,'CONFIG.NT'), auto = path.join(patch,'AUTOEXEC.NT');
     for (const program of ['XPROOF.EXE','YPROOF.EXE']) {
         const name = at(path.parse(program).name+'.PIF');
-        execFileSync(path.join(release,'PIF.EXE'),['create',name,'--title',program,'--program',at(program),
+        execFileSync(path.join(release,'addon.tools','PIF.EXE'),['create',name,'--title',program,'--program',at(program),
             '--directory',win,'--arguments','','--config',config,'--autoexec',auto,'--close-on-exit']);
     }
     const dos=at('DOS.OK');

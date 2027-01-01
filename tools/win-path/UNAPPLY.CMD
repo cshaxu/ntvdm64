@@ -8,6 +8,6 @@ set "TARGET=%~2"
 if not defined TARGET set /p "TARGET=Target Windows directory: "
 if not defined TARGET exit /b 64
 for %%I in ("%~dp0..\..\assets\release") do set "RELEASE=%%~fI"
-if not exist "%RELEASE%\WINPATH.EXE" (echo Missing WINPATH.EXE.& exit /b 3)
-"%RELEASE%\WINPATH.EXE" undo %VERSION% "%TARGET%"
+if not exist "%RELEASE%\addon.tools\WINPATH.EXE" (echo Missing WINPATH.EXE.& exit /b 3)
+"%RELEASE%\addon.tools\WINPATH.EXE" undo %VERSION% "%TARGET%"
 exit /b %errorlevel%

@@ -5,7 +5,7 @@ import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 
 export const drivers = ['W9XTIMER.386', 'W9XLFN.386', 'INSIGNIA.386', 'MLTITASK.386'];
-export const dlls = ['W9XTIMER.DLL', 'W9XLFN.DLL'];
+export const dlls = ['W9XTIMER.DLL'];
 export const kit = path.join(repo, 'tools/win9x-setup');
 
 export function runSetupScript(cwd, script, ...answers) {
@@ -28,6 +28,6 @@ export function configureWindows(runtime, media, disk, guest) {
     // The guest can write KIT. Only run the host script and tool supplied by this build.
     const script = path.join(media,'PATCH/SETUP.CMD');
     assert.equal(hashFile(script),hashFile(path.join(kit,'SETUP.CMD')));
-    assert.equal(hashFile(path.join(media,'PATCH/INI.EXE')),hashFile(path.join(repo,'assets/release/INI.EXE')));
+    assert.equal(hashFile(path.join(media,'PATCH/INI.EXE')),hashFile(path.join(repo,'assets/release/addon.tools/INI.EXE')));
     runSetupScript(runtime,script,disk,guest);
 }

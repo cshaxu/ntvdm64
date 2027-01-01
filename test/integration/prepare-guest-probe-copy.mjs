@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shortRoot, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
-const winpath = path.join(repo, 'assets/release/WINPATH.EXE');
+const winpath = path.join(repo, 'assets/release/addon.tools/WINPATH.EXE');
 const targets = ['PATCH/MLTITASK.386', 'PATCH/INSIGNIA.386', 'PATCH/INTS.386', 'PATCH/RETIRE.386', 'SYSTEM/MOUSE.DRV'];
 
 function discoverRoot(version, root, evidence) {

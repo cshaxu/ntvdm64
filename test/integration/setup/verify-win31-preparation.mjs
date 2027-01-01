@@ -8,7 +8,7 @@ import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from
 const { BuildRoot, InstallSource, PackageRoot } = fixtureOptions(['BuildRoot', 'InstallSource', 'PackageRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(BuildRoot)]);
 const at = (...parts) => path.join(out, ...parts);
-const release = (...parts) => path.join(repo, 'assets/release', ...parts);
+const release = (file) => path.join(repo, 'assets/release', file.endsWith('.386') ? 'addon.drivers':'addon.tools',file);
 const binary = packageBinaryRoot(fs.realpathSync(PackageRoot));
 const read = file => fs.readFileSync(file, 'latin1');
 const results = [];

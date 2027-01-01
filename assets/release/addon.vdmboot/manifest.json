@@ -1,0 +1,97 @@
+{"schema":1,"drivers":[
+{
+  "acceptance" : "candidate",
+  "architecture" : "dos16",
+  "file" : "VDMBOOT.COM",
+  "id" : "vdmboot",
+  "source" : "src/addon/vdmboot/vdmboot.asm",
+  "sourceSha256" : "E2C53B2049FA82E09A49D8589FF8C2D224EF699474C2E853C348ADABB3705508",
+  "sources" :
+  [
+    {
+      "path" : "src/addon/vdmboot/vdmboot.asm",
+      "sha256" : "e2c53b2049fa82e09a49d8589ff8c2d224ef699474c2e853c348adabb3705508"
+    },
+    {
+      "path" : "src/addon/vdmboot/drives.inc",
+      "sha256" : "2825dc6c8c803198ec4d6d826c923f9383d9ee7655a0d63c42cffdf30dcbe1fb"
+    },
+    {
+      "path" : "src/addon/vdmboot/long-open.inc",
+      "sha256" : "638e8947f80dc76e72ad9c41443c240437a20e5abc7008dc282d758eb28cd24f"
+    },
+    {
+      "path" : "src/addon/vdmboot/init.inc",
+      "sha256" : "7ac68a9c95873e74c5ca39487a56660619383ad28e19820cb070dbd49f9210c2"
+    },
+    {
+      "path" : "tools/build/addon/CMakeLists.txt",
+      "sha256" : "e85392bfd086479a56386ebb9ad881ed89fc94bf783a3284f20f8e457cebce08"
+    }
+  ],
+  "tools" :
+  [
+    {
+      "path" : "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+      "sha256" : "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+    }
+  ]
+,
+"sha256":"8D67FC8CE0172EC6FB90B0DEE03E71E5A0E4C7EA2E602A75C64DF4479E9E77DD"}
+,
+{
+  "acceptance" : "candidate",
+  "architecture" : "x86",
+  "file" : "VDMFAT.DLL",
+  "id" : "vdmfat",
+  "source" : "src/addon/vdmboot/vdmfat/vdmfat.c",
+  "sourceSha256" : "A58234E7C9131D28ECDB6119C793062E68BC1F3B33EF16B997D49B74E49AF950",
+  "sources" :
+  [
+    {
+      "path" : "src/addon/vdmboot/vdmfat/vdmfat.c",
+      "sha256" : "a58234e7c9131d28ecdb6119c793062e68bc1f3b33ef16b997d49b74e49af950"
+    },
+    {
+      "path" : "tools/build/addon/vdmfat/CMakeLists.txt",
+      "sha256" : "bd357dfcd6ec8f1dce17e195f4f99c76ad2c34b8f730d01c0e4d579066b97c74"
+    },
+    {
+      "path" : "tools/build/addon/vdmfat/build.cmd",
+      "sha256" : "453ebb2d95ed788b11bcf36a09614450be3ce0bc8154d62ef80899e98378e476"
+    },
+    {
+      "path" : "tools/build/BuildTree.cmake",
+      "sha256" : "bcb08108e7e97e362d559bdcd8922cf13c40e154f6259a7918e84c1e21183640"
+    },
+    {
+      "path" : "src/addon/vdmboot/vdmfat/fat-layout.inc",
+      "sha256" : "f4526ae3b544c3d9efc5ab0d8263e1f6450fd3ecaffb79e691fc824b86e2ee8e"
+    },
+    {
+      "path" : "src/addon/vdmboot/vdmfat/volume.inc",
+      "sha256" : "6cb319dacc6b9022abd0dbfdecf208092d0bb3900e5898c27cecd62fbf183ed0"
+    },
+    {
+      "path" : "src/addon/vdmboot/vdmfat/decode.inc",
+      "sha256" : "b047ef99745e6c67435529827b02c3f2726341796d6d971b2c5be929224c78d7"
+    },
+    {
+      "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
+      "sha256" : "b55a249634db313b914712b0937f400b8d8a46ea52787e99964e8d0af0ab2cc3"
+    }
+  ],
+  "tools" :
+  [
+    {
+      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
+      "sha256" : "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
+    },
+    {
+      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
+      "sha256" : "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
+    }
+  ]
+,
+"sha256":"101F765397E345D4A37081A2418A6FF74EB016B41AC1FED77850A51467F1F5D6"}
+]}

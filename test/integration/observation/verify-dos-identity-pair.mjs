@@ -18,7 +18,7 @@ const output = name => path.join(task, name), destination = freshGuestProbePath(
 const patch = name => path.join(destination, 'PATCH', name);
 const packageRoot = output('package'), cache = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const log = patch('DOSID.LOG');
-const copy = await prepareGuestProbeCopy({ Version:'31', DriverImage:path.join(repo,'assets/release/mltitask.386'),
+const copy = await prepareGuestProbeCopy({ Version:'31', DriverImage:path.join(repo,'assets/release/addon.drivers/MLTITASK.386'),
     InstallSource, InstallRoot:destination, OutputRoot:task });
 
 function save(name, from) {
@@ -69,7 +69,7 @@ try {
     const stage = await stageSystem32({
         BaselineRoot:fs.realpathSync(BaselineRoot), BuildCache:cache,
         Wow32:path.join(repo,'build/.ninja/msvc-x86-release/wow32/wow32.dll'), OutputRoot:packageRoot,
-        NativeHook:path.join(cache,'nthook32.dll'), NativeHook64:path.join(repo,'assets/release/nthook64.dll'),
+        NativeHook:path.join(cache,'nthook32.dll'), NativeHook64:path.join(repo,'assets/release/core/nthook64.dll'),
         NativeWorker:path.join(cache,'ntvwm.exe'), NativeFrontend:path.join(cache,'ntcon.exe'),
         NativeMonitor:path.join(cache,'ntmon.exe'), NativeLauncher:path.join(cache,'run16.exe'),
         NativeService:path.join(cache,'ntsrv.exe'), DiagnosticNtvdm:path.join(cache,'diagnostics/dos-identity/ntvdm.exe')

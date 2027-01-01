@@ -23,7 +23,8 @@ for %%F in (SETUP.CMD WIN.CMD) do if not exist "%~dp0%%F" (
   set "RESULT=3"
   goto done
 )
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
+set "FILES=addon.tools\PIF.EXE addon.tools\HASH.EXE ..\SETVER.EXE addon.tools\INI.EXE addon.drivers\PEHOOK16.exe"
+for %%F in (%FILES% addon.drivers\MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
   echo Missing released add-on: %RELEASE%\%%F
   set "RESULT=3"
   goto done
@@ -35,7 +36,7 @@ if not exist "%PATCH%\" mkdir "%PATCH%" || (
   goto done
 )
 if exist "%PATCH%\MOUSE.DRV" (
-  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\MOUSE.DRV" "%PATCH%\MOUSE.DRV" >nul
+  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\addon.drivers\MOUSE.DRV" "%PATCH%\MOUSE.DRV" >nul
   if errorlevel 1 (
     echo Refusing to remove an unrecognised PATCH\MOUSE.DRV.
     set "RESULT=5"
@@ -49,7 +50,7 @@ if exist "%PATCH%\MOUSE.DRV" (
   )
 )
 if exist "%TARGET%\MOUSE.DRV.BAK" (
-  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul
+  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\addon.drivers\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul
   if errorlevel 1 (
     echo Existing MOUSE.DRV.BAK does not match an already-applied replacement.
     set "RESULT=5"
@@ -62,7 +63,7 @@ if exist "%TARGET%\MOUSE.DRV.BAK" (
     set "RESULT=5"
     goto done
   )
-  copy /y "%RELEASE%\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul || (
+  copy /y "%RELEASE%\addon.drivers\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul || (
     echo Could not install replacement MOUSE.DRV.
     move /y "%TARGET%\MOUSE.DRV.BAK" "%TARGET%\MOUSE.DRV" >nul 2>nul
     set "RESULT=5"
@@ -80,7 +81,7 @@ for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (
   goto done
 )
 for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe) do call :announce_profile "%PATCH%\%%F"
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (
+for %%F in (%FILES%) do copy /y "%RELEASE%\%%F" "%PATCH%\%%~nxF" >nul || (
   echo Could not copy released %%F.
   set "RESULT=5"
   goto done

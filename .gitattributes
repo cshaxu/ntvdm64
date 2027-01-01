@@ -56,7 +56,8 @@ src/opennt-guest/wow16/fonts/** -text -whitespace
 docs/etc/legacy_code/opennt-bop/original/** -text -whitespace
 
 # Preserve the exact combined hook redistribution notices from the staged package.
-assets/release/nthook32-LICENSE.txt -text whitespace=cr-at-eol
+assets/release/core/nthook32-LICENSE.txt -text whitespace=cr-at-eol
+assets/release/*/manifest.json -text whitespace=cr-at-eol
 
 # Shared Win16-style process-image source uses LF.
 src/lib-win32/process-image/** text eol=lf

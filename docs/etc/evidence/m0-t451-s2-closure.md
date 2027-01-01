@@ -36,7 +36,7 @@ The tested final package manifest declares `run16.exe`
 and `WOW32.DLL`
 `475275C6B1D9F4976CC5371860D0EF19F072D07CE11D8884FCBA92B34AF62BF9`;
 the complete authoritative list is
-[`assets/release/release-manifest.json`](../../../assets/release/release-manifest.json).
+[`assets/release/core/manifest.json`](../../../assets/release/core/manifest.json).
 
 No guest file, guest configuration or guest archive changed. The prior release
 set was snapshotted before replacement; the committed prior repository revision

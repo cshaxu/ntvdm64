@@ -26,7 +26,7 @@ await withEvidence('setup101', RunRoot, async logs => {
         const report = path.join(logs, 'boot.txt');
         fs.mkdirSync(drive, { recursive: true });
         for (const file of ['VDMBOOT.COM','VDMFAT.DLL'])
-            fs.copyFileSync(path.join(repo, 'assets/release', file), path.join(cwd, file));
+            fs.copyFileSync(path.join(repo, 'assets/release/addon.vdmboot', file), path.join(cwd, file));
         for (const file of ['COMMAND.COM','IO.SYS','MSDOS.SYS'])
             fs.copyFileSync(path.join(DosRoot, file), path.join(drive, file));
         fs.writeFileSync(path.join(drive, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\n');

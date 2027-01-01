@@ -6,13 +6,13 @@ Use their interactive prompts; arguments are rejected before file operations.
 Open `APPLY.CMD`, enter the original Windows 1.01 media directory once, then
 run that media directory's `PATCH\SETUP.CMD` from CMD. `APPLY.CMD` renames
 the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
-`assets\release\MOUSE.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
+`assets\release\addon.drivers\MOUSE.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`,
 `SETVER.EXE`, `INI.EXE`, `pehook16.exe`, and the shared `ph16hlpr.cmd` profile helper.
 `APPLY.CMD` takes the binaries and `MOUSE.DRV`
-directly from the repository's `assets\release` originals; it does not carry
+directly from the repository's `assets` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
 starts original Setup through plain `run16`, and removes those files before
 returning. Original Setup remains responsible for assembling `WIN100.BIN`.

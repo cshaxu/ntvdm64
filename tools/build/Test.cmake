@@ -134,7 +134,7 @@ if(test_release)
   set(runtime "${NTVDM_WORK}/winnt")
   include("${CMAKE_CURRENT_LIST_DIR}/DeliveryPackage.cmake")
   stage_release_test()
-  set(bin assets/release)
+  set(bin assets/release/core)
   set(native_args --native-hook64 "${bin}/nthook64.dll" --native-worker "${bin}/ntvwm.exe"
     --native-frontend "${bin}/ntcon.exe" --native-monitor "${bin}/ntmon.exe"
     --native-launcher "${bin}/run16.exe" --native-service "${bin}/ntsrv.exe")

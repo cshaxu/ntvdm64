@@ -59,7 +59,7 @@ for %%F in (%DRIVERS%) do (
     )
 )
 call :prepare_mouse || goto fail
-for %%F in (W9XLFN.DLL W9XTIMER.DLL) do call :deploy %%F || goto fail
+for %%F in (W9XTIMER.DLL) do call :deploy %%F || goto fail
 move /y "%WORK%\SYSTEM.INI" "%TARGET%\SYSTEM.INI" >nul || goto fail
 call :discard || exit /b 4
 echo Continue Setup from this directory with the same VDMBOOT disk.

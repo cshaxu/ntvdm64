@@ -78,7 +78,7 @@ async function keyboard(stage, binary, out, env) {
     assert.equal(prepared.exit, 0, 'CMD keyboard profile preparation failed');
     const pif = path.join(binary, 'KTEST/S45KEY.PIF');
     const report = path.join(out, 'pif.txt');
-    const shown = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['show', pif], { stdout: report, timeout: 10000 });
+    const shown = await runOwned(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['show', pif], { stdout: report, timeout: 10000 });
     assert.equal(shown.exit, 0, 'PIF reader failed');
     const fields = fs.readFileSync(report, 'utf8').toLowerCase().split(/\r?\n/);
     for (const field of ['W386.FLAGS=0x00001000', 'PROGRAM=' + path.join(binary, 'MEM.EXE'),

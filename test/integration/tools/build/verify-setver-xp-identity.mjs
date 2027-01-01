@@ -25,7 +25,7 @@ function table(bytes) {
 }
 
 const { Win101, Win203, Win95 } = fixtureOptions(['Win101', 'Win203'], ['Win95']);
-const source = path.join(repo, 'assets/release/SETVER.EXE');
+const source = path.join(repo, 'assets/SETVER.EXE');
 const original = fs.readFileSync(source);
 const original_sha256 = hashFile(source);
 assert.equal(original_sha256, '3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB');

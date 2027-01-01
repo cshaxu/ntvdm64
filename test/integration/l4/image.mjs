@@ -41,9 +41,10 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     add(repo,'assets/test/host/console-live-snapshot.exe');
     add(path.dirname(observer),'mouse-tools/surface.exe','mouse-tools/probe.exe',
         'mouse-tools/mouse-hook.dll');
-    add(release,...drivers,'VDMBOOT.COM','VDMFAT.DLL');
+    add(path.join(release,'addon.drivers'),...drivers);
+    add(path.join(release,'addon.vdmboot'),'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
-    add(path.join(repo,'assets/release'),...drivers,'HASH.EXE','INI.EXE','SZDD.EXE');
+    add(path.join(repo,'assets/release/addon.tools'),'HASH.EXE','INI.EXE','SZDD.EXE');
     const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime,view));
     // The guest imports modes only with --installed, never during SETUP.
     return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view});
@@ -69,7 +70,7 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     async function migrate(kind) {
         const stamp=checkedPath(path.join(dir,'relocation.json'));
         const inputs=view=>moduleKey(['../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs'],
-            new Set(['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>path.join(context.release,tool+'.EXE'))),
+            new Set(['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>path.join(context.release,'addon.tools',tool+'.EXE'))),
             [kind,contents,owner,dir],{view});
         const key=inputs(initial);
         const reuse=key && !fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';

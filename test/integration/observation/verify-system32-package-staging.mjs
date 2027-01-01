@@ -52,7 +52,7 @@ const negatives = [
     ['wrong-worker', { NativeWorker: common.Wow32 }, 'Wrong PE machine input: ntvwm.exe'],
     ['missing-hook64', { NativeHook64: '' }, 'Native worker requires both Hooks'],
     ['outside-worker', { NativeWorker: 'O:\\winnt\\system32\\ntvwm.exe' }, 'Native worker requires both Hooks'],
-    ['outside-diagnostic', { DiagnosticNtvdm: path.join(repo, 'assets/release/ntvdm.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
+    ['outside-diagnostic', { DiagnosticNtvdm: path.join(repo, 'assets/release/core/ntvdm.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-diagnostic-map', { DiagnosticNtvdm: path.join(run, 'absent.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-vcdex', { Vcdex: path.join(run, 'absent.dll') }, 'Wrong PE machine input: VCDEX.DLL'],
 ];

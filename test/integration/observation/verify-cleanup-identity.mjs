@@ -7,7 +7,7 @@ import { inspectPhysicalRuntimeStage, removePhysicalRuntimeStage, stagePhysicalR
 const evidence = freshEvidence('OutputRoot');
 const observer = fs.realpathSync(path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const input = path.join(evidence, 'run16.exe');
-fs.copyFileSync(path.join(repo, 'assets/release/run16.exe'), input, fs.constants.COPYFILE_EXCL);
+fs.copyFileSync(path.join(repo, 'assets/release/core/run16.exe'), input, fs.constants.COPYFILE_EXCL);
 const expected = hashFile(input);
 const stage = stagePhysicalRuntime(evidence, { runtimeImages: ['run16.exe'] });
 const fixture = path.join(stage.root, 'run16.exe');

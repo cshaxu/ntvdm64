@@ -102,7 +102,6 @@ static void run_case(int argc, wchar_t **argv)
     else if (!wcscmp(argv[1], L"tmrcmp")) run_tmrcmp(payload);
     else if (!wcscmp(argv[1], L"lfncmp")) run_lfncmp(payload);
     else if (!wcscmp(argv[1], L"lfnjft")) run_jft_vxd(payload);
-    else if (!wcscmp(argv[1], L"nlsset")) run_nlsset(payload);
     else if (!wcscmp(argv[1], L"vdmboot")) run_vdmboot(payload);
     else if (!wcscmp(argv[1], L"pehook")) run_pehook(payload);
     else CHECK(0);

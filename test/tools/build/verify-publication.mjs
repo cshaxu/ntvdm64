@@ -15,7 +15,7 @@ test('package validation and independent publication rollback', async () => {
     await withScratchDirectory('publication', verify);
 });
 
-const assets = path.join(repo, 'assets/release');
+const assets = path.join(repo, 'assets/release/core');
 const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-stage.exe');
 const manifestTool = path.join(repo, 'tools/build/native/package-manifest.cmake');
 const deliveryTool = path.join(import.meta.dirname, 'verify-delivery-package.cmake');
@@ -79,7 +79,7 @@ async function verify(out) {
     console.log('PASS machine and malformed images');
     finish('machine');
 
-    const manifest = path.join(assets, 'release-manifest.json');
+    const manifest = path.join(assets, 'manifest.json');
     const raw = fs.readFileSync(manifest);
     const baseline = raw.toString('utf8').replace(/^\uFEFF/, '');
     const rows = parsePackageManifest(raw);
@@ -117,13 +117,14 @@ async function verify(out) {
     const manifestName = 'product-system32-manifest.json';
     fs.mkdirSync(system, { recursive: true });
     const repository = path.join(out, 'repository');
-    fs.mkdirSync(repository);
+    const core = path.join(repository,'core');
+    fs.mkdirSync(core,{recursive:true});
     // Physical runtime fixtures may use subsets. The publish gate must require all 13.
     const x64 = new Set(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe', 'ntmon.exe', 'nthook64.dll']);
     // Check every real release image before testing replacement and rollback.
     // Transactions need distinct bytes, hard links and real destination names.
     function stage(dir, name, bytes) {
-        for (const root of [dir, repository]) fs.writeFileSync(path.join(root, name), bytes, {flag:'wx'});
+        for (const root of [dir, dir === system ? core : repository]) fs.writeFileSync(path.join(root, name), bytes, {flag:'wx'});
         return hashBytes(bytes);
     }
     for (const row of rows) {
@@ -145,30 +146,29 @@ async function verify(out) {
         fs.writeFileSync(path.join(out, 'built.txt'), hashBytes(data));
     }
     writeManifest(complete);
-    assert.equal(hashFile(path.join(assets, manifestName)), hashBytes(raw));
-    for (const name of [manifestName,'release-manifest.json']) {
-        fs.writeFileSync(path.join(repository, name), complete, {flag:'wx'});
-    }
+    fs.writeFileSync(path.join(core, 'manifest.json'), complete, {flag:'wx'});
     const license = 'nthook32-LICENSE.txt';
-    fs.copyFileSync(path.join(assets,license), path.join(repository,license));
+    fs.copyFileSync(path.join(assets,license), path.join(core,license));
     const addons = path.join(out, 'addons');
-    fs.mkdirSync(addons);
-    const addonManifest = path.join(assets, 'addon-manifest.json');
-    const inventory = JSON.parse(fs.readFileSync(addonManifest, 'utf8'));
-    const {drivers, utilities} = inventory;
-    // Recovery checks every real addon digest in addon_names. All subsequent
-    // transitions share its immutable membership, never its writable images.
-    const members = ['addon-manifest.json'];
-    for (const item of [...drivers, ...utilities]) {
-        const {file} = item;
-        assert.match(file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
+    const members = [], drivers = [];
+    let stamps = '';
+    for (const folder of ['addon.drivers','addon.tools','addon.vdmboot']) {
+        for (const base of [addons,repository]) fs.mkdirSync(path.join(base,folder),{recursive:true});
+        const file = folder + '/manifest.json';
+        const inventory = JSON.parse(fs.readFileSync(path.join(assets,'..',file)));
         members.push(file);
-        item.sha256 = stage(addons, file, Buffer.from(item.sha256, 'hex'));
+        for (const item of inventory.drivers ?? inventory.utilities) {
+            assert.match(item.file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
+            const member = folder + '/' + item.file;
+            members.push(member);
+            item.sha256 = stage(addons, member, Buffer.from(item.sha256, 'hex'));
+            if (inventory.drivers) drivers.push({...item,file:member});
+        }
+        stamps += stage(addons,file,JSON.stringify(inventory)).toLowerCase();
     }
     const pair = ['VDMBOOT.COM','VDMFAT.DLL'];
-    for (const file of pair) fs.copyFileSync(path.join(addons,file),path.join(system,file));
-    const stamp = stage(addons, 'addon-manifest.json', JSON.stringify(inventory, null, 2) + '\n');
-    fs.writeFileSync(path.join(out, 'addons.txt'), stamp);
+    for (const file of pair) fs.copyFileSync(path.join(addons,'addon.vdmboot',file),path.join(system,file));
+    fs.writeFileSync(path.join(out, 'addons.txt'), hashBytes(stamps).toLowerCase());
     const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
     async function delivery(failure, action = 'verify') {
@@ -186,10 +186,10 @@ async function verify(out) {
     assert.match(recovery, /Testing second recovery/);
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
     const boot = pair.map(name => path.join(installed,'system32',name));
-    for (const file of boot) assert.equal(hashFile(file),hashFile(path.join(repository,path.basename(file))));
+    for (const file of boot) assert.equal(hashFile(file),hashFile(path.join(repository,'addon.vdmboot',path.basename(file))));
     for (const file of members) {
-        const target = path.join(installed,'system32',file);
-        if (!pair.includes(file) && fs.existsSync(target))
+        const target = path.join(installed,'system32',path.basename(file));
+        if (!pair.includes(path.basename(file)) && fs.existsSync(target))
             assert.notEqual(hashFile(target),hashFile(path.join(repository,file)),file);
     }
     fs.appendFileSync(boot[1],'changed');
@@ -200,7 +200,7 @@ async function verify(out) {
     await delivery(/WOW32[.]DLL/);
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
     await delivery(/Hash mismatch/);
-    fs.copyFileSync(path.join(repository, 'WOW32.DLL'), wow);
+    fs.copyFileSync(path.join(core, 'WOW32.DLL'), wow);
     writeManifest(JSON.stringify(rows.filter(row => row.Name !== 'VJOY.DLL')));
     await delivery(/Invalid product manifest/);
     writeManifest(complete);
@@ -208,7 +208,7 @@ async function verify(out) {
     await delivery(/Hash mismatch/);
     // Force the second runtime write to fail after the repository committed.
     const [first, second] = rows.map(row => row.Name);
-    const staged = path.join(repository, first);
+    const staged = path.join(core, first);
     const addon = path.join(repository, drivers[0].file);
     const candidate = drivers[0].sha256;
     fs.appendFileSync(addon, 'previous addon');

@@ -8,16 +8,16 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S2 P5, Ordinary |
+| Identifier Mode | Numeric T521 S2 P6, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
 | Admission And Approval | S1 closed at c6cb258ecd. P2 completed at a2373f4346. P3 completed at 1d54abdb42. Owner approved dual publication of the boot pair. |
-| Objective | Use repository DOS, WIN16 and WIN32 application archives. |
-| Non-goals | No host, driver, Win9x kit or NTDOS changes. |
-| Reference Baseline | 1020c3ca0b, release 0.0.521, protocol 84. |
-| Files And ABI Surface | Application inventory and test selectors. No ABI changes. |
+| Objective | Publish core, addon.drivers, addon.tools and addon.vdmboot separately with one manifest per directory. |
+| Non-goals | No changes to the host, NTDOS, VDMBOOT, VDMFAT or the retained VxDs. |
+| Reference Baseline | d8d9a0ee7c, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Retire the NLSSET and LOCALE utilities and W9XLFN VDD. Update installers and verification. |
 | Applicable Rules | All project rules. |
-| Verification | Member identity, extraction and cleanup. |
+| Verification | Archive integrity, publication and recovery, setup and DOS code page checks. |
 | Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
 | Asset Needs | User-supplied application ZIPs. |
 | Reporting Requirements | Separate media, Setup and L5. |

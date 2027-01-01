@@ -1,6 +1,6 @@
 #include "machine.h"
 #include <stddef.h>
-#include "../../../../../src/addon/win9x-drv/w9xlfn/dll/request.h"
+#include "request.h"
 
 _Static_assert(offsetof(LFN_REQUEST, size) == 0, "wire offset size");
 _Static_assert(offsetof(LFN_REQUEST, version) == 2, "wire offset version");

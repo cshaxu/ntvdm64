@@ -35,7 +35,8 @@ function scriptKey(domain, v, work, nodeExe, before, view) {
             path.join(import.meta.dirname,'register.mjs')], [], view),
         'test.ini', 'tools/audit/Invoke-ProductVerification.mjs',
         'tools/win'+v+'-setup', 'tools/common/ph16hlpr.cmd',archive,
-        ...['MOUSE.DRV','PEHOOK16.EXE','PIF.EXE','HASH.EXE','INI.EXE','SETVER.EXE'].map(f=>'assets/release/'+f)
+        'assets/SETVER.EXE','assets/release/addon.drivers/MOUSE.DRV','assets/release/addon.drivers/PEHOOK16.exe',
+        ...['PIF.EXE','HASH.EXE','INI.EXE'].map(f=>'assets/release/addon.tools/'+f)
     ], view);
 }
 
@@ -88,12 +89,14 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     }
     console.log(reuse ? 'scripts-reused' : 'media-ready');
     const release = path.join(repo, 'assets/release');
-    const expected = {...before, 'mouse.drv':expectedHash(path.join(release,'MOUSE.DRV')),
+    const expected = {...before, 'mouse.drv':expectedHash(path.join(release,'addon.drivers/MOUSE.DRV')),
         'mouse.drv.bak':before['mouse.drv'], patch:'/'};
     for (const [dir, files] of [
         [tool, ['SETUP.CMD','WIN.CMD']],
         [path.join(repo,'tools/common'), ['ph16hlpr.cmd']],
-        [release, ['PEHOOK16.EXE','PIF.EXE','SETVER.EXE','HASH.EXE','INI.EXE']]
+        [path.join(repo,'assets'), ['SETVER.EXE']],
+        [path.join(release,'addon.drivers'), ['PEHOOK16.EXE']],
+        [path.join(release,'addon.tools'), ['PIF.EXE','HASH.EXE','INI.EXE']]
     ]) for (const file of files)
         expected[path.join('patch',file.toLowerCase())]=expectedHash(path.join(dir,file));
     assert(!before.patch && !before['mouse.drv.bak']);

@@ -42,7 +42,7 @@ function batch(label, script, input, expected, env) {
         '"call ' + quote(script) + '"'], { expected, env, stdin: Buffer.from(input, 'ascii') });
 }
 async function viewPif(guestPatch, label, file, row) {
-    const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
+    const lines = (await run(label, path.join(release,'addon.tools', 'PIF.EXE'), ['show', file])).split(/\r?\n/);
     // A generated STDPIF sum can be zero for a particular installation path.
     // Check the byte even when the inspector calls that legacy encoding NONE.
     const bytes = fs.readFileSync(file);
@@ -110,7 +110,7 @@ function installDirectory(name) {
     return dir;
 }
 const mouse = path.join(source, 'MOUSE.DRV');
-const adapter = hash(path.join(release, 'PEHOOK16.EXE'));
+const adapter = hash(path.join(release,'addon.drivers', 'PEHOOK16.EXE'));
 const prior = hash(mouse);
 const applied = await patchMedia('apply', 'APPLY');
 assert(applied.includes('Replace: MOUSE.DRV => ' + source));
@@ -156,7 +156,7 @@ const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
 
     const launchBin = path.join(out, 'b');
     fs.mkdirSync(launchBin);
-    fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(launchBin, 'run16.exe'));
+    fs.copyFileSync(path.join(release,'addon.tools', 'HASH.EXE'), path.join(launchBin, 'run16.exe'));
     fs.writeFileSync(path.join(launchBin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
     const launchEnv = { ...process.env, RUN16: '', PATH: launchBin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const winIni = path.join(install, 'WIN.INI');

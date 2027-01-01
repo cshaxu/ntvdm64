@@ -9,14 +9,14 @@ set "PAYLOAD=%~dp0..\..\assets\release"
 for %%I in ("%PAYLOAD%") do set "PAYLOAD=%%~fI"
 for %%F in (SETUP.EXE) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
 set "PROFILE="
-for /f %%H in ('call "%PAYLOAD%\HASH.EXE" "%TARGET%\SETUP.EXE"') do (
+for /f %%H in ('call "%PAYLOAD%\addon.tools\HASH.EXE" "%TARGET%\SETUP.EXE"') do (
     if /i %%H==69624e5ad1ff869b3679716978c7afbd85990b6191d30dd78a07192e0c9096e8 set "PROFILE=95"
     if /i %%H==54b76ab7bb35670d2c73e54c6751294fa60895e18d0e08b6d2874cd80fb4bc06 set "PROFILE=98"
     if /i %%H==1a4a5fa5951fb49d62372ac7d97189eb8c7299df85bd8bcfa7a5848f3b3e1c0d set "PROFILE=ME"
 )
 if not defined PROFILE (echo Unsupported Windows source.& exit /b 2)
-set "FILES=HASH.EXE INI.EXE INSIGNIA.386 MLTITASK.386 w9xlfn.386 W9XLFN.DLL w9xtimer.386 W9XTIMER.DLL"
-for %%F in (CAB.EXE MOUSE.DRV %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
+set "FILES=addon.tools\HASH.EXE addon.tools\INI.EXE addon.drivers\INSIGNIA.386 addon.drivers\MLTITASK.386 addon.drivers\W9XLFN.386 addon.drivers\W9XTIMER.386 addon.drivers\W9XTIMER.DLL"
+for %%F in (addon.tools\CAB.EXE addon.drivers\MOUSE.DRV %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
 for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
 set "PATCH=%TARGET%\PATCH"
 if exist "%PATCH%" (echo Existing PATCH directory requires inspection.& exit /b 3)
@@ -24,14 +24,14 @@ rem Stage beside the media CABs. No live file changes until the recovery kit is 
 set "WORK=%TARGET%\CABWORK-%RANDOM%-%RANDOM%"
 set "PATCH=%WORK%\PATCH"
 if exist "%WORK%" exit /b 3
-call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\CAB.EXE" "%PAYLOAD%\MOUSE.DRV" "%PAYLOAD%\INI.EXE" || goto fail
+call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\addon.tools\CAB.EXE" "%PAYLOAD%\addon.drivers\MOUSE.DRV" "%PAYLOAD%\addon.tools\INI.EXE" || goto fail
 mkdir "%PATCH%" || goto fail
 rem Prefer the native provider whenever the installation media already ships it.
 findstr /i /b /r /c:"member	[^	]*	vmd\.vxd	" "%WORK%\scan.tsv" >nul
 if errorlevel 2 goto fail
 if errorlevel 1 copy /b "%~dp0VMD.VXD" "%PATCH%\VMD.VXD" >nul || goto fail
-for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
-for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail
+for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%~nxF" >nul || goto fail
+for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%~nxF" >nul || goto fail
 >"%PATCH%\CABORIG.TXT" type nul
 >"%PATCH%\CABNEW.TXT" type nul
 for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do call :record "%%~fF" || goto fail
@@ -62,7 +62,7 @@ if errorlevel 1 exit /b 1
 >>"%PATCH%\CABNEW.TXT" echo %DIGEST%^|%~nx1
 exit /b %errorlevel%
 :hash
-"%PAYLOAD%\HASH.EXE" "%~1" >"%WORK%\hash.txt" || exit /b 1
+"%PAYLOAD%\addon.tools\HASH.EXE" "%~1" >"%WORK%\hash.txt" || exit /b 1
 set "DIGEST="
 set /p "DIGEST="<"%WORK%\hash.txt"
 if not defined DIGEST exit /b 1

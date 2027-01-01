@@ -4,7 +4,6 @@ import path from 'node:path';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { toolFiles, toolSession } from './files.mjs';
 import { winlogo } from './winlogo/verify.mjs';
-import { locale } from './locale/verify.mjs';
 import { cab } from './cab/verify.mjs';
 import { formats } from './verify-formats.mjs';
 import { iniChecks } from './ini/verify.mjs';
@@ -49,7 +48,6 @@ export async function verifyAddonTools(samples, signal, pipe) {
 
     try {
         await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
-        await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
         await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
         for (const name of ['grp', 'lnk', 'pif'])
             await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');

@@ -41,7 +41,7 @@ elseif(FIXTURE_TARGET MATCHES "^win31-(profile|audio)$")
 elseif(FIXTURE_TARGET STREQUAL "win95-machine-tests")
   set(source "${CMAKE_CURRENT_LIST_DIR}/win95-machine")
   set(options "-DUNICORN_ARCHIVE=${UNICORN_ARCHIVE}")
-elseif(FIXTURE_TARGET MATCHES "^(vdmfat-contract|w9xlfn-contract|w9xtimer-counter-test)$")
+elseif(FIXTURE_TARGET MATCHES "^(vdmfat-contract|w9xtimer-counter-test)$")
   string(REGEX MATCH "^[^-]+" driver "${FIXTURE_TARGET}")
   set(source "${CMAKE_CURRENT_LIST_DIR}/addon/${driver}")
   set(options -DNTVDM_USE_CCACHE=ON)
@@ -95,7 +95,7 @@ if(unit_addon)
   find_program(linker wlink.exe HINTS "${checkout}/assets/toolchains/openwatcom/binnt64" REQUIRED)
   get_filename_component(bin "${linker}" DIRECTORY)
   get_filename_component(msvc "${compiler}" DIRECTORY)
-  foreach(input IN ITEMS ${inputs} "${checkout}/assets/release/addon-manifest.json"
+  foreach(input IN ITEMS ${inputs} "${checkout}/assets/release/addon.drivers/manifest.json" "${checkout}/assets/release/addon.vdmboot/manifest.json"
       "${assembler}" "${linker}" "${bin}/wlinkd.dll" "${bin}/wlink.lnk"
       "${msvc}/../x86/cl.exe" "${msvc}/../x86/link.exe")
     set(hash absent)

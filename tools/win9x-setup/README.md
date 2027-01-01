@@ -72,8 +72,8 @@ MSDOS.SYS and COMMAND.COM. The kit supplies no replacement DOS files.
 The handoff places W9XTIMER.386, W9XLFN.386, INSIGNIA.386 and MLTITASK.386
 in the guest Windows SYSTEM directory and registers them in SYSTEM.INI.
 It adapts the standard mouse binding, supplying VMD.VXD when the source
-lacks that provider. W9XLFN.DLL and W9XTIMER.DLL go beside VDMBOOT.COM
-on the host. Keep that pair with the boot runtime.
+lacks that provider. Place W9XTIMER.DLL beside VDMBOOT.COM on the host.
+W9XLFN.386 uses the boot provider directly.
 
 ## Restore the media
 

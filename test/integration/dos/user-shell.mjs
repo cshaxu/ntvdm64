@@ -84,7 +84,6 @@ function prepareShell(root, bin, surface) {
     const payload = new Set([testMedia('DOS')]);
     for (const name of surface === 'window' ? ['MATCH.COM', 'PAGES.COM', 'DBCS.COM'] : ['WKSTA.COM'])
         payload.add(path.dirname(guestPayload(root, path.join(repo, 'assets/test/dos', name))));
-    if (surface === 'window') payload.add(path.dirname(guestPayload(root, path.join(repo, 'assets/release/NLSSET.COM'))));
     payload.delete(root);
     env.PATH = [...payload, env.PATH].join(';');
     env.PROJECT = 'DOSWORK';
@@ -269,15 +268,15 @@ async function windowLocale(root, bin, source, run) {
     const guestName = '\xd6\xd0\xce\xc4.dat'; // 中文.dat in CP936
     script(root, 'locale.bat', [
         'share.exe', 'if errorlevel 1 goto end', 'echo share>locale.ok',
-        'nlsset 86 936', 'if errorlevel 1 goto end', 'echo 936>>locale.ok',
+        'dbcs 9', 'if errorlevel 1 goto end', 'echo 936>>locale.ok',
         'dbcs', 'if errorlevel 1 goto end', 'echo dbcs>>locale.ok',
         'copy /b input.dat ' + guestName + ' >nul',
         'dir /b ' + guestName + ' >name.lst',
         'copy /b ' + guestName + ' result.dat >nul',
-        'nlsset 1 437', 'if errorlevel 1 goto end',
+        'dbcs 4', 'if errorlevel 1 goto end',
         'echo 437>>locale.ok', ':end'
     ]);
-    execFileSync(path.join(repo, 'assets/release/PIF.EXE'), ['create', profile, '--title', 'Pages',
+    execFileSync(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['create', profile, '--title', 'Pages',
         '--program', path.join(bin, 'COMMAND.COM'), '--directory', root, '--arguments', '',
         '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', startup,
         '--w386-max-ems', '4096', '--w386-max-xms', '8192', '--close-on-exit']);

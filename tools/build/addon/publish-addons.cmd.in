@@ -8,18 +8,16 @@ if not defined output set "output=%repo%\assets\release"
 for %%I in ("%output%") do set "output=%%~fI"
 call "%repo%\tools\build\addon\check-destination.cmd" "%output%"
 if errorlevel 1 exit /b %errorlevel%
-if not exist "%output%\addon-manifest.json" exit /b 2
+if not exist "%output%" mkdir "%output%" || exit /b 1
 set "stage=%build%\addon-publication"
 if not exist "%stage%" mkdir "%stage%"
 if errorlevel 1 exit /b 1
 set "hash=%build%\hash\hash.exe"
 set "stageTool=%repo%\build\.ninja\build-tools\ntvdm-stage.exe"
-set "pending=%stage%\addon-manifest.json"
->"%pending%" echo {"schema":1,"drivers":[
-if errorlevel 1 exit /b 1
+set "pending="
 set "comma="
 @driver_calls@
->>"%pending%" echo ],"utilities":[
+call :begin addon.tools utilities
 if errorlevel 1 goto fail
 set "comma="
 @publish_calls@
@@ -28,9 +26,19 @@ if errorlevel 1 goto fail
 "@CMAKE_COMMAND@" -P "%build%\verify-inputs.cmake"
 if errorlevel 1 goto fail
 for /f "tokens=*" %%I in ("@publish_files@") do set "files=%%I"
-"@CMAKE_COMMAND@" "-DSTAGE:PATH=%stage%" "-DDESTINATION:PATH=%output%" "-DFILES=%files: =;%;addon-manifest.json" "-DRETIRE=SFTCON.SYS;KRNLEXEC.SYS;w9xcore.sys;w9xcore.386;W9XFAT.SYS;W9XFAT.DLL;COMPAT95.SYS;RMMCMP95.386;IOSCMP95.386;PDBCMP95.386;FATCMP95.SYS;FATCMP95.DLL;LFNCMP95.386;LFNCMP95.DLL;TMRCMP98.386;TMRCMP98.DLL;FATADD.SYS;FATADD.DLL;MOUSE101.DRV;MOUSE30.DRV;MOUSE31.DRV;MOUSE203.DRV;RMMCOMP.386;PATH31.EXE;PATH95.EXE;IOSCMP95.SYS;NTVDM64.386;MULTITSK.386;PEHKW101.EXE" -P "%repo%\tools\build\PublishTransaction.cmake"
+"@CMAKE_COMMAND@" "-DSTAGE:PATH=%stage%" "-DDESTINATION:PATH=%output%" "-DFILES=%files: =;%;addon.drivers/manifest.json;addon.tools/manifest.json;addon.vdmboot/manifest.json" "-DRETIRE=SFTCON.SYS;KRNLEXEC.SYS;w9xcore.sys;w9xcore.386;W9XFAT.SYS;W9XFAT.DLL;COMPAT95.SYS;RMMCMP95.386;IOSCMP95.386;PDBCMP95.386;FATCMP95.SYS;FATCMP95.DLL;LFNCMP95.386;LFNCMP95.DLL;TMRCMP98.386;TMRCMP98.DLL;FATADD.SYS;FATADD.DLL;MOUSE101.DRV;MOUSE30.DRV;MOUSE31.DRV;MOUSE203.DRV;RMMCOMP.386;PATH31.EXE;PATH95.EXE;IOSCMP95.SYS;NTVDM64.386;MULTITSK.386;PEHKW101.EXE" -P "%repo%\tools\build\PublishTransaction.cmake"
 if errorlevel 1 goto fail
-echo PASS published @driver_count@ driver images and twelve addon utilities
+echo PASS published @driver_count@ driver images and ten addon utilities
+exit /b 0
+:begin
+if defined pending >>"%pending%" echo ]}
+if errorlevel 1 exit /b 1
+set "dir=%~1"
+if not exist "%stage%\%dir%" mkdir "%stage%\%dir%" || exit /b 1
+set "pending=%stage%\%dir%\manifest.json"
+>"%pending%" echo {"schema":1,"%~2":[
+if errorlevel 1 exit /b 1
+set "comma="
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul
@@ -62,11 +70,11 @@ if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0
 :stage
-copy /b /y "%~1" "%stage%\%~2" >nul
+copy /b /y "%~1" "%stage%\%dir%\%~2" >nul
 if errorlevel 1 exit /b 1
-fc /b "%~1" "%stage%\%~2" >nul
+fc /b "%~1" "%stage%\%dir%\%~2" >nul
 if errorlevel 1 exit /b 1
-"%hash%" "%stage%\%~2" >"%stage%\hash.txt"
+"%hash%" "%stage%\%dir%\%~2" >"%stage%\hash.txt"
 if errorlevel 1 exit /b 1
 set "digest="
 set /p "digest=" <"%stage%\hash.txt"

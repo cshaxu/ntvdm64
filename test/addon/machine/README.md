@@ -13,7 +13,7 @@ installation or import is required. The library is used only by the test process
 For the default unit checkpoint, place this verified archive in
 `<temp-root>/.tools/unicorn/unicorn-2.1.4-cp37-abi3-win_amd64.whl` or set
 `NTVDM_UNIT_UNICORN_ARCHIVE` to a verified offline copy. The checkpoint runs
-mouse, PEHOOK16, INSIGNIA, MLTITASK, LFN, timer, VDMBOOT and NLSSET cases with controlled
+mouse, PEHOOK16, INSIGNIA, MLTITASK, LFN, timer and VDMBOOT cases with controlled
 inputs from the current build. A missing archive stops the checkpoint; the
 build checks the archive and extracted library hashes. Package builds and
 publication have no SDK dependency.

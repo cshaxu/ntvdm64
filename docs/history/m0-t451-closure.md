@@ -32,7 +32,7 @@ passed. All 71 non-product package inputs remained unchanged.
 
 All ten images were published coherently to `assets/release` and
 `O:\winnt\system32`, matching the candidate and tracked
-[release manifest](../../assets/release/release-manifest.json).
+[release manifest](../../assets/release/core/manifest.json).
 
 - Run16 SHA-256: `31F3B53D6E541FA6D1A396EC2818A8EB76468042DF28604BA0CD42ECA454140A`.
 - NTSRV SHA-256: `7B6E0662236C267E6FF3610D7AEABCAEFFC0D88FE31513EDF7ED93560C11ED2D`.

@@ -10,7 +10,7 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
     const { Suite, BuildRoot, Pif, Hash, ReleaseRoot, Szdd } = fixtureOptions(['Suite', 'BuildRoot'], ['Pif', 'Hash', 'ReleaseRoot', 'Szdd'], argv);
     assert(['pif-hash', 'pif-root', 'szdd', 'all'].includes(Suite), 'Unknown patch utility suite');
     const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
-    const release = fs.realpathSync(ReleaseRoot ?? path.join(repo, 'assets/release'));
+    const release = fs.realpathSync(ReleaseRoot ?? path.join(repo, 'assets/release/addon.tools'));
     const pif = fs.realpathSync(Pif ?? path.join(release, 'PIF.EXE'));
     const hash = fs.realpathSync(Hash ?? path.join(release, 'HASH.EXE'));
     const results = [];
@@ -147,7 +147,7 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
         assert.equal(crc, 'CBF43926');
         assert.equal(zero, '00000000');
         if (ReleaseRoot || Suite === 'all') {
-            const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
+            const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'manifest.json'), 'utf8'));
             assert.equal(schema, 1);
             for (const id of ['pif', 'hash']) assert.equal(utilities.filter(item => item.id === id).length, 1);
             for (const utility of utilities) {

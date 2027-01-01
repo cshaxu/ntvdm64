@@ -69,7 +69,6 @@ async function verify(root) {
     fs.writeFileSync(compressed,stream(image));
     await invoke('winlogo',[compressed,logo]);
     assert.deepEqual(fs.readFileSync(logo),image);
-    assert.equal(await invoke('locale',['00000804']),'86');
 
     const record = await invoke('reg.exe',['query','HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage','/v','OEMCP']);
     const [,oem] = /^\s*OEMCP\s+REG_SZ\s+(\d+)\s*$/m.exec(record);

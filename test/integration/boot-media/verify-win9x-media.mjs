@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import { verifyOriginalStreams, verifyCabinetRejection } from '../tools/setup/ca
 import { configureWindows, dlls, drivers, kit, runSetupScript as run } from './win9x-handoff.mjs';
 
 const media = {pwin95:'WIN95_03.CAB', pwin98:'CATALOG4.CAB', pwinme:'BASE2.CAB'};
-const release = file => path.join(repo, 'assets/release', file);
+const release = file => addonPath(path.join(repo, 'assets/release'),file);
 
 function handoff(work, moved, name) {
     const runtime = path.join(work, 'boot');

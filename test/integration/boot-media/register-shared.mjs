@@ -15,7 +15,7 @@ export function bootTools({ node, integration, sourceArgs, report, release, buil
     }
 
     const relocate = (kind, ...args) => node(integration + 'tools/win-path/verify-relocation.mjs', [
-        kind, '--bin', release, '--out', report('relocate-' + kind), ...args
+        kind, '--bin', path.join(release,'addon.tools'), '--out', report('relocate-' + kind), ...args
     ]);
     return { editors, relocate };
 }

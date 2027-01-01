@@ -38,7 +38,7 @@ runtime coverage nor permission to remove a working interface.
    including directory instancing, notifications, input, waits and completion.
    Identify which side must own each resource and its cleanup.
 3. **LFN interface.** Trace the six [original worker exports](../etc/evidence/t500-s23.md)
-   used by [W9XLFN.DLL](../../src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c),
+   used by [W9XLFN.DLL](../etc/evidence/t521-retired-drivers.zip),
    formerly LFNCMP95.DLL. Distinguish new bindings from original DEM algorithms.
    Check all consumers, ordinals, encoding, PSP ownership and search lifetime
    before consolidating or retiring any interface.

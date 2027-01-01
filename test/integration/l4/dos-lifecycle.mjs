@@ -140,7 +140,7 @@ export async function dosOnly(ctx) {
     fs.appendFileSync(home.file('CONFIG.NT'), '\r\nDOSONLY\r\n');
     async function restricted(tag, program, args, exit) {
         const pif = home.file(program + '.PIF');
-        const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['create', pif,
+        const result = await runOwned(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['create', pif,
             '--title', program, '--program', home.file(program + '.COM'), '--directory', home.root,
             '--arguments', args, '--config', home.file('CONFIG.NT'), '--autoexec', path.join(bin, 'AUTOEXEC.NT'),
             '--close-on-exit'], { timeout: 10000 });
@@ -189,7 +189,7 @@ export async function recovery(ctx) {
             'if errorlevel 38 goto end', 'if errorlevel 37 echo OK>PASS', ':end', 'END.COM');
         const pif = home.file('NEXT.PIF');
         home.copy(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), 'NEXT.PIF');
-        const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['update', pif,
+        const result = await runOwned(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['update', pif,
             '--directory', home.root, '--program', home.file('VDMBOOT.COM'), '--arguments', d.root, '--close-on-exit'],
             { timeout: 10000 });
         assert.equal(result.exit, 0, result.stdout + result.stderr);

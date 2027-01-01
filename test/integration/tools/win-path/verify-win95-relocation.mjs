@@ -10,7 +10,7 @@ assert(source, 'Expected --install-source');
 assert(!RegisteredRoot || source, 'RegisteredRoot requires InstallSource');
 const oldRoot = RegisteredRoot ?? source;
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-const tool = fs.realpathSync(Tool ?? path.join(AddonRoot ?? path.join(repo, 'assets/release'), 'WINPATH.EXE'));
+const tool = fs.realpathSync(Tool ?? path.join(AddonRoot ?? path.join(repo, 'assets/release/addon.tools'), 'WINPATH.EXE'));
 const cases = [];
 async function call(name, args, success) {
     const log = path.join(out, name + '.log');

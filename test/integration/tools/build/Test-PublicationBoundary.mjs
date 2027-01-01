@@ -27,8 +27,11 @@ function checkDestination(entry, destination, code, logfile) {
 }
 
 function checkArchive() {
-    const addon = json(path.join(repo, 'assets/release/addon-manifest.json'));
-    const excluded = new Set([...addon.drivers, ...addon.utilities, ...guestMedia.test_files].map(row => row.sha256.toUpperCase()));
+    const addon = ['tools','drivers','vdmboot'].flatMap(dir => {
+        const data = json(path.join(repo, 'assets/release/addon.' + dir, 'manifest.json'));
+        return data.drivers ?? data.utilities;
+    });
+    const excluded = new Set([...addon, ...guestMedia.test_files].map(row => row.sha256.toUpperCase()));
     const members = verifiedGuestInventory();
     for (const [name, {sha256}] of members) {
         assert(!/(^|\/)(packages|PATCH)\/|\.cmd$|win\d+-(setup|launch)\.zip$/i.test(name), 'Tool package in guest archive: ' + name);

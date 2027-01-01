@@ -14,8 +14,8 @@ const controller='C:\\WINDOWS\\VMTEST.EXE';
 
 function prepare({cwd,c,win,addon,patch}) {
     const driverDir=version==='95'?path.join(win,'SYSTEM'):c;
+    fs.copyFileSync(addon('W9XTIMER.DLL'),path.join(cwd,'W9XTIMER.DLL'));
     for(const id of ['W9XLFN','W9XTIMER']){
-        fs.copyFileSync(addon(id+'.DLL'),path.join(cwd,id+'.DLL'));
         fs.copyFileSync(addon(id+'.386'),path.join(driverDir,id+'.386'));
     }
     if(version==='95'){

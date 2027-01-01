@@ -24,7 +24,7 @@ for /f "usebackq tokens=2 delims=|" %%I in ("%PATCH%\CABORIG.TXT") do (
   if exist "%TARGET%\%%I.BAK" move /y "%TARGET%\%%I.BAK" "%TARGET%\%%I" >nul || goto fail
   if exist "%PATCH%\%%I" del /q "%PATCH%\%%I" || goto fail
 )
-for %%F in (VMD.VXD HASH.EXE INI.EXE INSIGNIA.386 MLTITASK.386 w9xlfn.386 W9XLFN.DLL w9xtimer.386 W9XTIMER.DLL SETUP.CMD CABORIG.TXT CABNEW.TXT) do if exist "%PATCH%\%%F" (
+for %%F in (VMD.VXD HASH.EXE INI.EXE INSIGNIA.386 MLTITASK.386 w9xlfn.386 w9xtimer.386 W9XTIMER.DLL SETUP.CMD CABORIG.TXT CABNEW.TXT) do if exist "%PATCH%\%%F" (
   del /q "%PATCH%\%%F"
   if exist "%PATCH%\%%F" exit /b 5
 )

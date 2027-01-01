@@ -1,3 +1,4 @@
+import { addonPath } from '../../../support/release-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +54,7 @@ export function verifyOriginalStreams(source, target) {
 }
 
 export async function verifyCabinetRejection(product, root) {
-    const bin = name => path.join(product, 'assets/release', name);
+    const bin = name => addonPath(path.join(product, 'assets/release'),name);
     const script = path.join(product, 'tools/win9x-setup/PREPARE-CABS.CMD');
     const dir = fs.mkdtempSync(path.join(root, 'cab-'));
     const input = path.join(dir, 'input');

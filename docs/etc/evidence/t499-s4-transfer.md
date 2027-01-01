@@ -91,7 +91,7 @@ MSVC cached tools/build.cmd succeeded on main. Staged and published the
 complete 13-image host package 7DCFAFE2-3F8E-4F33-A601-B8F166827024
 to assets/release and O:/WINNT/system32 via PublishTransaction.cmake.
 All 26 SHA-256 comparisons matched before and after Full. See the
-[release manifest](../../../assets/release/release-manifest.json)
+[release manifest](../../../assets/release/core/manifest.json)
 and [gate timings and package identity](t499-s4-results.json).
 
 The initial Full preflight lacked WOW32.DLL in the worker cache.

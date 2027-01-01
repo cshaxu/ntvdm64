@@ -12,7 +12,7 @@ function(check expected)
   endif()
 endfunction()
 
-check(F src/ntcon-exe/view.c docs/states/CURRENT.md assets/release/ntcon.exe)
+check(F src/ntcon-exe/view.c docs/states/CURRENT.md assets/release/core/ntcon.exe)
 check(E test/worker-base/watch.c src/ntvdm-exe/main.c)
 check(D src/frontend-base/io.c src/common/base.c)
 check(C2 src/mvdm-templates/table.tpl)

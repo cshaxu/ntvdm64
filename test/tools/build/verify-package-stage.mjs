@@ -10,12 +10,12 @@ import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, releaseRuntimeStage, inspectPhysicalRuntimeStage } from '../../integration/observation/runtime-package.mjs';
 import { lendPackage, stagePackage, withWowProfile } from '../../integration/observation/stage-package.mjs';
 
-const assets = path.join(repo, 'assets/release');
+const assets = path.join(repo, 'assets/release/core');
 test('staging layout, occupied slots and abandoned owner recovery', () =>
     withScratchDirectory('package-stage', verify));
 
 async function verify(out) {
-    const manifest = path.join(assets, 'release-manifest.json');
+    const manifest = path.join(assets, 'manifest.json');
     const rows = readPackageManifest(manifest);
     const pkg = path.join(out, 'package');
     const system = path.join(pkg, 'system32');

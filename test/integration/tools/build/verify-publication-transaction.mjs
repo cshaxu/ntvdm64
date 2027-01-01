@@ -59,22 +59,31 @@ function publish(args, code) {
 }
 {
     const {stage, destination, args} = setup('manifest');
-    write(path.join(stage, 'FIRST.EXE'), 'candidate-first');
-    write(path.join(stage, 'SECOND.EXE'), 'candidate-second');
-    write(path.join(destination, 'FIRST.EXE'), 'original-first');
-    const manifest = {
-        drivers: [{ file: 'FIRST.EXE', sha256: hash('candidate-first') }],
-        utilities: [{ file: 'SECOND.EXE', sha256: hash('candidate-second') }]
-    };
-    write(path.join(stage, 'addon-manifest.json'), JSON.stringify(manifest) + '\r\n');
-    const manifestArgs = args.map(arg => arg.startsWith('-DFILES=') ? arg + ';addon-manifest.json' : arg);
-    fs.writeFileSync(path.join(stage, 'SECOND.EXE'), 'changed after earlier validation');
-    assert.match(publish(manifestArgs, 1), /Staged addon bytes differ/);
-    assert.equal(read(path.join(destination, 'FIRST.EXE')), 'original-first');
-    assert(!fs.existsSync(path.join(destination, 'addon-manifest.json')));
-    fs.writeFileSync(path.join(stage, 'SECOND.EXE'), 'candidate-second');
+    const files = [];
+    for (const [folder,names] of [['drivers',['FIRST.EXE']],['tools',['SECOND.EXE']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL']]]) {
+        const prefix = 'addon.' + folder + '/';
+        fs.mkdirSync(path.join(stage,prefix));
+        const rows = names.map(file => {
+            const value = 'candidate-' + file;
+            files.push(prefix + file);
+            write(path.join(stage,prefix,file),value);
+            return {file,sha256:hash(value)};
+        });
+        files.push(prefix + 'manifest.json');
+        write(path.join(stage,prefix,'manifest.json'),JSON.stringify({schema:1,[folder === 'tools'?'utilities':'drivers']:rows}));
+    }
+    fs.mkdirSync(path.join(destination,'addon.drivers'));
+    const first = path.join(destination,'addon.drivers/FIRST.EXE');
+    write(first,'original-first');
+    const manifestArgs = args.map(arg => arg.startsWith('-DFILES=') ? '-DFILES=' + files.join(';') : arg);
+    const second = path.join(stage,'addon.tools/SECOND.EXE');
+    fs.writeFileSync(second, 'changed after earlier validation');
+    assert.match(publish(manifestArgs, 1), /Hash mismatch/);
+    assert.equal(read(first), 'original-first');
+    assert(!fs.existsSync(path.join(destination, 'addon.drivers/manifest.json')));
+    fs.writeFileSync(second, 'candidate-SECOND.EXE');
     publish(manifestArgs, 0);
-    assert.deepEqual(JSON.parse(read(path.join(destination, 'addon-manifest.json'))), manifest);
+    for (const member of files) assert.equal(read(path.join(destination,member)),read(path.join(stage,member)));
     console.log('PASS verified manifest refuses changed staged payload and commits exact bytes');
 }
 {

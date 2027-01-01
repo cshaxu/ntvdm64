@@ -73,8 +73,10 @@ await withScratchDirectory('test-inputs', async out => {
         units.owners = [...productionOwners(await productionPaths(repo))];
         assert(units.owners.length, 'No production sources discovered');
         if (includesOwner('addon')) {
-            const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json')));
-            units.addons = [...manifest.drivers, ...manifest.utilities].map(row => row.file);
+            units.addons = ['drivers', 'vdmboot', 'tools'].flatMap(group => {
+                const data = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon.' + group, 'manifest.json')));
+                return (data.drivers ?? data.utilities).map(row => row.file);
+            });
             assert(units.addons.length, 'Empty addon manifest');
         }
         const capture = {}, start = performance.now();

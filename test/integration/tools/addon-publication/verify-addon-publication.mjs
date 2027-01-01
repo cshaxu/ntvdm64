@@ -1,3 +1,4 @@
+import {addonPath} from '../../../support/release-path.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from '../../../support/integration-process.mjs';
 import { once } from 'node:events';
@@ -10,22 +11,27 @@ const { RunRoot, BuildRoot = 'build/.ninja/addon' } = fixtureOptions(['RunRoot']
 const root = freshEvidence('RunRoot', ['--run-root', path.resolve(repo, RunRoot)]);
 const cache = fs.realpathSync(path.resolve(repo, BuildRoot));
 const release = path.join(repo, 'assets/release');
-const manifestName = 'addon-manifest.json';
-const sourceManifest = path.join(release, manifestName);
-const manifestHash = hashFile(sourceManifest);
-const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-const prior = readJson(sourceManifest);
+const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+function inventory(dir) {
+    const rows = type => {
+        const data = readJson(path.join(dir,'addon.' + type,'manifest.json'));
+        assert.equal(data.schema,1);
+        return data.drivers ?? data.utilities;
+    };
+    return {drivers:[...rows('drivers'),...rows('vdmboot')],utilities:rows('tools')};
+}
+const prior = inventory(release);
 const output = path.join(root, 'publication'), build = path.join(root, 'producer');
 const aliases = ['MOUSE101.DRV', 'MOUSE30.DRV', 'MOUSE31.DRV', 'MOUSE203.DRV', 'RMMCOMP.386', 'PATH31.EXE', 'PATH95.EXE', 'IOSCMP95.SYS',
     'COMPAT95.SYS', 'RMMCMP95.386', 'IOSCMP95.386', 'PDBCMP95.386', 'FATCMP95.SYS', 'FATCMP95.DLL', 'LFNCMP95.386', 'LFNCMP95.DLL', 'TMRCMP98.386', 'TMRCMP98.DLL'];
-const published = path.join(output, manifestName);
+
 const logs = [];
 
 function copy(from, to) {
     fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL);
 }
 function filesIn(directory) {
-    return fs.readdirSync(directory, { withFileTypes: true }).filter(entry => entry.isFile()).map(entry => entry.name).sort();
+    return fs.readdirSync(directory, { recursive:true }).filter(entry => fs.statSync(path.join(directory,entry)).isFile()).sort();
 }
 function snapshot(directory) {
     return Object.fromEntries(filesIn(directory).map(name => [name, hashFile(path.join(directory, name))]));
@@ -42,8 +48,7 @@ const boundary = await runOwned(process.execPath, [path.join(repo, 'test/integra
 assert.equal(boundary.exit, 0, 'Publication boundary failed');
 fs.mkdirSync(output);
 fs.mkdirSync(build);
-copy(sourceManifest, published);
-for (const file of prior.drivers) copy(path.join(release, file.file), path.join(output, file.file));
+for (const dir of ['addon.tools','addon.drivers','addon.vdmboot']) fs.cpSync(path.join(release,dir),path.join(output,dir),{recursive:true});
 for (const alias of aliases) fs.writeFileSync(path.join(output, alias), 'superseded test image', { flag: 'wx' });
 
 // Replay the generated publisher using a disposable copy of the build receipts.
@@ -85,8 +90,8 @@ function normalized(value, key = '') {
 }
 
 await publish('publication', 0);
-const current = readJson(published);
-assert.equal(current.schema, 1);
+const current = inventory(output);
+
 assert.equal(current.utilities.length, prior.utilities.length);
 assert.deepEqual(current.drivers.map(dr => dr.id).sort(), prior.drivers.map(dr => dr.id).sort());
 for (const alias of aliases) assert(!fs.existsSync(path.join(output, alias)), 'Retired name remains: ' + alias);
@@ -115,7 +120,7 @@ for (const before of prior.drivers) {
     assert.deepEqual(normalized(actual), normalized(expected), 'Driver metadata differs: ' + before.id);
 }
 for (const row of [...current.drivers, ...current.utilities])
-    assert.equal(hashFile(path.join(output, row.file)).toLowerCase(), row.sha256.toLowerCase());
+    assert.equal(hashFile(addonPath(output,row.file)).toLowerCase(), row.sha256.toLowerCase());
 assert.deepEqual(current.utilities.map(row => row.id).sort(), prior.utilities.map(row => row.id).sort());
 for (const row of current.utilities) {
     assert.equal(sourceHash(row.source), row.sourceSha256.toLowerCase());
@@ -157,7 +162,7 @@ try {
     assert.deepEqual(snapshot(output), before);
     fs.writeFileSync(receipt, hashFile(image) + '\r\n');
     await publish('changed-driver', 0);
-    const candidate = readJson(published).drivers.find(driver => driver.id === 'mouse');
+    const candidate = inventory(output).drivers.find(driver => driver.id === 'mouse');
     assert.equal(candidate.acceptance, 'candidate');
     assert(!Object.hasOwn(candidate, 'evidence') && !Object.hasOwn(candidate, 'verifiedScope'));
     assert.equal(candidate.sha256.toUpperCase(), hashFile(image));
@@ -165,7 +170,7 @@ try {
     fs.writeFileSync(image, imageBytes);
     fs.writeFileSync(receipt, receiptBytes);
 }
-await publish('reject-missing-manifest', 2, path.join(root, 'absent'));
+await publish('fresh-output', 0, path.join(root, 'absent'));
 
 const lockBuild = await buildFixture(['x64', 'addon-publication-file-lock'], { stdout: path.join(root, 'lock-build.log') });
 assert.equal(lockBuild.exit, 0, 'Native file lock fixture failed to build');
@@ -202,11 +207,11 @@ assert.deepEqual(snapshot(output), locked, 'Locked alias rollback');
 await publish('recover-after-alias', 0);
 assert(!fs.existsSync(alias));
 // Unchanged destinations are skipped. Force a real replacement of the locked copy.
-fs.appendFileSync(path.join(output, 'HASH.EXE'), 'obsolete fixture');
+fs.appendFileSync(addonPath(output,'HASH.EXE'), 'obsolete fixture');
 const restored = snapshot(output);
-await withReadLock(path.join(output, 'HASH.EXE'), () => publish('reject-locked-destination'));
+await withReadLock(addonPath(output,'HASH.EXE'), () => publish('reject-locked-destination'));
 assert.deepEqual(snapshot(output), restored, 'Locked destination rollback');
-assert.equal(hashFile(sourceManifest), manifestHash, 'Release manifest changed');
+assert.deepEqual(inventory(release), prior, 'Release manifest changed');
 writeJson(path.join(root, 'result.json'), { result: 'pass', utilities: current.utilities.length, drivers: current.drivers.length,
     retiredAliases: aliases.length, cases: logs, boundary: readJson(path.join(root, 'boundary/result.json')) });
 console.log('PASS addon publication, input receipts, stale qualification, and locked destination controls');

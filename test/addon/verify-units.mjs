@@ -38,7 +38,7 @@ async function buildInputs(output) {
     assert(fs.existsSync(machineArchive),
         'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
     await prepareBuildEnvironments(['x64', 'x86']);
-    for (const target of ['unit-inputs', 'vdmfat-contract', 'w9xlfn-contract', 'w9xtimer-counter-test']) {
+    for (const target of ['unit-inputs', 'vdmfat-contract', 'w9xtimer-counter-test']) {
         const product = target === 'unit-inputs';
         const env = await buildEnvironment(product ? 'x64' : 'x86');
         const graph = product ? 'addon' : 'addon-' + target.split('-')[0] + '-x86';
@@ -90,10 +90,6 @@ async function verifyDriverImages(output) {
         for (const [file, bytes] of files)
             assert.deepEqual(fs.readFileSync(path.join(volume, file)), bytes, 'Unexpected host contents: ' + file);
     }
-    const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
-    const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
-    fs.mkdirSync(lfnRoot);
-    await checkExit(lfn, ['--unit', lfnRoot], 30000, 'LFNCMP95 request unit failed: ' + lfnRoot);
     const timerDll = unitInput(path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL'));
     await checkExit(unitInput(timerContract), ['--abi', timerDll], 30000, 'TMRCMP98 live counter ABI failed');
 }
@@ -108,12 +104,6 @@ async function verifyVdds(signal, pipe) {
         images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
         inputs: pipe ? undefined : [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
 
-    const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
-    const lfnStart = performance.now();
-    await checkExit(lfn, ['--memory'], 30000, 'LFN request validation and time', undefined, signal);
-    cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
-        images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
-        inputs: pipe ? undefined : [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
     const timer = unitInput(timerContract);
     const timerStarted = performance.now();
@@ -153,9 +143,6 @@ async function verifyInstructions(fixtureSha256, pipe, signal) {
     add('vdmboot-admission', 'vdmboot', 'VDMBOOT.COM',
         path.join(repo, 'build/.ninja/addon/vdmboot/VDMBOOT.COM'),
         'PASS VDMBOOT dedicated worker and root COMMAND before UMB');
-    add('nlsset-instructions', 'nlsset', 'NLSSET.COM',
-        path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
-        'PASS NLSSET two arguments, provider failures and readback');
     const capture = {};
     const args = payloads.flatMap(({mode, payload}) => [mode, payload]);
     const execution = await runOwned(machine, ['--batch', ...args], { capture, timeout: 20000, signal });
@@ -177,10 +164,8 @@ async function verifyInstructions(fixtureSha256, pipe, signal) {
 // image hash identifies the input but cannot replace the runtime witness.
 const scenarios = {
     'vdmfat-mount-and-bpb': ['DOS 3.30/6.22 BPBs and staged FAT pages', 'incorrect layout, stale bytes or uncommitted writes'],
-    'w9xlfn-vdd-request': ['Unicode directory and VDD requests', 'LFN request ABI or JFT handling mismatch'],
     'w9xtimer-vdd-clock': ['mock worker exports and counter samples', 'incorrect worker binding or clock conversion'],
     winlogo: ['DS/CM records and raw bitmaps', 'bad reconstruction or acceptance of corrupt images'],
-    locale: ['LCIDs and malformed codes', 'wrong country or output on rejection'],
     cab: ['spanning, local and 69-volume cabinets', 'wrong member bytes or invalid replacement accepted'],
     grp: ['Program Manager groups', 'group record or edit corruption'],
     lnk: ['shell link records', 'invalid link accepted or fields lost'],
@@ -204,7 +189,6 @@ const scenarios = {
     'lfncmp-instructions': ['INT 21h and volume/source buffers', 'wrong routing or buffer ownership'],
     'lfnjft-instructions': ['exit token and predecessor chain', 'wrong VM identity or client restoration'],
     'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
-    'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
 };
 
 export async function verifyAddon(root, {pipe = true} = {}) {

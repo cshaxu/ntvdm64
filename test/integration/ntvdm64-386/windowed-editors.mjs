@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 import { bindFields, bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { withSurface, surfaceHash } from '../observation/surface.mjs';
@@ -22,9 +23,8 @@ export function editorFixture(versions, optional=[]) {
         'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion'],optional);
     assert(versions.includes(version),'Unsupported editor version');
     const task=buildOwnedPath(OutputRoot), out=file=>path.join(task,file);
-    const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
     return {...extra, InstallSource, version, task, out,
-        addon:file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file),
+        addon:file=>addonPath(VdmbootRoot,file),
         observer:fs.realpathSync(Observer),pkg:fs.realpathSync(PackageRoot),
         frontendRoot:path.resolve(FrontendMouseProbeRoot)};
 }

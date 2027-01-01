@@ -7,7 +7,7 @@ guest ANSI codepage when it differs from the host default. Undo uses the
 codepage and version recorded by apply and refuses a mismatched version.
 
 WINPATH invokes sibling INI, PIF, GRP, LNK and REG format tools from
-`assets/release`. It prepares changed files before installation and records
+`assets/release/addon.tools`. It prepares changed files before installation and records
 a journal and originals in ROOT\.WINPATH. Undo checks both the installed
 files and originals, refusing to overwrite subsequent edits. Keep the
 journal until recovery is no longer required.

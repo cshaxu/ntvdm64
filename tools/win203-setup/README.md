@@ -44,7 +44,7 @@ The TEMP directory is created when needed. No diagnostic TSR is installed.
 
 APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehook16.exe and MOUSE.DRV
 from this
-checkout's `assets/release` and copies the shared profile helper. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
+checkout's `assets` and copies the shared profile helper. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
 replaces the media driver before original Setup assembles WIN200.BIN/OVL.
 It never patches those assembled Windows core files. Reapplying the same
 release is safe. UNAPPLY.CMD restores the media driver; it does not uninstall

@@ -1,6 +1,5 @@
 # W9XLFN
 
-Run build.cmd for both images. Publish the full set using tools/publish-addons.cmd.
-
-- [386](386/README.md)
-- [dll](dll/README.md)
+Build the [Win9x VxD](386/README.md) with build.cmd.
+The VDMBOOT provider handles its DOS requests. The legacy VDD and its
+tests are in the [retirement archive](../../../../docs/etc/evidence/t521-retired-drivers.zip).

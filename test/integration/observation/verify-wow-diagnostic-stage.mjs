@@ -5,7 +5,7 @@ import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, write
 
 const { BuildRoot } = fixtureOptions(['BuildRoot']);
 const root = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
-const release = path.join(repo, 'assets/release');
+const release = path.join(repo, 'assets/release/core');
 const cache = path.join(repo, 'build/.ninja/msvc-x86-release');
 const worker = path.join(cache, 'worker'), wow = path.join(cache, 'wow32');
 const tool = path.join(repo, 'build/.ninja/build-tools/prepare-wow-diagnostic.cmd');
@@ -19,7 +19,7 @@ async function run(name, args, success) {
     cases.push({ name, command, ...result });
     assert.equal(result.exit === 0, success, 'Unexpected stage result: ' + name);
 }
-const manifestPath = path.join(release, 'release-manifest.json');
+const manifestPath = path.join(release, 'manifest.json');
 const manifestHash = hashFile(manifestPath);
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 assert(manifest.length, 'Empty release manifest');
@@ -42,11 +42,11 @@ assert.equal(hashFile(prepared), before);
 await run('unsupported', [at('unsupported'), release, worker, wow, path.join(release, 'run16.exe')], false);
 assert(!fs.existsSync(at('unsupported')));
 fs.mkdirSync(at('invalid'));
-fs.writeFileSync(at('invalid/' + 'release-manifest.json'), '[]');
+fs.writeFileSync(at('invalid/' + 'manifest.json'), '[]');
 await run('invalid-manifest', [at('rejected'), at('invalid'), worker, wow], false);
 assert(!fs.existsSync(at('rejected/prepared.txt')));
 fs.mkdirSync(at('mismatch'));
-fs.copyFileSync(manifestPath, at('mismatch/release-manifest.json'), fs.constants.COPYFILE_EXCL);
+fs.copyFileSync(manifestPath, at('mismatch/manifest.json'), fs.constants.COPYFILE_EXCL);
 for (const { Name } of manifest) fs.writeFileSync(at('mismatch/' + Name), 'wrong test image', { flag: 'wx' });
 await run('mismatch', [at('bad-hash'), at('mismatch'), worker, wow], false);
 assert(!fs.existsSync(at('bad-hash/WINNT')));

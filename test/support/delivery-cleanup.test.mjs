@@ -47,11 +47,11 @@ function prepareCheckout(cwd, slot) {
         if (value('--runtime-root').endsWith('/winnt')) {
             const bin = value('--runtime-root') + '/system32/';
             assert(fs.existsSync(bin + 'COMMAND.COM'));
-            assert.equal(value('--build-cache'), 'assets/release');
-            const images = JSON.parse(fs.readFileSync('assets/release/product-system32-manifest.json'));
+            assert.equal(value('--build-cache'), 'assets/release/core');
+            const images = JSON.parse(fs.readFileSync('assets/release/core/manifest.json'));
             assert.equal(images.length, 13);
             for (const {Name} of images)
-                assert.deepEqual(fs.readFileSync('assets/release/'+Name), fs.readFileSync(bin+Name));
+                assert.deepEqual(fs.readFileSync('assets/release/core/'+Name), fs.readFileSync(bin+Name));
             assert(!fs.existsSync(value('--runtime-root')+'/../cache'));
             assert.deepEqual(fs.readFileSync(value('--native-launcher')), fs.readFileSync(bin + 'run16.exe'));
         }
@@ -76,7 +76,7 @@ function prepareCheckout(cwd, slot) {
 function prepareSelection(cwd) {
     // Distinct bytes per image detect swapped or missing copies.
     const runtime = testMedia('WINNT');
-    const release = path.join(cwd, 'assets/release');
+    const release = path.join(cwd, 'assets/release/core');
     fs.mkdirSync(release, {recursive:true});
     const stage = (name, data = name) => fs.writeFileSync(path.join(release, name), data, {flag:'wx'});
     const images = JSON.parse(fs.readFileSync(path.join(runtime, 'product-system32-manifest.json')));
@@ -86,14 +86,17 @@ function prepareSelection(cwd) {
         row.Sha256 = hashBytes(row.Name);
     }
     const manifest = JSON.stringify(images);
-    stage('release-manifest.json', manifest);
-    stage('product-system32-manifest.json', manifest);
+    stage('manifest.json', manifest);
     stage('nthook32-LICENSE.txt', 'license');
-    function addon(file) {
-        stage(file);
-        return [{file, sha256: hashBytes(file)}];
+    for (const [dir, names] of [['drivers',['test.sys']],['tools',['tool.exe']],['vdmboot',['VDMBOOT.COM','VDMFAT.DLL']]]) {
+        const folder = '../addon.' + dir + '/';
+        fs.mkdirSync(path.join(release, folder));
+        const rows = names.map(file => {
+            stage(folder + file, file);
+            return {file, sha256:hashBytes(file)};
+        });
+        stage(folder + 'manifest.json',JSON.stringify({schema:1,[dir === 'tools' ? 'utilities':'drivers']:rows}));
     }
-    stage('addon-manifest.json', JSON.stringify({drivers: addon('test.sys'), utilities: addon('tool.exe')}));
     write(path.join(cwd, 'WINNT/system32/COMMAND.COM'), 'command');
     write(path.join(cwd, 'selection.cmake'), `
         cmake_minimum_required(VERSION 4.4.1)

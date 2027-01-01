@@ -17,7 +17,7 @@ exit /b %RC%
 if not exist SETUP.EXE exit /b 2
 for /f "delims=" %%F in ('dir /b /al 2^>nul') do exit /b 2
 set "PROFILE="
-for /f %%H in ('call "%BIN%\HASH.EXE" "SETUP.EXE"') do (
+for /f %%H in ('call "%BIN%\addon.tools\HASH.EXE" "SETUP.EXE"') do (
     if /i %%H==fe998ae116b5549c93c6f25cf6be39b62c1f1b5757a35d2860c0170cc9990c45 set "PROFILE=30"
     if /i %%H==dd5a9288a0267d0476da5b7697963708b27611b10134410496025d6e4f1fd7cb set "PROFILE=31"
     if /i %%H==8e3b3fd7436464e9a98e922e2faac1648e46dfaf1cfd079d5693e34e517a3014 set "PROFILE=32"
@@ -51,30 +51,30 @@ call :clear ORIGINAL TEMPLATE
 exit /b 4
 
 :prepare
-for %%F in (%ADD%) do copy /b "%BIN%\%%F" PATCH\ >nul || exit /b 3
+for %%F in (%ADD%) do copy /b "%BIN%\addon.drivers\%%F" PATCH\ >nul || exit /b 3
 if "%PROFILE%"=="30" (
-    "%BIN%\INI.EXE" SETUP.INF PATCH\SETUP.INF insert-after 4:WIN386.EXE 4:INSIGNIA.386 4:MLTITASK.386 || exit /b 4
+    "%BIN%\addon.tools\INI.EXE" SETUP.INF PATCH\SETUP.INF insert-after 4:WIN386.EXE 4:INSIGNIA.386 4:MLTITASK.386 || exit /b 4
 ) else (
-    "%BIN%\INI.EXE" SETUP.INF PATCH\SETUP.INF insert-after [windows.system.386] "    1:INSIGNIA.386" "    1:MLTITASK.386" || exit /b 4
+    "%BIN%\addon.tools\INI.EXE" SETUP.INF PATCH\SETUP.INF insert-after [windows.system.386] "    1:INSIGNIA.386" "    1:MLTITASK.386" || exit /b 4
 )
 if "%PROFILE%"=="32" (
-    copy /b "%BIN%\MOUSE.DRV" PATCH\ >nul || exit /b 4
+    copy /b "%BIN%\addon.drivers\MOUSE.DRV" PATCH\ >nul || exit /b 4
     copy /b %SYS% PATCH\ORIGINAL >nul || exit /b 4
 ) else (
-    "%BIN%\SZDD.EXE" "%BIN%\MOUSE.DRV" PATCH\%MOUSE% || exit /b 4
+    "%BIN%\addon.tools\SZDD.EXE" "%BIN%\addon.drivers\MOUSE.DRV" PATCH\%MOUSE% || exit /b 4
     "%SystemRoot%\System32\expand.exe" %SYS% PATCH\ORIGINAL >nul || exit /b 4
 )
-"%BIN%\INI.EXE" PATCH\ORIGINAL PATCH\TEMPLATE insert-after [386Enh] device=INSIGNIA.386 device=MLTITASK.386 || exit /b 4
+"%BIN%\addon.tools\INI.EXE" PATCH\ORIGINAL PATCH\TEMPLATE insert-after [386Enh] device=INSIGNIA.386 device=MLTITASK.386 || exit /b 4
 if "%PROFILE%"=="32" (
     copy /b PATCH\TEMPLATE PATCH\%SYS% >nul || exit /b 4
 ) else (
-    "%BIN%\SZDD.EXE" PATCH\TEMPLATE PATCH\%SYS% || exit /b 4
+    "%BIN%\addon.tools\SZDD.EXE" PATCH\TEMPLATE PATCH\%SYS% || exit /b 4
 )
 del PATCH\ORIGINAL PATCH\TEMPLATE
 exit /b 0
 
 :receipt
-for %%F in (%EDIT% %ADD% SETUP.INF.BAK %SYS%.BAK %MOUSE%.BAK) do "%BIN%\HASH.EXE" %%F || exit /b 4
+for %%F in (%EDIT% %ADD% SETUP.INF.BAK %SYS%.BAK %MOUSE%.BAK) do "%BIN%\addon.tools\HASH.EXE" %%F || exit /b 4
 exit /b 0
 
 :undo

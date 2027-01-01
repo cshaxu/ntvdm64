@@ -7,7 +7,8 @@ stays on the isolated desktop, including visible-mode observers.
 Tool source and operator scripts live here. Generated objects, listings,
 logs and probes belong under repository build/. Independently compiled
 add-on utilities and drivers are published under assets/release, with
-source and output identity in addon-manifest.json. Host publication also installs VDMBOOT.COM and
+one manifest.json per directory. Host binaries and the hook license live in core.
+Drivers, utilities and boot images live in addon.drivers, addon.tools and addon.vdmboot. Host publication also installs VDMBOOT.COM and
 VDMFAT.DLL into SYSTEM32 as a pair. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
@@ -247,7 +248,7 @@ with `tools\delivery.cmd inspect ID` and pass its exact InventorySha256 to
 The project-owned native/driver sources are indexed in
 [src/addon](../src/addon/README.md). Scripts consume released components;
 PIF/HASH documentation belongs with those source components. The original
-SETVER.EXE is retained once in assets/release and shared by the setup packages.
+SETVER.EXE is retained in assets and shared by the setup packages.
 These operator workflows do not authorize changes to original supplied media
 or recompilation of original Microsoft guests; apply the
 [source policy](../docs/etc/operations/policy/source-policy.md).

@@ -8,7 +8,7 @@ import { scratchDirectory, buildOwnedPath, repo } from '../../support/fixture-pr
 
 import { inspectPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
-const ini = path.join(repo, 'assets/release/INI.EXE');
+const ini = path.join(repo, 'assets/release/addon.tools/INI.EXE');
 
 function execute(args) {
     const result = spawnSync(ini, args, { encoding: 'latin1', timeout: 10000 });

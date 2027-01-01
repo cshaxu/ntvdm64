@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 import { shortPattern } from '../../support/output-path.mjs';
 import { configureWindows, dlls, drivers } from '../boot-media/win9x-handoff.mjs';
 import { prepareSound, installSound } from './win95-sound.mjs';
@@ -70,7 +71,8 @@ await withEvidence('win9x',RunRoot,async logs=>{
         const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
         fs.mkdirSync(c,{recursive:true});
         const addon=name=>{
-            const root=BootRoot||release;
+            if(!BootRoot)return addonPath(release,name);
+            const root=BootRoot;
             const dir=path.join(root,name.split('.')[0].toLowerCase());
             return path.join(fs.existsSync(dir)?dir:root,name);
         };
@@ -83,7 +85,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
         if(SoundInstall||LfnPair)fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE='+cwd[0].toUpperCase()+'\r\n');
         if (Installed) {
             // A continuation gets a fresh host directory. Never repair the guest here.
-            for (const file of dlls) fs.copyFileSync(path.join(release,file),path.join(cwd,file));
+            for (const file of dlls) fs.copyFileSync(addonPath(release,file),path.join(cwd,file));
         }
         if(SoundInstall)prepareSound(c);
         if(LfnPair)preparePair(c,cwd,logs);
@@ -166,7 +168,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
             if (!Installed) {
                 configureWindows(cwd,path.join(c,'KIT'),c,'C:\\WINDOWS');
                 for (const file of drivers)
-                    assert.equal(hashFile(path.join(c,'WINDOWS/SYSTEM',file)),hashFile(path.join(release,file)),file);
+                    assert.equal(hashFile(path.join(c,'WINDOWS/SYSTEM',file)),hashFile(addonPath(release,file)),file);
             }
             fs.cpSync(c,path.join(logs,'installed'),{recursive:true,preserveTimestamps:true});
             console.log('PASS Setup restart');

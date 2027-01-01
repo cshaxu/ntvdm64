@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hashBytes, hashFile, repo } from '../../support/fixture-process.mjs';
 
-const release = path.join(repo, 'assets/release');
-const manifestFile = path.join(release,'addon-manifest.json');
+const release = path.join(repo, 'assets/release/addon.drivers');
+const manifestFile = path.join(release,'manifest.json');
 const targets = new Map([
-    ['w9xlfn.386', 'w9xlfn'], ['w9xlfn.dll', 'w9xlfn-vdd'],
+    ['w9xlfn.386', 'w9xlfn'],
     ['w9xtimer.386', 'w9xtimer'], ['w9xtimer.dll', 'w9xtimer-vdd']
 ]);
 

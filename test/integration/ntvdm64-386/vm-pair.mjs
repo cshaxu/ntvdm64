@@ -63,7 +63,7 @@ export async function prepareEditorGrid(session) {
             '@VM_PAIR_READY@', patch('PAIR.KEY'), '@VM_ROLE@', role, '--env', 'ROLE=' + role,
             '--env', 'ROUND=0', '--env', 'PATH=' + search, '@VM_ORDER_COMMAND@', command, '@VM_DIRECTORY@', directory],
             'bind-' + role);
-        await run(path.join(repo, 'assets/release/PIF.EXE'), ['create', patch(role + '.PIF'), '--title', 'VM identity ' + role,
+        await run(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['create', patch(role + '.PIF'), '--title', 'VM identity ' + role,
             '--program', program, '--directory', directory, '--arguments', '', '--config', '', '--autoexec', '',
             '--close-on-exit', '--w386-flags', '0x21002', '--min-memory', '128', '--max-memory', '640'], 'pif-' + role);
     }

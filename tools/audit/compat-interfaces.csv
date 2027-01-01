@@ -62,7 +62,7 @@ src/compat/xp-abi/ntcsrmsg.h,xp-abi,src/common/base-srv/base_command.c
 src/compat/xp-abi/ntcsrsrv.h,xp-abi,src/compat/base/base_process_interface.h
 src/compat/xp-abi/ntddvdm.h,xp-abi,src/mvdm-host/softpc.new/host/src/nt_lpt.c
 src/compat/xp-abi/ntexapi.h,xp-abi,src/mvdm-host/softpc.new/host/src/nt_eoi.c
-src/compat/xp-abi/ntioapi.h,xp-abi,src/addon/win9x-drv/w9xlfn/dll/dem-local.c
+src/compat/xp-abi/ntioapi.h,xp-abi,test/compat/xp-abi/ntioapi_native_test.c
 src/compat/xp-abi/ntlpcapi.h,xp-abi,src/common/base-srv/base_command.c
 src/compat/xp-abi/ntpsapi_wow32.h,xp-abi,src/mvdm-host/wow32/precomp.h
 src/compat/xp-abi/ntrtl.h,xp-abi,src/mvdm-host/dbg/dbg.c

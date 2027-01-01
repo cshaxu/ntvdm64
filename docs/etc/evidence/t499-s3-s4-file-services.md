@@ -57,7 +57,7 @@ about filesystem filters, media latency or exclusive CPU cost.
    The second attempts cost 1.07 ms. All 50 extra provider attempts in
    win5P also returned 2 after 2, costing 1.13 ms. Preserve permission
    fallback. Counting retries alone overstates potential gains.
-4. **Defer LFN parent reuse.** [rename_request](../../../src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c)
+4. **Defer LFN parent reuse.** [rename_request](t521-retired-drivers.zip)
    opens destination parent, source parent and source. Both parents were
    C drive root for all 100 loop renames. Together the 300 opens took
    7.51 ms of 64.25 ms. Reusing one parent could save only part of this.

@@ -1,7 +1,7 @@
 # Directory boot for original DOS kernels
 
 Host delivery installs VDMBOOT.COM and the x86 VDMFAT.DLL beside
-RUN16.EXE in SYSTEM32 and publishes the same pair in assets/release.
+RUN16.EXE in SYSTEM32 and publishes the same pair in assets/release/addon.vdmboot.
 Keep SYSTEM32 on the host PATH. The addon publisher alone refreshes the
 repository artifacts. Use host delivery to update the installed runtime.
 

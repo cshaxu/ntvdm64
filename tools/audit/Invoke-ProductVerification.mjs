@@ -177,9 +177,9 @@ function prepared(stage) {
 
 async function prepareDelivery() {
     if (standalone) {
-        assert.equal(cache, release);
+        assert.equal(cache, path.join(release, 'core'));
         assert.equal(sourceRuntime.toLowerCase(), path.join(process.env.NTVDM_TEMP, 'winnt').toLowerCase());
-        assert.equal(fs.realpathSync(NativeHook64), path.join(release, 'nthook64.dll'));
+        assert.equal(fs.realpathSync(NativeHook64), path.join(release, 'core', 'nthook64.dll'));
     } else assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
     const inputs = await prepareFixtures();
@@ -204,7 +204,7 @@ for (const [key, name] of nativeOptions) {
     if (options[key]) {
         assert(precedingNative, key + ' requires the preceding native build input');
         const input = standalone ? fs.realpathSync(options[key]) : insideBuild(options[key]);
-        if (standalone) assert.equal(input, path.join(release, name));
+        if (standalone) assert.equal(input, path.join(release, 'core', name));
         native.set(name, input);
     }
     precedingNative = options[key];

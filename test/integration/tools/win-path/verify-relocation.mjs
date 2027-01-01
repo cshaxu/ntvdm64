@@ -249,7 +249,7 @@ function packages() {
     for (const version of ['30', '31', '32', '95']) {
         const packageHome = at('package' + version);
         const packageDir = path.join(packageHome, 'tools/win-path');
-        const release = path.join(packageHome, 'assets/release');
+        const release = path.join(packageHome, 'assets/release/addon.tools');
         fs.mkdirSync(packageDir, { recursive: true });
         fs.mkdirSync(release, { recursive: true });
         for (const name of ['APPLY.CMD', 'UNAPPLY.CMD']) fs.copyFileSync(path.join(repo, 'tools/win-path', name), path.join(packageDir, name));

@@ -50,7 +50,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert(!/\s/.test(out), 'Observer evidence path must be short and whitespace-free');
     const inspector = CaptureWindows || SurfaceObserver || CloseSerialWarning ? await buildWindowInspector(out) : undefined;
     const pifLog = path.join(out, 'launch-pif.txt');
-    const pifResult = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['show', pif], {
+    const pifResult = await runOwned(path.join(repo, 'assets/release/addon.tools/PIF.EXE'), ['show', pif], {
         stdout: pifLog, timeout: 10000
     });
     assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
@@ -60,10 +60,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     if (Windows95) {
         const startup = fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii').trim().split(/\r?\n/);
         const pending = fs.existsSync(path.join(install, 'WININIT.INI'));
-        const setter = path.join(guestPatch, 'NLSSET.COM') + ' ';
-        assert(startup[1].startsWith(setter));
-        assert.match(startup[1].slice(setter.length), /^[1-9][0-9]* [1-9][0-9]*$/);
-        assert.deepEqual(startup.slice(2), ['if errorlevel 1 goto end',
+        assert.deepEqual(startup.slice(1), [
             ...(pending ? [path.join(install, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
             path.join(install, 'WIN.COM'), ':end']);
     }

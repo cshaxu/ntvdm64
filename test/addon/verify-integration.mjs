@@ -6,7 +6,7 @@ import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../supp
 
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const bin = path.join(repo, 'assets/release');
+const bin = path.join(repo, 'assets/release/addon.tools');
 const system = path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
 const inputs = ['SYSTEM.DAT', 'USER.DAT'];
 const original = inputs.map(file => hashFile(path.join(system, file)));

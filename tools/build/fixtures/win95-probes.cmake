@@ -58,25 +58,3 @@ endforeach()
 add_custom_target(win95-probes DEPENDS ${win95_images})
 
 # Host-side test VDDs only; no product or release dependencies.
-set(lfn_unavailable_images)
-foreach(kind IN ITEMS missing-init init-failed)
-  set(target lfn-vdd-${kind})
-  set(output "${CMAKE_BINARY_DIR}/${target}/W9XLFN.DLL")
-  add_library(${target}-object OBJECT EXCLUDE_FROM_ALL
-    "${NTVDM_REPO}/test/integration/lfncmp95/vdd-unavailable.c")
-  target_compile_options(${target}-object PRIVATE /TC /O1 /Oi /GS- /Zl /W4 /WX /wd4191)
-  set(exports /EXPORT:LfnDispatch=_LfnDispatch@0)
-  if(kind STREQUAL "missing-init")
-    target_compile_definitions(${target}-object PRIVATE LFN_TEST_MISSING_INIT)
-  else()
-    list(APPEND exports /EXPORT:LfnInit=_LfnInit@0)
-  endif()
-  file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/${target}")
-  add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /dll /noentry /nodefaultlib /machine:x86
-      "/out:${output}" ${exports} $<TARGET_OBJECTS:${target}-object> kernel32.lib
-    DEPENDS ${target}-object $<TARGET_OBJECTS:${target}-object>
-    COMMAND_EXPAND_LISTS VERBATIM)
-  list(APPEND lfn_unavailable_images "${output}")
-endforeach()
-add_custom_target(lfn-vdd-unavailable DEPENDS ${lfn_unavailable_images})

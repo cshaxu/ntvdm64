@@ -1,7 +1,7 @@
 Windows 1.01 NTVDM installer patch
 
 1. Run PATCH\SETUP.CMD from CMD. APPLY.CMD has already preserved the media
-   root MOUSE.DRV as MOUSE.DRV.BAK and installed assets\release\MOUSE.DRV at the
+   root MOUSE.DRV as MOUSE.DRV.BAK and installed assets\release\addon.drivers\MOUSE.DRV at the
    original MOUSE.DRV path. SETUP.CMD creates transient launch settings and
    starts original SETUP.EXE through run16.
 2. In original Setup choose the real installation directory. Choose Microsoft

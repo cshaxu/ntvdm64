@@ -13,7 +13,7 @@ Host VDD DLLs and native installation utilities execute outside the guest.
 | Component | Sources and output | tools/build-addon.cmd target |
 | --- | --- | --- |
 | [Directory boot](vdmboot/README.md) | VDMBOOT.COM and VDMFAT.DLL | vdmboot |
-| [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 and W9XLFN.DLL | w9xlfn, w9xlfn-vdd |
+| [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 | w9xlfn |
 | [w9xtimer](win9x-drv/w9xtimer/README.md) | W9XTIMER.386 and W9XTIMER.DLL | w9xtimer, w9xtimer-vdd |
 | insignia-386 | insignia.asm → insignia.386 | insignia |
 | mltitask-386 | mltitask.asm → mltitask.386 | mltitask |
@@ -21,8 +21,6 @@ Host VDD DLLs and native installation utilities execute outside the guest.
 | grp | grp.c → GRP.EXE | grp |
 | cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | cab |
 | hash | hash.c → HASH.EXE | hash |
-| [locale](tools-exe/locale/) | locale.c -> LOCALE.EXE (explicit locale query) | locale |
-| [nlsset](tools-com/nlsset-com/) | nlsset.asm -> NLSSET.COM (DOS country and active codepage) | nlsset |
 | ini | ini.c → INI.EXE | ini |
 | lnk | lnk.c → LNK.EXE | lnk |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | mouse |
@@ -59,8 +57,8 @@ sources in [test](test/) produce [DOS test assets](../../assets/test/)
 outside the product graph. Follow the [refresh instructions](../../test/README.md#dos-test-payloads)
 when changing them or the mouse source they include.
 
-Publish through `tools/publish-addons.cmd`. The canonical
-assets/release/addon-manifest.json owns source paths, output hashes and driver
+Publish through `tools/publish-addons.cmd`. Each addon directory under
+assets/release has a manifest.json recording source paths, output hashes and driver
 acceptance. User tools consume these release files; they do not carry a
 second project-produced binary copy. Offline patchers act only on explicitly
 selected recoverable copies. Their presence is not a general Win95 support

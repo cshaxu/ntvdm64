@@ -69,7 +69,7 @@ export function register(context) {
                 {timeout:900000}),'dos-'+id))),{group:true}));
     }
 
-    if(paths) paths.push(task('links',()=>verifyLinks(release,report('relocate-link'))));
+    if(paths) paths.push(task('links',()=>verifyLinks(release+'/addon.tools',report('relocate-link'))));
     for(const [name,dependsOn] of groups) work.push(gate(name,()=>{},{dependsOn}));
     return join(work);
 }

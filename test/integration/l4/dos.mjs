@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,13 +36,13 @@ async function run(id, stage, bin, _, empty, processPid) {
     fs.mkdirSync(cwd);
     const home = files(cwd);
     for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
+        const source = addonPath(input.BootRoot, name);
         if (kernels.has(id)) {
             assert(!home.has(name));
-            assert.equal(hashFile(path.join(bin,name)),hashFile(path.join(input.BootRoot,name)));
+            assert.equal(hashFile(path.join(bin,name)),hashFile(source));
             continue;
         }
-        const direct = path.join(input.BootRoot, name);
-        home.copy(fs.existsSync(direct) ? direct : path.join(input.BootRoot, path.parse(name).name, name), name);
+        home.copy(source, name);
     }
     const volumes = [];
     function disk(name, version = '622') {

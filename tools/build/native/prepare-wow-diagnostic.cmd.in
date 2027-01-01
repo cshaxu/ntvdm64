@@ -30,8 +30,8 @@ if not exist "%diagnostic%" exit /b 2
 if not exist "%diagnostic%.map" exit /b 2
 :prepare
 mkdir "%output%" || exit /b 1
-set "hash=%repo%\assets\release\HASH.EXE"
-"@CMAKE_COMMAND@" "-DINPUT=%images%\release-manifest.json" "-DOUTPUT=%output%\images.rows" -P "%repo%\tools\build\native\package-manifest.cmake"
+set "hash=%repo%\assets\release\addon.tools\HASH.EXE"
+"@CMAKE_COMMAND@" "-DINPUT=%images%\manifest.json" "-DOUTPUT=%output%\images.rows" -P "%repo%\tools\build\native\package-manifest.cmake"
 if errorlevel 1 goto fail
 for /f "usebackq tokens=1-3" %%A in ("%output%\images.rows") do (
  call :check "%images%\%%A" "%%C"
@@ -57,7 +57,7 @@ if defined wow copy /b "%wow%\wow32.dll.map" "%output%\WINNT\system32\wow32.dll.
 if errorlevel 1 goto fail
 if not defined diagnostic (
   rem Only the unmodified release can carry its verified manifest into a fresh runtime stage.
-  copy /b /y "%images%\release-manifest.json" "%output%\WINNT\product-system32-manifest.json" >nul || goto fail
+  copy /b /y "%images%\manifest.json" "%output%\WINNT\product-system32-manifest.json" >nul || goto fail
   goto done
 )
 copy /b /y "%diagnostic%" "%output%\WINNT\system32\%name%" >nul || goto fail

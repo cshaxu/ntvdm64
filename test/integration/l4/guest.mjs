@@ -1,3 +1,4 @@
+import { addonPath } from '../../support/release-path.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const args=fixtureOptions(['Observer','PackageRoot','BootRoot','Version','RunRoo
 const {Observer:observer,Version:version,Mode:mode,Installed:source}=args;
 assert(['30','31','32'].includes(version));
 assert(source ? mode && !args.DosRoot : args.DosRoot && !mode);
-const addon=leaf=>path.join(args.BootRoot,leaf);
+const addon=leaf=>addonPath(args.BootRoot,leaf);
 
 async function session(logs,stage,bin,frontendPid,trace) {
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');

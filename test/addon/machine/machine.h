@@ -39,7 +39,6 @@ void run_mltitask(machine_bytes payload);
 void run_tmrcmp(machine_bytes payload);
 void run_lfncmp(machine_bytes payload);
 void run_jft_vxd(machine_bytes payload);
-void run_nlsset(machine_bytes payload);
 void run_vdmboot(machine_bytes payload);
 void run_pehook(machine_bytes payload);
 #endif
