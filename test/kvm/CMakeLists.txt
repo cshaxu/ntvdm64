@@ -20,6 +20,10 @@ endif()
 
 set(SHARED_KVM_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/kvm/name_policy.cmake")
+if(NOT DEFINED LIB_CHECK_OPTIONS)
+    lib_test_policies("${kvm_test_layers}")
+endif()
 
 lib_test_register(kvm base/kvm_component_contract kvm-base)
 lib_test_register(kvm base/kvm_mailbox_selection kvm-base)
@@ -69,26 +73,19 @@ foreach(owner IN LISTS owners)
     endforeach()
 endforeach()
 
-add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
+add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=kvm"
     "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
 add_test(NAME kvm.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_manifest.cmake")
 foreach(check IN ITEMS corpus manifest)
-    add_test(NAME kvm.${check} COMMAND "${CMAKE_COMMAND}"
+    add_test(NAME kvm.${check} COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
         "-DKVM_ROOT=${KVM_ROOT}" -P "${KVM_ROOT}/verify_${check}.cmake")
 endforeach()
-add_test(NAME kvm.corpus-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DKVM_ROOT=${KVM_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_corpus_selftest.cmake")
-add_test(NAME kvm.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/test_boundaries_selftest.cmake")
 set_tests_properties(kvm.test-boundaries kvm.test-manifest
-    kvm.corpus kvm.manifest kvm.corpus-selftest
-    kvm.test-boundaries-selftest PROPERTIES LABELS "unit;kvm" TIMEOUT 60)
+    kvm.corpus kvm.manifest PROPERTIES LABELS "unit;kvm" TIMEOUT 60)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 lib_test_verify_registration(kvm)
 add_custom_target(shared-kvm-tests DEPENDS ${SHARED_KVM_TEST_TARGETS})

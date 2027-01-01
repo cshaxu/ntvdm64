@@ -82,22 +82,11 @@ export function publishedCTestPlan(proof, architecture, cache, tree, includesOwn
 
 // Audited source checks only. Do not normalize any product or compiler path.
 const sourceChecks = new Set([
-    'lib.test-boundaries', 'lib.test-boundaries-selftest', 'lib.test-registration',
-    'lib.types-layout', 'lib.test-manifest', 'lib.manifest', 'lib.linux-build-contract',
-    'lib.types-layout-selftest',
-    'lib.test-types-boundary-selftest', 'kvm.test-boundaries',
-    'kvm.test-manifest', 'kvm.corpus', 'kvm.manifest', 'kvm.corpus-selftest',
-    'kvm.test-boundaries-selftest'
-]);
-
-const dagInputs = new Map([
-    ['lib.component-dag-forbidden-include', 'forbidden_include'],
-    ['lib.component-dag-relative-include', 'forbidden_relative_include'],
-    ['lib.component-dag-unknown-include', 'unknown']
+    'lib.test-boundaries', 'lib.types-layout', 'lib.test-manifest', 'lib.manifest', 'lib.linux-build-contract',
+    'kvm.test-boundaries', 'kvm.test-manifest', 'kvm.corpus', 'kvm.manifest'
 ]);
 
 function sourceKey({tree, registrations}, {name, command, properties}) {
-    if (dagInputs.has(name) && command[1] !== '-Dfixture=' + dagInputs.get(name)) return;
     const prefix = tree.replaceAll('\\', '/') + '/';
     const scratch = value => value.startsWith(prefix) ? '@scratch/' + value.slice(prefix.length) : value;
     return JSON.stringify([registrations.get(name), command.map(arg =>
@@ -110,7 +99,7 @@ export function shareSourceChecks(first, second) {
     const shared = [];
     for (const test of second.tests) {
         const {name, command} = test;
-        if (!(sourceChecks.has(name) || dagInputs.has(name)) || !first.parallel.has(name) || !second.parallel.has(name) ||
+        if (!sourceChecks.has(name) || !first.parallel.has(name) || !second.parallel.has(name) ||
             command.at(-2) !== '-P' || !/(^|[\\/])cmake\.exe$/i.test(command[0])) continue;
         const key = sourceKey(first, originals.get(name));
         if (!key || key !== sourceKey(second, test)) continue;
@@ -132,19 +121,13 @@ export function sourceProofInputs(plan, shared, cmake) {
     for (const test of plan.tests) {
         const {name, command, properties} = test;
         if (!shared.includes(name)) continue;
-        if (!(sourceChecks.has(name) || dagInputs.has(name)) || !plan.parallel.has(name) ||
+        if (!sourceChecks.has(name) || !plan.parallel.has(name) ||
             path.resolve(command[0]).toLowerCase() !== path.resolve(cmake).toLowerCase() ||
             command.at(-2) !== '-P' || !insideSource(command.at(-1)) ||
             properties.some(p => p.name.startsWith('ENVIRONMENT'))) return;
         for (const arg of command.slice(1, -2)) {
-            if (dagInputs.has(name) && arg === command[1]) continue;
-            if (/^-D(TEST_LAYER=(lib|kvm)|LIBRARY_EXPECTED_ERROR:STRING=.*)$/.test(arg)) continue;
-            if (name === 'lib.types-layout-selftest') {
-                if (/^-Dtypes_groups_(linux|win32)=[a-z0-9_]+(;[a-z0-9_]+)*$/.test(arg)) continue;
-                const providers = /^-Dproviders_(linux|win32)=(.+)$/.exec(arg);
-                if (providers && providers[2].split(';').every(file =>
-                    /^base\/(?:(?:linux|win32)\/)?[a-z0-9_]+\.c$/.test(file))) continue;
-            }
+            if (/^-DTEST_LAYER=(lib|kvm)$/.test(arg)) continue;
+            if (arg === '-DLIB_SYMBOL_POLICIES=' || arg === '-DLIB_PROVIDER_EXCLUSIONS=') continue;
             const pathArg = /^-D([A-Z_]+)(?::PATH|:FILEPATH)?=(.+)$/.exec(arg);
             if (!pathArg) return;
             const [, field, value] = pathArg;

@@ -554,8 +554,8 @@ lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **stream)
         status = lib_audio_pcm_platform_stream_cancel_wait((*stream)->platform);
         if (status != LIB_STATUS_OK) return status;
         (void)lib_base_sync_event_signal((*stream)->wake);
-        status = lib_base_sync_task_destroy((*stream)->worker);
-        if (status != LIB_STATUS_OK) return status;
+        if (lib_base_sync_task_reap((*stream)->worker, LIB_TRUE) == LIB_STATUS_INTERNAL_ERROR)
+            return LIB_STATUS_IO_ERROR;
         (*stream)->worker = LIB_NULL;
     }
     status = lib_audio_pcm_platform_stream_destroy(&(*stream)->platform);

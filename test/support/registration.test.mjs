@@ -175,20 +175,16 @@ test('CTest registration materializes only selected build contracts', t => {
     }
 });
 
-test('source checks share only identical DAG fixture selectors', () => {
-    const sourcePlan = (tree, name = 'lib.types-layout') => ({
-        tree, registrations: new Map([[name, 'lib']]), parallel: new Map([[name, 'lib']]),
-        tests: [{name, command: ['cmake.exe', '-DTEST_WORK_DIR=' + tree + '/work', '-P', 'layout.cmake'],
-            properties: [{name: 'WORKING_DIRECTORY', value: tree + '/tests'}]}]
+test('source checks share only matching boundary policies', () => {
+    const name = 'kvm.test-boundaries';
+    const plan = policy => ({
+        registrations: new Map([[name, 'kvm']]), parallel: new Map([[name, 'kvm']]), tree: 'build',
+        tests: [{name, command: ['cmake.exe', '-DLIB_SYMBOL_POLICIES=' + policy, '-P', 'verify_test_boundaries.cmake'],
+            properties: []}]
     });
-    const name = 'lib.component-dag-unknown-include';
-    const a = sourcePlan('x86', name), b = sourcePlan('x64', name);
-    for (const plan of [a,b]) plan.tests[0].command[1] = '-Dfixture=wrong';
-    assert.deepEqual(shareSourceChecks(a, b), []);
-    a.tests[0].command[1] = '-Dfixture=unknown';
-    assert.deepEqual(shareSourceChecks(a, b), []);
-    b.tests[0].command[1] = '-Dfixture=unknown';
-    assert.deepEqual(shareSourceChecks(a, b), [name]);
+    const policy = 'src/kvm/symbol_policy.cmake';
+    assert.deepEqual(shareSourceChecks(plan(policy), plan('')), []);
+    assert.deepEqual(shareSourceChecks(plan(policy), plan(policy)), [name]);
 });
 
 test('setup closes over guest imports and rechecks only the admitted runtime', t => {

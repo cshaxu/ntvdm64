@@ -131,3 +131,27 @@ Resolved 96 modules from the registered roots and literal imports.
 No references to retired runners in test, tools or src. Registration
 and plan checks passed 26/26. No product or active suite change after
 the P1 Large receipt. No additional publication.
+
+### S4 P4 shared import
+
+Owner requested an exact refresh after d98b636a92. SoftPC local main and
+remote main agreed at 1e4d8abb5cc34a9aef07f0544914ce23d3fe870e.
+Verified source file bytes against upstream Git blobs, checked all four
+manifests and compared the staged subtrees including modes.
+
+| Tree | Files | Git tree |
+| --- | ---: | --- |
+| src/lib | 123 | 61bbc722d9e00494c0ac8414c3e4400b5c25fb8a |
+| test/lib | 88 | b633ce4b24d82464c5eae56325c603db2ad419e3 |
+| src/kvm | 56 | 7d40c54737b880bb2d2bf7560aa6494d5f71dad7 |
+| test/kvm | 35 | 036cc8a54b84feefdc33836b9965ac8b4cd41054 |
+
+49 paths changed, +291/-1567 in the import. Upstream updates PCM worker
+retirement and its regression tests. Outside these trees refresh pins,
+remove nine retired CTest source check identities and account for the
+new policy arguments. Registration and plan tests passed 26/26.
+Production build and L0 preparation passed (124.827 s for test inputs).
+The first full L0 hit the 10 s hard stop. Traced retry unchanged passed
+with four slots. Base 1.478 s, L0 6.611 s, 25.126 slot seconds, complete
+8.443 s. Selected 1464, ran 1455, reused 9. No attribution of the first
+timeout to a particular test. No new release or integration run.

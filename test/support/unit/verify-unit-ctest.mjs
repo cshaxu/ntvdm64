@@ -32,11 +32,7 @@ function testFault(name, command) {
     const contract = name.replaceAll('_', ' ');
     const count = command.find(arg => arg.startsWith('-DFAULT_COUNT='));
     if (count) return contract + ': normal completion or injected lifetime failure (' + count.split('=')[1] + ' sites)';
-    if (command.at(-2) === '-P') {
-        if (/selftest|forbidden|component-dag-.*include|test-registration/.test(name))
-            return contract + ': invalid fixture accepted or required rejection diagnostic lost';
-        return contract + ': source membership, layout or dependency policy violation';
-    }
+    if (command.at(-2) === '-P') return contract + ': source membership, layout or dependency policy violation';
     return contract + ': native assertion failure, timeout or abnormal exit';
 }
 // Both graphs are independent. Keep one Ninja job per reserved slot and

@@ -2,28 +2,28 @@
 
 ## Current Work
 
-**Active: M0 T520 S4** Private-drive cleanup complete.
+**Active: M0 T520 S4** Import SoftPC shared trees unchanged.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T520 S4 P3, Ordinary |
+| Identifier Mode | Numeric T520 S4 P4, Ordinary |
 | Candidate Proposal | [Drive retirement](../proposals/proposal-retire-host-drive-mapping-001.md) |
-| Original Owner Request | S2–S4, regression first, remove mapping, dual publish and Large. |
-| Admission And Approval | Owner approved S2–S4 after S1. |
-| Objective | Remove old runners and scratch. |
+| Original Owner Request | Import the four shared SoftPC trees verbatim. |
+| Admission And Approval | Owner requested this follow-up. |
+| Objective | Import SoftPC shared trees unchanged. |
 | Non-goals | No VDMBOOT, VDMFAT or user INI changes. |
-| Reference Baseline | S1 4c02159332. C1 zero, C2 1326/5553. |
-| Files And ABI Surface | Host, C2, tests, build graph. |
-| Applicable Rules | All project rules. |
-| Verification | Audit consumers and docs. |
-| Expected Markers | 23 groups, 26 checks pass. |
-| Asset Needs | Isolated package. |
-| Reporting Requirements | Production LOC, C1/C2, outcomes. |
-| Stop Conditions | Host mutation or expanded raw access. |
-| Exit Criteria | No old runners or scratch. |
-| Similar-Issue Sweep | CWD, command, OEM, SUBST, disk and fixtures. |
+| Reference Baseline | d98b636a92. |
+| Files And ABI Surface | Four trees and local CTest adapters. |
+| Applicable Rules | Execution, architecture, coding, source policy and documentation. |
+| Verification | Build, L0, exact tree identities. |
+| Expected Markers | Matching trees and passing L0. |
+| Asset Needs | Shared source and build inputs. |
+| Reporting Requirements | Source, tests and changes. |
+| Stop Conditions | Divergent upstream bytes. |
+| Exit Criteria | Matching trees and passing L0. |
+| Similar-Issue Sweep | Source proofs and test registration. |
 
 ## S3 Closure Record
 
