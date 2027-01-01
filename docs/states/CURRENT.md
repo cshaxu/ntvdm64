@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T520 S1** Audit host-side private drive mapping.
+**Active: M0 T520 S1** Drive audit complete. Implementation pending.
 
 ## Active Packet
 
@@ -10,8 +10,8 @@
 | --- | --- |
 | Identifier Mode | Numeric T520 S1 P1, Ordinary |
 | Candidate Proposal | [Retire host drive mapping](../proposals/proposal-retire-host-drive-mapping-001.md) |
-| Original Owner Request | Close T519 and admit the next queued task. |
-| Admission And Approval | Owner approved audit only. |
+| Original Owner Request | Admit the next queued task. |
+| Admission And Approval | [S1 findings](../proposals/proposal-retire-host-drive-mapping-001.md#s1-p1-audit-at-1207ce34a1). Audit only. |
 | Objective | Trace consumers and plan removal preserving default XP behavior. |
 | Non-goals | No code, user file, drive or VDMBOOT/VDMFAT changes. |
 | Reference Baseline | [T519 closure](../history/m0-t519-closure.md) at 7dce08bac2. |
