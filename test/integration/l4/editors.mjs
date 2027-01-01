@@ -8,21 +8,19 @@ import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-edito
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 import { checkDrivers } from './setup.mjs';
-import { modes, prepareCheck, readReady, runCheck } from './modes.mjs';
+import { prepareModes, prepareCheck, readReady, runCheck } from './modes.mjs';
 import { observeWin3 } from './observer.mjs';
 
-const suite = editorFixture(['30', '31', '32'], ['PriorMode']);
+const suite = editorFixture(['30', '31', '32']);
 const { version, observer } = suite;
 const auto = version === '30', multimedia = version === '31';
-const exclusive = fs.constants.COPYFILE_EXCL;
-const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n'), { flag: 'wx' });
+const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n'));
 
-function prepare({ c, win, addon, patch, InstallSource }) {
+function prepare({ c, win, addon, patch }) {
     requirePrivateDesktop(observer);
     guardProgramGroups(win);
-    for (const file of [patch('READY.BIN'), path.join(c, 'BOX.TXT'), path.join(c, 'RETURN.TXT')])
-        assert(!fs.existsSync(file), file);
-    fs.copyFileSync(path.join(repo, 'assets/test/dos/VX.COM'), path.join(c, 'VX.COM'), exclusive);
+    for (const name of ['BOX.TXT','RETURN.TXT']) fs.rmSync(path.join(c,name),{force:true});
+    fs.copyFileSync(path.join(repo, 'assets/test/dos/VX.COM'), path.join(c, 'VX.COM'));
     // DOS transfers to another batch file without CALL. Normal exits
     // need not scan the entire error decoder to find a trailing label.
     create(patch('DONE.BAT'), ['@echo CLOSED>%1.END', ...(auto ? ['@exit'] : [])]);
@@ -82,7 +80,7 @@ async function menu({ buttons, dx, dy, next, capture, send, document }) {
 }
 
 async function launch(session, play) {
-    const { c, win, patch, PriorMode } = session;
+    const { c, patch } = session;
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
     let checkGrid, last;
@@ -92,45 +90,24 @@ async function launch(session, play) {
         if (last) console.log('Win' + version, label, 'ms', Math.round(now - last));
         last = now;
     }
+    const exercise = prepareModes(session);
     if (multimedia) {
         checkGrid = await prepareEditorGrid(session);
-        prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
-            NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
-    } else if (PriorMode) {
-        fs.copyFileSync(path.join(win,'PROGMAN.INI'),disk('ORIGGRP.INI'),exclusive);
-    } else fs.copyFileSync(path.join(win, 'VMTEST.EXE'), disk('CHECK.EXE'), exclusive);
-
-    async function start(ui) {
+        prepareCheck(c, version, { BOOT_PATH: 'C:\\EBOOT.BIN', READY_PATH: 'C:\\EREADY.BIN',
+            NEXT: 'C:\\WINDOWS\\VMGRID.EXE' }, 'ENH.EXE');
+    }
+    mark('start');
+    await play({ observe: context => observeWin3({ ...context, async action(ui) {
+        mark('DOS ready');
+        await exercise(ui);
+        mark('prior modes');
         await ui.selectWindow(frame => frame.endsWith('C:\\>'));
-        mark('window ready');
         await ui.type('EDITORS.BAT');
         mark('enhanced command');
-        if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
-        await runCheck(ui, version);
-        assert(fs.statSync(swap).size > 0);
-    }
-    const run = action => {
-        mark('start');
-        return play({ observe: context => observeWin3({ ...context, async action(ui) {
-            mark('DOS ready');
-            await action(ui);
-            mark('desktop dispatch');
-        } }) });
-    };
-    if (PriorMode) {
-        await modes({c,version,mode:PriorMode,chain:true,
-            boot:exercise=>run(async ui=>{
-                await exercise(ui);
-                await ui.until('standard exit',async ()=>{
-                    if (!fs.existsSync(disk('STD.TXT'))) return false;
-                    const screen=await ui.screen();
-                    return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
-                });
-                mark('prior modes');
-                await start(ui);
-            })});
-    } else await run(start);
-
+        await runCheck(ui, version, false, multimedia ? '\\ENH.EXE' : 'VMTEST.EXE');
+        if (!auto) assert(fs.statSync(swap).size > 0);
+        mark('desktop dispatch');
+    } }) });
     const trace = session.output.stdout;
     assert.match(trace, /^result=exited\r?$/m);
     assert.equal(fs.readFileSync(disk('RETURN.TXT'), 'ascii').trim(), 'RETURNED');
@@ -143,7 +120,7 @@ async function launch(session, play) {
     const ready = readReady(patch('READY.BIN'), '3');
     if (multimedia) {
         checkGrid();
-        assert.deepEqual(readReady(disk('READY.BIN'), '3', true), ready);
+        assert.deepEqual(readReady(disk('EREADY.BIN'), '3', true), ready);
     }
 }
 
@@ -183,9 +160,7 @@ await runEditors({
         report('end',Date.now()-start);
     }, shell: 'C:\\COMMAND.COM',
     win3: true,
-    // The chained standard boot reads the untouched installation profile.
-    startup: {run:auto?'C:\\CHECK.EXE':'', saveAs:suite.PriorMode && 'EDITOR.INI'},
     menu: auto && menu,
-    mciAudio: multimedia, audioSource: path.join(suite.InstallSource,'AUDIO31'),
+    mciAudio: multimedia,
     mouseCount: 6, paintTimeout: 3000, timeout: 720000
 });

@@ -271,7 +271,7 @@ VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
 | --- | --- | --- |
 |  `assets/setups/msdos{330,500,622,700,710,800}.zip` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
 | `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit directly under Path, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
-| `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
+| `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, three Windows mode and editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 
 The 1.01 and 2.03 gates load PEHOOK16.EXE in a private installation copy
@@ -486,8 +486,11 @@ L4 unpacks ewin30, ewin31 and pwin32 from assets/setups and verifies
 in-place windows-setup media round trips around original SETUP on DOS 6.22. One
 installation per required version uses one execution slot. Its install
 receipt records time separately from the consuming gates. The overall
-elapsed time includes prerequisites. Each consumer uses a private copy
-or reads immutable files. L3 owns early Windows media reversal.
+elapsed time includes prerequisites. Cold runs add APPLY, UNAPPLY, APPLY
+and full Setup. Both paths then boot each writable C drive once in place.
+Windows 3.0 runs real, standard and enhanced modes. Windows 3.1 and Chinese
+3.2 run standard then enhanced. The 3.1 display variants, DDE, profile,
+audio and dual editors share the session. Keep normal Windows changes. L3 owns early Windows media reversal.
 
 `tools\test.cmd targeted ID "gate,gate"` accepts individual gate names.
 A filtered result does not count toward delivery. Product and Control
@@ -517,7 +520,7 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
 | dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit. Separate NTVWM terminal, GUI, x86 and x64 carrier checks |
 | basic-tools | Tool CLI and infrastructure. WINPATH updates standalone files and restores originals without booting a guest. |
-| win3-vdmboot-modes | Real and standard Windows modes on verified DOS 6.22 installations |
+| win30, win31, win32 windowed editors | Applicable Windows modes, returns to DOS 6.22 and enhanced dual editors |
 | win16-desktop | Shared WOW desktop and recovery during service loss |
 | win16-interop | WINOLDAP, x86 and x64 command batches, DOS stub and WOW callbacks |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |

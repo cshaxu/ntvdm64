@@ -1159,10 +1159,14 @@ Windows in the WINDOWS directory at the root of guest drive C. Use a
 DOS-accessible host volume distinct from guest C for the setup media.
 Use these exact host paths without intermediate slots or suffixes.
 Schedule conflicting users of a fixed path after its owner releases it.
-Keep guest-visible paths unchanged. Fixed names do not authorize reuse
-of prior installation results. L4 reuses each verified installation for
-boot and mode tests until its inputs or disk change. L1 exercises WINPATH
-with small standalone fixtures. It needs no installed Windows disk.
+Keep guest-visible paths unchanged. L4 cold preparation runs APPLY, UNAPPLY, APPLY
+and original Setup once per version. Reuse the resulting writable disks
+while their installation inputs and root identity match. Each version holds
+one slot and runs in place in one VDMBOOT session on DOS 6.22, real mode
+where supported, standard mode and then 386 enhanced mode. Keep ordinary
+Windows settings between runs. Only configure test devices and independent
+application inputs where required. Other slots can run standalone DOS.
+L1 exercises WINPATH with small standalone fixtures. It needs no installed Windows disk.
 Use Path directly for TMP, TEMP and TMPDIR. Place locks, delivery-N slots
 (including receipts and rollback inputs), standalone tests and failure
 records directly under Path. Clean only the owned output for each operation.

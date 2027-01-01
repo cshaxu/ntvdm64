@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
-import { audioDrivers } from '../ntvdm64-386/editor-audio.mjs';
+import { audioDrivers, configure31 } from '../ntvdm64-386/editor-audio.mjs';
 import { prepareWin3Media } from '../boot-media/verify-media.mjs';
 
 const enter=[28,13], tab=[15,9], space=[57,32], down=[80,40];
@@ -169,10 +169,17 @@ export async function install({c,logs,boot,version,addon,dos}) {
         const drivers=audioDrivers.filter(name=>name!=='MIDIMAP.CFG');
         const packed=[...images,...drivers].map(name=>path.join(kit,name.slice(0,-1)+'_'));
         execFileSync('expand.exe',['-r',...packed,logs]);
-        const audio=path.join(c,'AUDIO31');
-        fs.mkdirSync(audio);
+        const audio=path.join(win,'SYSTEM');
         for(const name of drivers) fs.renameSync(path.join(logs,name),path.join(audio,name));
         fs.copyFileSync(path.join(repo,'assets/setups/MIDIMAP.CFG'),path.join(audio,'MIDIMAP.CFG'));
+        configure31(win);
+        const vga = path.join(c,'VGAMINI.DRV');
+        assert.equal(hashFile(vga), '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A');
+        fs.renameSync(vga,path.join(audio,'VGAMINI.DRV'));
+        const variant = (input, output, ...fields) =>
+            execFileSync(addon('INI.EXE'), [path.join(win,input),path.join(win,output),'set',...fields]);
+        variant('SYSTEM.INI','MINI.INI','boot','display.drv','VGAMINI.DRV');
+        variant('WIN.INI','RUNTEST.INI','windows','run','C:\\WINDOWS\\PATCH.EXE');
     }
     for(const image of images) {
         const original=path.join(version==='32'?kit:logs,image);

@@ -39,7 +39,7 @@ const modifiers=new Map([[16,4],[17,1],[18,2]]);
 function stageController({dest,patch,win,version}) {
     const image=bindInstall(dest,'VM'+version.toUpperCase()+'.EXE');
     bindFields(image,{W31_BOOT_PATH:patch('BOOT.BIN'),W31_READY_PATH:patch('READY.BIN')});
-    fs.writeFileSync(path.join(win,'VMTEST.EXE'),image,{flag:'wx'});
+    fs.writeFileSync(path.join(win,'VMTEST.EXE'),image);
 }
 
 const dosEditor=['EDIT.COM','EDIT.HLP','QBASIC.EXE','QBASIC.HLP'];
@@ -49,18 +49,19 @@ function stageEditors(patch) {
 }
 
 async function bootEditors(profile,stage,binary) {
-    const {InstallSource,version,out,addon,shell,mciAudio,audioSource}=profile;
-    const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
+    const {InstallSource,version,out,addon,shell,mciAudio,win3}=profile;
+    const cwd=path.join(stage,'BOOT'), c=win3?InstallSource:path.join(cwd,'C'), win=path.join(c,'WINDOWS');
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
     fs.mkdirSync(patch(''),{recursive:true});
     if (!disk.win3) stageEditors(patch);
     const executable = disk.win3 ? name => path.join(testMedia(name === 'EDIT.EXE' ? 'WIN32' : 'DOS'), name) : patch;
     disk.executable = executable;
-    fs.cpSync(InstallSource,c,{recursive:true});
+    if(win3)fs.mkdirSync(cwd);
+    else fs.cpSync(InstallSource,c,{recursive:true});
     const identity=await profile.prepare(disk);
     stageController(disk);
-    if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win,audioSource);
+    if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win3);
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
         const args=profile.prompt(patch,n,executable);
@@ -70,20 +71,24 @@ async function bootEditors(profile,stage,binary) {
             const command=executable(n==='A'?'EDIT.EXE':'EDIT.COM')+' %1.TXT';
             fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+command+'>'+n+'.RUN\r\n@'+command+'\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         }
-        execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
+        const pif=path.join(win,n+'.PIF');
+        if(win3)fs.rmSync(pif,{force:true});
+        execFileSync(addon('PIF.EXE'),['create',pif,'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
     }
-    const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
-    // Both prompts run their editors in the private PATCH directory.
-    const required=dest[0].toUpperCase();
-    const settings=read(config);
-    const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
-    if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
-    if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
-    const {load='',run='',saveAs}=profile.startup;
-    const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
-    fs.writeFileSync(saveAs?path.join(c,saveAs):ini,startup,{encoding:'latin1',flag:saveAs?'wx':'w'});
+    if(!win3) {
+        const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
+        // Both prompts run their editors in the private PATCH directory.
+        const required=dest[0].toUpperCase();
+        const settings=read(config);
+        const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
+        if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
+        if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
+        const {load='',run=''}=profile.startup;
+        const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
+        fs.writeFileSync(ini,startup,'latin1');
+    }
     const inputs={version,InstallSource,boot:hashFile(path.join(binary,'VDMBOOT.COM')),fat:hashFile(path.join(binary,'VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3)))};
     try {
@@ -259,7 +264,7 @@ async function play(disk,{observe,safePowerOff}) {
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
     const controller=new AbortController();
     let done=false, observerPid, started, wake;
-    const launch=['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console'];
+    const launch=['--id='+process.pid,'VDMBOOT.COM',disk.c,'--dedicated-console'];
     const output={};
     const pending=runConsole(observer, [path.join(binary,'run16.exe'),cwd,'-',...launch,'--observation-timeout-ms',String(timeout)],{
         cwd,env,capture:output,timeout:timeout+15000,signal:controller.signal,

@@ -70,6 +70,6 @@ export async function prepareEditorGrid(session) {
         W31_BOOT_PATH: patch('IGBOOT.BIN'), W31_READY_PATH: patch('IGREADY.BIN'),
         VM_AUDIO: path.join(dest, 'PLAY31.EXE'), VM_RESIZE_A: patch('A.PIF'), VM_RESIZE_B: patch('B.PIF')
     });
-    fs.writeFileSync(image, grid, {flag:'wx'});
+    fs.writeFileSync(image, grid);
     return () => verifyGrid(session);
 }

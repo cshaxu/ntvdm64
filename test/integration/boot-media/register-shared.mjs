@@ -2,10 +2,10 @@ import path from 'node:path';
 import { gateProgress } from '../../support/gate-budget.mjs';
 
 export function bootTools({ node, integration, sourceArgs, report, release, build }, script) {
-    function editors(gate, v, source, options, args = []) {
+    function editors(gate, v, source, options) {
         const name = 'win' + v + '-vdmboot-windowed-editors';
         return gate(name, releaseCapture => node(integration + script + '.mjs', [
-            ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v, ...args,
+            ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v,
             '--vdmboot-root', release,
             '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools')
         ], {

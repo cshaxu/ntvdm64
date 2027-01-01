@@ -7,16 +7,15 @@ import { fixtureOptions, withEvidence } from '../../support/fixture-process.mjs'
 import { ownedDesktop } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { observeWin3 } from './observer.mjs';
-import { install, checkDrivers } from './setup.mjs';
+import { install } from './setup.mjs';
 
-const args=fixtureOptions(['Observer','PackageRoot','BootRoot','Version','RunRoot'],['Installed','Mode','DosRoot','DriveRoot']);
-const {Observer:observer,Version:version,Mode:mode,Installed:source}=args;
+const args=fixtureOptions(['Observer','PackageRoot','BootRoot','Version','RunRoot','DosRoot','DriveRoot']);
+const {Observer:observer,Version:version}=args;
 assert(['30','31','32'].includes(version));
-assert(source ? mode && !args.DosRoot : args.DosRoot && !mode);
 const addon=leaf=>addonPath(args.BootRoot,leaf);
 
 async function session(logs,stage,bin,frontendPid,trace) {
-    const cwd=path.join(stage,'BOOT'), c=args.DriveRoot ?? path.join(cwd,'C');
+    const cwd=path.join(stage,'BOOT'), c=args.DriveRoot;
     fs.mkdirSync(cwd);
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
     async function boot(action) {
@@ -33,24 +32,16 @@ async function session(logs,stage,bin,frontendPid,trace) {
         const settled=task.then(()=>finished=true,()=>finished=true);
         try {
             await trace();
-            await observeWin3({observer,frontendPid,action,trace,setup:source?undefined:version,getDesktop:()=>desktop,done:()=>finished});
+            await observeWin3({observer,frontendPid,action,trace,setup:version,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0,capture.stdout+capture.stderr);
             assert.match(capture.stdout,/^exit=0x00000000$/m);
-            await trace('Win'+version+'-'+(mode??'setup')+'-finish');
+            await trace('Win'+version+'-setup-finish');
         } finally {
             if(!finished) stop.abort();
             await settled;
         }
     }
-    const disk={c,logs,boot,addon,version,mode};
-    if(source) {
-        fs.cpSync(source,c,{recursive:true});
-        checkDrivers(path.join(c,'WINDOWS'),addon);
-        const {modes}=await import('./modes.mjs');
-        await modes(disk);
-    } else {
-        await install({...disk,dos:args.DosRoot});
-    }
+    await install({c,logs,boot,addon,version,dos:args.DosRoot});
 }
 
 await withEvidence('win3-session',args.RunRoot,async logs=>{

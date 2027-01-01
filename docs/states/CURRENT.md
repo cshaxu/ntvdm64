@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P7, Ordinary |
+| Identifier Mode | Numeric T521 S6 P8, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Test WINPATH in L0 and L1 independently of Windows installation. |
-| Admission And Approval | Owner approved removing the L4 migration workload and its proofs. |
-| Objective | Use in-memory rules and minimal tool transactions. Reuse verified L4 installations. |
+| Original Owner Request | Use one writable Windows 3.x system and one DOS session per version. |
+| Admission And Approval | Owner requested identical mode sequencing after installation or reuse. |
+| Objective | Boot in place without disk copies or disk hashes. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | d101336b33, release 0.0.521, protocol 84. |
+| Reference Baseline | e813c79c92, release 0.0.521, protocol 84. |
 | Files And ABI Surface | Test runner, fixtures and documentation only. |
 | Applicable Rules | All project rules. |
-| Verification | L0 and L1, then L4 fresh and reused installations, and cleanup. |
-| Expected Markers | Exact tool undo and three verified installation disks. |
+| Verification | L4 fresh and reused installations. |
+| Expected Markers | Three mode sequences with dual editors and standalone DOS. |
 | Asset Needs | Repository DOS and Windows media through Chinese 3.2. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified L0, L1 and L4, recorded timings and remote synchronization. |
+| Exit Criteria | Verified L4, recorded timings and remote synchronization. |
 | Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
 [S6 measurement and acceptance](../etc/evidence/t521-s6.md)

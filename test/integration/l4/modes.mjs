@@ -3,25 +3,22 @@ import { matchesSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, repo } from '../../support/fixture-process.mjs';
+import { repo } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
 
 const image = name => path.join(repo, 'assets/test', name.endsWith('.COM') ? 'dos' : 'win16', name);
-const create = (file, bytes) => fs.writeFileSync(file, bytes, { flag: 'wx' });
 const text = file => fs.readFileSync(file, 'latin1');
-const iniSet = (addon, from, to, ...args) =>
-    execFileSync(addon('INI.EXE'), [from, to, 'set', ...args], { timeout: 30000 });
 
-export function prepareCheck(c, version, fields) {
+export function prepareCheck(c, version, fields, name = 'CHECK.EXE') {
     const file = fs.readFileSync(image(version === '31' ? 'PATINV.EXE' : 'W31CHECK.EXE'));
     // Windows 3.0 requires the NE target version to match its loader.
     if (version === '30') file.writeUInt16LE(0x300, file.readUInt32LE(60) + 62);
     const paths = {};
     for (const [key, value] of Object.entries(fields)) {
-        if (value.endsWith('.BIN')) assert(!fs.existsSync(path.join(c, value.slice(3))), value);
+        if (value.endsWith('.BIN')) fs.rmSync(path.join(c, value.slice(3)), {force:true});
         paths['W31_' + key] = value;
     }
-    create(path.join(c, 'CHECK.EXE'), bindFields(file, paths));
+    fs.writeFileSync(path.join(c, name), bindFields(file, paths));
 }
 
 export function readReady(file, mode, patinvert = false) {
@@ -35,31 +32,33 @@ export function readReady(file, mode, patinvert = false) {
     return { hwnd, flags };
 }
 
-export async function runCheck({ until, input, tap, type, shot }, version, mini = false) {
+export async function runCheck({ until, input, tap, type, shot }, version, mini = false, program = '\\CHECK.EXE') {
     const wait = (label, matches) => until(label, async () => {
         return matchesSurface(await shot(label), 640, 480, matches);
     }, label === 'desktop' ? 60000 : 30000);
     const click = (x, y) => input('--mouse', -1000, -1000, 0, 0, x, y, 0, 0, 0, 0, 1, 40, 0, 0, 0, 0);
-    await wait('desktop', rgb => rgb(mini ? 68 : 64, 48) === 0 && rgb(150, 57) === (mini ? 0xa8 : 0xa4c8f0));
-    await click(90, 79);
-    await wait('file', rgb => mini ? rgb(88, 100) === 0xa8 : rgb(210, 109) >= 0xfcfcfc);
+    // VGAMINI aligns the saved Program Manager window to x=68. It stays there on returning to Video 7.
+    const left = version === '31' ? 68 : 64;
+    await wait('desktop', rgb => rgb(left, 48) === 0 && rgb(150, 57) === (mini ? 0xa8 : 0xa4c8f0));
+    const dx = mini ? 0 : left - 64;
+    await click(90 + dx, 79);
+    await wait('file', rgb => mini ? rgb(88, 100) === 0xa8 : rgb(210 + dx, 109) >= 0xfcfcfc);
     await tap(19, 82);
-    await wait('run', rgb => mini ? rgb(300, 160) === 0 : rgb(310, 112) === 0xa4c8f0);
-    await type('\\CHECK.EXE', false);
+    await wait('run', rgb => mini ? rgb(300, 160) === 0 : rgb(310 + dx, 112) === 0xa4c8f0);
+    await type(program, false);
     // Commit on mouse release so ExitWindows cannot swallow a pending key-up.
-    await click(...{ 30: [232, 188], 31: [423, 144], 32: [465, 152] }[version]);
+    const [x,y] = { 30: [232, 188], 31: [423, 144], 32: [465, 152] }[version];
+    await click(x + dx, y);
 }
 
 // Each restart must observe empty groups and a private set of receipts.
 const sessions = [['DDE', 'DDEST', 's'], ['DDE', 'DDEEN', '3'], ['PROFILE', 'APIS3', '3']];
-function restarts(win, addon) {
-    assert(!fs.existsSync(win('PTEST.INI')));
-    const template = win('RUNTEST.INI');
-    assert(!fs.existsSync(template));
-    iniSet(addon, win('WIN.INI'), template, 'windows', 'run', 'C:\\WINDOWS\\PATCH.EXE');
-    const startup = fs.readFileSync(template);
+function restarts(win) {
+    fs.rmSync(win('PTEST.INI'), {force:true});
+    const startup = fs.readFileSync(win('RUNTEST.INI'));
     const commands = ['copy PROGMAN.INI GROUPS.SAV >nul', 'copy WIN.INI WINDOWS.SAV >nul'];
     for (const [task, folder, mode] of sessions) {
+        fs.rmSync(win(folder),{recursive:true,force:true});
         fs.mkdirSync(win(folder));
         // Both fixtures have the same fixed-width path slot.
         for (const [file, source, suffix] of [
@@ -70,7 +69,7 @@ function restarts(win, addon) {
             assert(folder.length === 5 && bytes.includes(prefix));
             for (let at = bytes.indexOf(prefix); at >= 0; at = bytes.indexOf(prefix, at + prefix.length))
                 bytes.write(folder, at + prefix.indexOf('PATCH'), 'ascii');
-            create(win(folder + file), bytes);
+            fs.writeFileSync(win(folder + file), bytes);
         }
         commands.push('copy ' + folder + '.INI WIN.INI >nul', 'type nul >PROGMAN.INI',
             'echo START>' + folder + '\\START.TXT', 'win /' + mode,
@@ -117,131 +116,69 @@ function checkSessions(win, addon) {
             }
         }
     }
-    assert.equal(hashFile(win('GROUPS.SAV')), hashFile(win('PROGMAN.INI')));
+    assert.deepEqual(fs.readFileSync(win('GROUPS.SAV')), fs.readFileSync(win('PROGMAN.INI')));
 }
 
-function prepareModes({ c, logs, version, mode, addon, chain }) {
-    const disk = file => path.join(c, file);
-    const win = file => disk('WINDOWS/' + file);
-    const profiles = version === '31' && mode === 's';
-    const paired = version === '30';
-    const selector = paired ? 's' : mode;
-    const prelude = paired ? 'REAL' : profiles ? 'MINI' : null;
-    if (profiles) {
-        for (const name of ['SYSTEM', 'PROGMAN', 'WIN'])
-            fs.copyFileSync(win(name + '.INI'), win(name + '.ORG'), fs.constants.COPYFILE_EXCL);
-        const vga = disk('VGAMINI.DRV');
-        assert.equal(hashFile(vga), '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A');
-        fs.copyFileSync(vga, win('SYSTEM/VGAMINI.DRV'), fs.constants.COPYFILE_EXCL);
-        const config = path.join(logs, 'mini.ini');
-        iniSet(addon, win('SYSTEM.INI'), config, 'boot', 'display.drv', 'VGAMINI.DRV');
-        fs.copyFileSync(config, win('SYSTEM.INI'));
-    }
-    const slots = { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN' };
-    if (version === '31') Object.assign(slots, { NEXT: '' });
-    prepareCheck(c, version, slots);
+// One boot per installed disk. Standard mode and the editor controller
+// have distinct results, even where both execute the PATINVERT probe.
+export function prepareModes({ c, version, addon }) {
+    const disk = name => path.join(c, name);
+    const win = name => disk('WINDOWS/' + name);
+    const profiles = version === '31';
+    const prelude = version === '30' ? 'REAL' : profiles ? 'MINI' : null;
     const batch = ['@echo off'];
+    const slots = { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN' };
     if (profiles) {
-        fs.copyFileSync(image('M31CTX.COM'), disk('M31CTX.COM'), fs.constants.COPYFILE_EXCL);
-        assert(!fs.existsSync(disk('M31CTX.TXT')));
-        batch.push('M31CTX.COM >M31CTX.TXT', 'if not errorlevel 1 echo PASS>>M31CTX.TXT');
+        slots.NEXT = '';
+        fs.copyFileSync(image('M31CTX.COM'), disk('M31CTX.COM'));
+        batch.push('M31CTX.COM >M31CTX.TXT', 'if not errorlevel 1 echo PASS>>M31CTX.TXT',
+            'cd \\windows', 'copy SYSTEM.INI SYSTEM.ORG >nul', 'copy MINI.INI SYSTEM.INI >nul');
     }
-    assert(!fs.existsSync(disk('RETURN.TXT')) && !fs.existsSync(disk('BOX.TXT')));
+    prepareCheck(c, version, slots);
     if (prelude) {
-        if (paired) assert.equal(mode, 'r-s');
-        const first = paired ? 'r' : 's';
-        const restore = profiles ? ['SYSTEM', 'PROGMAN', 'WIN'].map(name => 'copy ' + name + '.ORG ' + name + '.INI >nul') : [];
-        assert(!fs.existsSync(disk(prelude + '.BIN')));
-        if (profiles) assert(!fs.existsSync(disk('MINI.INI')));
-        batch.push('cd \\windows', 'win /' + first, 'cd \\windows', 'ren C:\\READY.BIN ' + prelude + '.BIN',
-            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\' + prelude + '.INI >nul',
-            ...restore, 'echo ' + prelude + '-EXIT', 'pause >nul');
+        for (const ext of ['.BIN','.INI']) fs.rmSync(disk(prelude+ext),{force:true});
+        batch.push('cd \\windows', profiles ? 'win /s' : 'win /r', 'cd \\windows',
+            'ren C:\\READY.BIN ' + prelude + '.BIN', 'del C:\\BOOT.BIN',
+            'copy PROGMAN.INI C:\\' + prelude + '.INI >nul');
+        if (profiles) batch.push('copy SYSTEM.ORG SYSTEM.INI >nul');
+        batch.push('echo ' + prelude + '-EXIT', 'pause >nul');
     }
-    batch.push('cd \\windows', 'win /' + selector, 'echo RETURNED>C:\\RETURN.TXT');
-    if (profiles) batch.push('cd \\windows', ...restarts(win, addon));
-    if (chain) {
-        assert(!profiles);
-        for (const name of ['STD.INI','STD.TXT']) assert(!fs.existsSync(disk(name)));
-        batch.push('cd \\windows', 'if exist WIN386.SWP goto failed',
-            'copy PROGMAN.INI C:\\STD.INI >nul', 'ren C:\\RETURN.TXT STD.TXT',
-            'copy C:\\ORIGGRP.INI PROGMAN.INI >nul', 'copy C:\\EDITOR.INI WIN.INI >nul',
-            'copy VMTEST.EXE C:\\CHECK.EXE >nul', 'cd \\', 'echo STANDARD-EXIT', ':failed');
-    } else if (profiles || paired) batch.push('C:\\END.COM');
-    else batch.push('cd \\', 'echo STANDARD-EXIT');
-    create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
-    return { disk, win, profiles, paired, selector, prelude };
-}
+    fs.rmSync(disk('STD.TXT'), {force:true});
+    batch.push('cd \\windows', 'win /s', 'cd \\windows', 'echo RETURNED>C:\\STD.TXT');
+    if (profiles) batch.push(...restarts(win));
+    batch.push('if exist WIN386.SWP goto failed', 'cd \\', 'echo STANDARD-EXIT', ':failed');
+    fs.writeFileSync(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
 
-export async function modes(options) {
-    const { version, addon, chain, boot } = options;
-    const { disk, win, profiles, paired, selector, prelude } = prepareModes(options);
-    const start = Date.now();
-    const trace = process.env.NTVDM_TRACE_ENTRY;
-    let last = start;
-    function checkpoint(label) {
-        if (!trace) return;
-        const now = Date.now();
-        console.log('Win' + version + ' desktop ' + label + ' ms ' + (now - last));
-        last = now;
-    }
-    await boot(async ui => {
-        checkpoint('DOS prompt');
+    return async ui => {
         await ui.send('run.bat\r');
         if (prelude) {
-            await runCheck(ui, version, profiles);
-            checkpoint(prelude + ' File Run');
+            await runCheck(ui,version,profiles);
             const marker = prelude + '-EXIT';
-            const groups = disk(prelude + '.INI');
-            await ui.until(marker, async () => fs.existsSync(groups) && (await ui.screen()).includes(marker));
-            checkpoint(prelude + ' return');
-            // Keep the selected Window across the remaining boots.
+            await ui.until(marker, async () => fs.existsSync(disk(prelude+'.INI')) && (await ui.screen()).includes(marker));
             await ui.selectWindow(frame => frame.includes(marker));
-            checkpoint('window selected');
-            await ui.tap(28, 131073);
+            await ui.tap(28,131073);
         }
-        await runCheck(ui, version);
-        checkpoint('installed File Run');
-        if (!chain && !prelude) {
-            await ui.until('standard exit', async () => {
-                if (!fs.existsSync(disk('RETURN.TXT'))) return false;
-                const screen = await ui.screen();
-                return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
-            });
-            await ui.send('END.COM\r');
+        await runCheck(ui,version);
+        await ui.until('standard exit', async () => {
+            const screen = await ui.screen();
+            return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
+        });
+        assert.equal(text(disk('STD.TXT')).trim(), 'RETURNED');
+        assert(!fs.existsSync(win('WIN386.SWP')));
+        for (const file of [win('PROGMAN.INI'), ...(prelude ? [disk(prelude+'.INI')] : [])]) {
+            const groups = text(file);
+            assert(!groups.includes('\0'));
+            assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, version==='30' ? 3 : 4);
         }
-    });
-    assert.equal(text(disk(chain?'STD.TXT':'RETURN.TXT')).trim(), 'RETURNED');
-    assert(!fs.existsSync(win('WIN386.SWP')));
-    for (const file of [chain?disk('STD.INI'):win('PROGMAN.INI'), ...(prelude ? [disk(prelude + '.INI')] : [])]) {
-        const groups = text(file);
-        assert(!groups.includes('\0'));
-        assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
-    }
-    if (paired) readReady(disk('REAL.BIN'), 'r');
-    readReady(disk('READY.BIN'), selector, version === '31');
-    if (profiles) {
-        assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
-        readReady(disk('MINI.BIN'), 's', true);
-        for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
-        const returned = Date.now();
-        checkSessions(win, addon);
-        if (trace) {
-            let previous = start;
-            const mark = (label, end) => {
-                console.log('Win31 modes ' + label + ' ms ' + Math.round(end - previous));
-                previous = end;
-            };
-            mark('mini', fs.statSync(disk('MINI.INI')).birthtimeMs);
-            mark('installed', fs.statSync(disk('RETURN.TXT')).birthtimeMs);
-            for (const [task, folder] of sessions) {
-                const created = file => fs.statSync(win(folder + '/' + file)).birthtimeMs;
-                mark(folder + ' prepare', created('START.TXT'));
-                mark(folder + ' boot', created('BOOT.BIN'));
-                mark(folder + ' probe', created(task === 'PROFILE' ? 'APITEST.BIN' : 'DDE.BIN'));
-                mark(folder + ' exit', created('EXIT.TXT'));
-            }
-            mark('teardown', returned);
-            mark('validation', Date.now());
+        if (version==='30') readReady(disk('REAL.BIN'), 'r');
+        readReady(disk('READY.BIN'), 's', profiles);
+        if (profiles) {
+            assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
+            readReady(disk('MINI.BIN'), 's', true);
+            for (const [name,saved] of [['SYSTEM','SYSTEM.ORG'],['WIN','WINDOWS.SAV']])
+                assert.deepEqual(fs.readFileSync(win(name+'.INI')), fs.readFileSync(win(saved)));
+            checkSessions(win,addon);
         }
-    }
+        console.log('PASS Win'+version, prelude ?? '', 'standard mode and DOS return');
+    };
 }

@@ -1,4 +1,4 @@
-import { moduleClosure, treeDigest as diskHash } from '../../support/proof.mjs';
+import { moduleClosure, treeDigest } from '../../support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,17 +12,15 @@ const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
 const local = file=>path.resolve(import.meta.dirname,file);
 
-// Registration and retirement each share their own immutable input view.
+// Installation inputs are shared across versions at batch admission.
 function readInput(view,file,hash=hashFile) {
     if (!view.has(file)) view.set(file,{digest:hash(file)});
     return view.get(file).digest.toUpperCase();
 }
 
-// Only complete closures may publish proofs. An unresolved dependency
-// forces real execution, without bypassing installed-disk checks.
-function moduleKey(entries, sources, details, {excluded=[], view=new Map()}={}) {
+function moduleKey(entries, sources, details, view) {
     try {
-        for (const file of moduleClosure(entries.map(local),excluded,view)) sources.add(file);
+        for (const file of moduleClosure(entries.map(local),[],view)) sources.add(file);
         sources.add(local('register.mjs'));
         return digest([process.version,process.arch,process.execPath,...details,
             ...Array.from(sources,f=>[f,readInput(view,f)])]);
@@ -31,7 +29,7 @@ function moduleKey(entries, sources, details, {excluded=[], view=new Map()}={}) 
     }
 }
 
-function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) {
+function fingerprint({release,sourceRuntime,observer},v,view) {
     const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
@@ -45,66 +43,29 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     add(path.join(release,'addon.vdmboot'),'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
     add(path.join(repo,'assets/release/addon.tools'),'INI.EXE','SZDD.EXE');
-    const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime,view));
-    // The guest imports modes only with --installed, never during SETUP.
-    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view});
+    const product=readInput(view,sourceRuntime,root=>treeDigest(root,undefined,view));
+    return moduleKey(['guest.mjs'],sources,[product,kernel],view);
 }
 
-// The suite already owns the root. Publish only a complete and verified installation.
-// Every consumer boots a private copy. Failure in one mode cannot poison another.
-export function prepareImage(context,v,guest,{runtime,initial}) {
-    // Snapshot the product at registration, before any guest can create temporary profiles.
-    const inputs=fingerprint(context,v,runtime,initial);
-    const root=testRoot('L4');
-    const dir=checkedPath(path.join(root,'proofs',v),{mkdir:true});
+export function prepareImage(context,v,guest,initial) {
+    const inputs=fingerprint(context,v,initial);
+    const dir=checkedPath(path.join(testRoot('L4'),'proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(workRoot,'w'+v+'c'));
     const proof=checkedPath(path.join(dir,'proof.json'));
-    let contents,owner,fresh;
-    function installedDigest(root) {
-        const started=performance.now();
-        const hash=diskHash(root);
-        if(process.env.NTVDM_TRACE_ENTRY) console.log('L4 installed digest', v, Math.round(performance.now()-started));
-        return hash;
-    }
-    const check=()=>{
-        assert.equal(identity(checkedPath(disk)),owner);
-        assert.equal(installedDigest(disk),contents,'Installation was modified by a reader');
-    };
-    function verify(view) {
-        if (fresh) assert.equal(fingerprint(context,v,runtime,view),inputs,'Changed SETUP inputs');
-    }
-    function publish() {
-        if (fresh && inputs) writeJson(proof,{inputs,owner,contents});
-    };
+    const id='setup-'+v;
+    const existing=fs.existsSync(disk);
+    const reuse=existing && inputs && fs.existsSync(proof) &&
+        fs.readFileSync(proof,'utf8')===JSON.stringify({inputs,owner:identity(disk)},null,2)+'\n';
     async function ensure() {
-        const started=performance.now();
-        const id='setup-'+v;
-        fresh=true;
-        if(fs.existsSync(disk)) {
-            owner=identity(disk);
-            contents=installedDigest(disk);
-            const match=JSON.stringify({inputs,owner,contents},null,2)+'\n';
-            fresh=!inputs||!fs.existsSync(proof)||fs.readFileSync(proof,'utf8')!==match;
-            if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
-        }
-        if(fresh) {
-            context.markCold('L4');
-            fs.rmSync(proof,{force:true});
-            fs.mkdirSync(disk);
-            try {
-                const kit=path.basename(win3Archive(v),'.zip');
-                await withScratchDirectory(kit, () => guest(id,'--dos-root',testMedia('msdos622'),
-                    '--drive-root',disk), workRoot, true);
-                contents=installedDigest(disk);
-                owner=identity(disk);
-            } catch (error) {
-                fs.renameSync(disk,checkedPath(context.report(id+'-failed')));
-                throw error;
-            }
-        }
-        const elapsed=Math.round(performance.now()-started);
-        console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
+        if (reuse) return console.log('L4 reuse',v,disk);
+        context.markCold('L4');
+        if (existing) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
+        fs.mkdirSync(disk);
+        const kit=path.basename(win3Archive(v),'.zip');
+        await withScratchDirectory(kit, () => guest(id,'--dos-root',testMedia('msdos622'),
+            '--drive-root',disk), workRoot, true);
+        if(inputs) writeJson(proof,{inputs,owner:identity(disk)});
+        console.log('L4 installed',v,disk);
     }
-    const pendingBytes = fs.existsSync(disk) ? 0 : fs.statSync(win3Archive(v)).size;
-    return {disk,ensure,check,verify,publish,pendingBytes};
+    return {disk,ensure,pendingBytes:reuse ? 0 : fs.statSync(win3Archive(v)).size};
 }

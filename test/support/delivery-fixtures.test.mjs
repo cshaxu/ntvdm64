@@ -35,11 +35,11 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     for (const v of ['95', '98', 'me'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
             ['observation-tools', 'private-mouse-tools']);
-    assert.deepEqual(plan('win3-vdmboot-modes'),
+    assert.deepEqual(plan('win30-vdmboot-windowed-editors'),
         {x86: [], x64: ['console-startup-observer', 'private-mouse-tools']});
     assert.deepEqual(plan('win31-vdmboot-windowed-editors').x86, []);
     assert.deepEqual(plan('win30-vdmboot-windowed-editors', 'win32-vdmboot-windowed-editors').x86, []);
-    assert.deepEqual(plan('win3-vdmboot-modes', 'win31-vdmboot-windowed-editors', 'dos-vdmboot'), {
+    assert.deepEqual(plan('win31-vdmboot-windowed-editors', 'dos-vdmboot'), {
         x86: [],
         x64: ['console-startup-observer', 'win31-probe-paths',
             'private-mouse-tools']
@@ -50,7 +50,7 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
             x64: ['console-startup-observer', 'private-mouse-tools']});
     assert.deepEqual(plan(...early, 'dos-shell'), {x86: [],
         x64: ['console-startup-observer', 'private-mouse-tools']});
-    assert.deepEqual(plan(...early, 'win3-vdmboot-modes').x64,
+    assert.deepEqual(plan(...early, 'win30-vdmboot-windowed-editors').x64,
         ['console-startup-observer', 'private-mouse-tools']);
     const desktop = {x86: ['wow-desktop'], x64: ['observation-tools']};
     assert.deepEqual(plan('win16-desktop'), desktop);

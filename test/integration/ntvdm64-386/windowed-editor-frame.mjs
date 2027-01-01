@@ -7,13 +7,13 @@ export function guardProgramGroups(dest) {
     const file=path.join(dest,'PROGMAN.INI');
     const ini=fs.readFileSync(file,'latin1');
     const groups=[...ini.matchAll(/^\s*Group\d+\s*=\s*([^\r\n]+)/gim)];
-    assert(groups.length,'No Program Manager groups in owned copy');
+    assert(groups.length,'No Program Manager groups in installed system');
     for(const [,name] of groups){
         const match=/^C:\\WINDOWS\\([^\\/:]+\.grp)$/i.exec(name.trim());
         assert(match,'Unexpected group path outside the private DOS disk');
         const file=path.join(dest,match[1]);
         assert.equal(path.dirname(fs.realpathSync(file)).toLowerCase(),fs.realpathSync(dest).toLowerCase(),
-            'Program Manager group outside test copy');
+            'Program Manager group outside guest Windows');
     }
 }
 

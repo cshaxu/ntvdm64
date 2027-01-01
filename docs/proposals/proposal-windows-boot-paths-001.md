@@ -44,6 +44,7 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    delivery slots, locks and failure evidence.
    P6 run the foundation and L0 through L3 cold and release case storage.
    P7 separate WINPATH unit and CLI coverage from L4 installation and boot.
+   P8 run all applicable modes in one DOS session on each installed disk.
 7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
