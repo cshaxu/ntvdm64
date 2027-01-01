@@ -315,7 +315,7 @@ The matrix does not certify a full OS shutdown.
 A product batch uses the winnt directory below the configured temporary
 root. Keep the resulting DOS path within 14 bytes. WINNT.zip supplies
 the system files. The selected host images live in winnt/system32.
-Extract DOS.zip and WIN31.zip on demand into dos and win31 alongside winnt. Use fixed
+Extract DOS.zip, WIN16.zip and WIN32.zip on demand into dos, win16 and win32 alongside winnt. Use fixed
 assets/test programs directly unless the guest needs a short path,
 a specific filename, a writable copy or its own virtual disk.
 Use 0 through f for short writable directories. Keep BOOT/C private.
@@ -335,7 +335,7 @@ A missing installation blocks the gate. Never reuse a previous test copy.
 
 Win1.01 and Win2.03 setup tool tests use the constructed fixtures described
 above. The runtime comes from `assets/WINNT.zip`. Test applications come from
-`assets/DOS.zip` and `assets/WIN31.zip` outside the runtime package.
+`assets/DOS.zip` and both Windows application archives outside the runtime package.
 
 A few examples of the distinction:
 
@@ -473,10 +473,9 @@ L3 early Windows on NTDOS, L4 standalone DOS and Windows 3.x on VDMBOOT,
 and L5 Windows 9x on VDMBOOT with the W9X drivers.
 
 Package checks run once during preparation. Component units run in L0.
-L1 requires user-supplied DOS4GW.EXE and NESTICLE.EXE under
-`NTVDM_DOS4GW_ROOT` (default `O:/assets/nesticle`). Only isolated copies
-run. The protected-mode program prints its own help and returns to DOS.
+L1 runs DOS4GW.EXE and NESTICLE.EXE from DOS.zip. The protected-mode program prints its own help and returns to DOS.
 No game image is needed.
+WIN32.zip supplies edit.exe for L4 and L5 and madshow.exe for native GUI use.
 
 L1 owns NTDOS and separately owns all live NTVWM checks. L2 owns WOW
 and the inseparable DOS/WOW scenarios. Fixture preparation follows the
@@ -529,8 +528,8 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 Medium uses the owner ZIPs above and assets/setups/MIDIMAP.CFG from the configured installation.
 Each selected tier declares its own inputs. The queue expands the union once
 under its owned output and supplies private copies to mutable guests. L0
-classifies real DOS and Win16 binaries. L1 uses DOS.zip, L2 uses WIN31.zip,
-and L4 uses the selected MS-DOS kits and test programs. L5 uses DOS.zip for
+classifies real DOS and Win16 binaries. L1 uses DOS.zip, L2 uses WIN16.zip,
+and L4 uses the selected MS-DOS kits and test programs. L4 and L5 use DOS.zip and WIN32.zip for
 editor sessions. No tier reads another tier's working directory.
 Large also reads pwin95, pwin98 and pwinme from `<temp-root>/fixtures/media/`.
 Media patch round trips and runtime checks on installed disks have distinct

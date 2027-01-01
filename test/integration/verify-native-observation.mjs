@@ -148,8 +148,8 @@ await withPhysicalRuntimeStage(input.RuntimeRoot, observer, (stage, binary) => w
 
         const created = await trace('created');
         if (captureWow) {
-            prepareTestMedia(['WIN31'], evidence);
-            const target = path.join(testMedia('WIN31'), 'WINMINE.EXE');
+            prepareTestMedia(['WIN16'], evidence);
+            const target = path.join(testMedia('WIN16'), 'WINMINE.EXE');
             const wow = out('wow-startup.txt');
             const result = await runOwned(observer, [path.join(binary, 'run16.exe'), stage, wow, target,
                 '--observation-timeout-ms', '10000'], { cwd: stage, env, stdout: wow + '.stdout', stderr: wow + '.err', timeout: 15000 });

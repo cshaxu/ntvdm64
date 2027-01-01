@@ -3,7 +3,7 @@ import path from 'node:path';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 
 export function media(wants) {
-    return ['win16-desktop', 'win16-documents', 'win16-messages'].some(name => wants(name)) ? ['WIN31'] : [];
+    return ['win16-desktop', 'win16-documents', 'win16-messages'].some(name => wants(name)) ? ['WIN16'] : [];
 }
 
 export function prepare(wants, graph) {

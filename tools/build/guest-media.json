@@ -2,8 +2,9 @@
   "schema": "ntvdm64.guest-archive.v2",
   "archive_sha256": "e794c67d3c976a9c8f065a889fc76753d9304aaf572fcdcd0646ad94a704ccbb",
   "tests": {
-    "DOS": "543724c7f2445613a63cdeae6b3857879dd5228a4a27ff561815a18d5fa038a4",
-    "WIN31": "de2f2607a03e634460053d9f2eae3a52dbd43711035feb386d3baf5829df62c3"
+    "DOS": "412d730def323beb6a84f82bd73270d0cc54c9bffe11260c6addf0869c011b25",
+    "WIN16": "59abcc0119da795d8bf0195800a4670baff57388d13a3cecdb107fcf1949a3ba",
+    "WIN32": "4615846d02a4fca293a715ef09853d42a2d2c577bfa0c3a6a457309382254298"
   },
   "files": [
     {"path": "WINNT/SYSTEM/COMMDLG.DLL", "bytes": 32816, "sha256": "53fa15f8a75dbcba6c4fc51bdb8059d468df62b99622da1381cc0a4798c29e40"},
@@ -71,25 +72,29 @@
     {"path": "WINNT/SYSTEM32/GRAFTABL.COM", "bytes": 26112, "sha256": "78c5d4d5f36216a4868c23ec6e8406166c3bedb21335e3f9adb2d31e379696c2"}
   ],
   "test_files": [
+    {"path": "DOS/DOS4GW.EXE", "bytes": 265396, "sha256": "b8265123ac8a189637448618409ef3ecd2e9f3e1a47062c685a02240f688dec1"},
     {"path": "DOS/EDIT.COM", "bytes": 413, "sha256": "e0a0b24fee4037cb050670661c30ad7ecc0ea9483938152fca3d807c443e8a46"},
     {"path": "DOS/EDIT.HLP", "bytes": 17898, "sha256": "deb09a378b88f46a5ba3c755afe03b9b2b0e18c929d9cdb24003b6bf0caee631"},
+    {"path": "DOS/NESTICLE.EXE", "bytes": 400571, "sha256": "224e348e1fd5c11b16ef096ff5607c7c57c49d65fa7e4dbbc9b2a5c9c53e832b"},
     {"path": "DOS/QBASIC.EXE", "bytes": 254799, "sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1"},
     {"path": "DOS/QBASIC.HLP", "bytes": 130810, "sha256": "6740dba6966378c317a6273299157db1388d6b5820ecb7a05ab68cf2af96a8db"},
-    {"path": "WIN31/ACCESSOR.GRP", "bytes": 16103, "sha256": "0ab8ead6d8573be40280a74e6229a242f8382daf514141e00efe95cc5818c39b"},
-    {"path": "WIN31/CALC.EXE", "bytes": 43072, "sha256": "09b5e717589598b9df943a690a78b5f5f0a586468cf08beb8ced58623c49bcc7"},
-    {"path": "WIN31/GAMES.GRP", "bytes": 2504, "sha256": "31770e9754cca8c0e186fc0b3beabcc18eba463907ab42a414a92a21f59649df"},
-    {"path": "WIN31/MAIN.GRP", "bytes": 9918, "sha256": "3d95fbc3cf3a2a20d4b099b88adee1466c5766866dc9d8bf6018ca659be67ffc"},
-    {"path": "WIN31/NOTEPAD.EXE", "bytes": 32736, "sha256": "250a4a99fa40e775121d3e5b30f2a9ec7f2be48748efb2937a1d16e5e79e8de3"},
-    {"path": "WIN31/PROGMAN.EXE", "bytes": 115312, "sha256": "81ab580d6fb9a22d727a58c77125deb4825186c6656f7368375ad429463d67e4"},
-    {"path": "WIN31/SOL.EXE", "bytes": 180688, "sha256": "68b196c6fd496bac0e2f30f162ee0b4b4d6eb5bfec1af086c8ea759222211f31"},
-    {"path": "WIN31/SOL.HLP", "bytes": 13753, "sha256": "b752c9bbc96cf71dfea0f8a51e3eb6563a55478c87c9125e610ccf9b062ec775"},
-    {"path": "WIN31/STARTUP.GRP", "bytes": 44, "sha256": "84f0b4bed8d6532d2c322407e003c0e9c5525ad857ee31a26b075c7f7023c08a"},
-    {"path": "WIN31/SYSTEM/DDEML.DLL", "bytes": 36864, "sha256": "6d86de3a979ab3f4eeac37ebfd8f43b33f7dc80e50ede7112903e41da77fc95b"},
-    {"path": "WIN31/TASKMAN.EXE", "bytes": 3744, "sha256": "57979d822ca64138c8f8da38ce02916f814dd452491541e9f11c8021a1102b44"},
-    {"path": "WIN31/WINMINE.EXE", "bytes": 27776, "sha256": "633c1328922b4092351e0019b1ba1c6d56c0f0fea83824cc8b7e2e731b15e80b"},
-    {"path": "WIN31/WINMINE.HLP", "bytes": 12754, "sha256": "fb1b770a9b7dd83c76294f1b38b9769e253a8a8fa334bce3a81ec7c882d6e089"},
-    {"path": "WIN31/WINVER.EXE", "bytes": 3904, "sha256": "4cddd144dda2526a446fac5956f9e604d0d7b101cf6dc37a674e90e63007a03b"},
-    {"path": "WIN31/WRITE.EXE", "bytes": 244976, "sha256": "eb44b5d5f5a405b6a8cd018b9f790bca2e7e895dad4f7e1f5462ec14ccdaa87a"},
-    {"path": "WIN31/WRITE.HLP", "bytes": 36971, "sha256": "c9606bf99b6e5ce0a72f7336adb593e3a7080a191d9428d01955cdb0b5824f11"}
+    {"path": "WIN16/ACCESSOR.GRP", "bytes": 16103, "sha256": "0ab8ead6d8573be40280a74e6229a242f8382daf514141e00efe95cc5818c39b"},
+    {"path": "WIN16/CALC.EXE", "bytes": 43072, "sha256": "09b5e717589598b9df943a690a78b5f5f0a586468cf08beb8ced58623c49bcc7"},
+    {"path": "WIN16/GAMES.GRP", "bytes": 2504, "sha256": "31770e9754cca8c0e186fc0b3beabcc18eba463907ab42a414a92a21f59649df"},
+    {"path": "WIN16/MAIN.GRP", "bytes": 9918, "sha256": "3d95fbc3cf3a2a20d4b099b88adee1466c5766866dc9d8bf6018ca659be67ffc"},
+    {"path": "WIN16/NOTEPAD.EXE", "bytes": 32736, "sha256": "250a4a99fa40e775121d3e5b30f2a9ec7f2be48748efb2937a1d16e5e79e8de3"},
+    {"path": "WIN16/PROGMAN.EXE", "bytes": 115312, "sha256": "81ab580d6fb9a22d727a58c77125deb4825186c6656f7368375ad429463d67e4"},
+    {"path": "WIN16/SOL.EXE", "bytes": 180688, "sha256": "68b196c6fd496bac0e2f30f162ee0b4b4d6eb5bfec1af086c8ea759222211f31"},
+    {"path": "WIN16/SOL.HLP", "bytes": 13753, "sha256": "b752c9bbc96cf71dfea0f8a51e3eb6563a55478c87c9125e610ccf9b062ec775"},
+    {"path": "WIN16/STARTUP.GRP", "bytes": 44, "sha256": "84f0b4bed8d6532d2c322407e003c0e9c5525ad857ee31a26b075c7f7023c08a"},
+    {"path": "WIN16/SYSTEM/DDEML.DLL", "bytes": 36864, "sha256": "6d86de3a979ab3f4eeac37ebfd8f43b33f7dc80e50ede7112903e41da77fc95b"},
+    {"path": "WIN16/TASKMAN.EXE", "bytes": 3744, "sha256": "57979d822ca64138c8f8da38ce02916f814dd452491541e9f11c8021a1102b44"},
+    {"path": "WIN16/WINMINE.EXE", "bytes": 27776, "sha256": "633c1328922b4092351e0019b1ba1c6d56c0f0fea83824cc8b7e2e731b15e80b"},
+    {"path": "WIN16/WINMINE.HLP", "bytes": 12754, "sha256": "fb1b770a9b7dd83c76294f1b38b9769e253a8a8fa334bce3a81ec7c882d6e089"},
+    {"path": "WIN16/WINVER.EXE", "bytes": 3904, "sha256": "4cddd144dda2526a446fac5956f9e604d0d7b101cf6dc37a674e90e63007a03b"},
+    {"path": "WIN16/WRITE.EXE", "bytes": 244976, "sha256": "eb44b5d5f5a405b6a8cd018b9f790bca2e7e895dad4f7e1f5462ec14ccdaa87a"},
+    {"path": "WIN16/WRITE.HLP", "bytes": 36971, "sha256": "c9606bf99b6e5ce0a72f7336adb593e3a7080a191d9428d01955cdb0b5824f11"},
+    {"path": "WIN32/edit.exe", "bytes": 266800, "sha256": "5f54a0fa8cbf5423aef8be8502173a59183cf3adbc913212b1066ef8fff3d9c0"},
+    {"path": "WIN32/madshow.exe", "bytes": 200704, "sha256": "9d93484c7b230b584440b14e2d2dbb353f058be26e3385677349cff42e5db6b6"}
   ]
 }

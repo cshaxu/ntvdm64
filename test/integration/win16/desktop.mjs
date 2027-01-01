@@ -50,7 +50,7 @@ async function interact({probe, tool, cwd, id, pid, desktop, bin, out, WindowObs
 
     const launcher = path.join(bin, 'run16.exe');
     signature('write', await writeDocument({probe, tool, cwd, id, pid, desktop, launcher}));
-    const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', path.join(testMedia('WIN31'), 'SOL.EXE'), pid, desktop, out('sol'), id, launcher]);
+    const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', path.join(testMedia('WIN16'), 'SOL.EXE'), pid, desktop, out('sol'), id, launcher]);
     assert.equal(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
     signature('sol', sol);
     assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
@@ -68,7 +68,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
     await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
             PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
-        const target = path.join(testMedia('WIN31'), 'WINMINE.EXE');
+        const target = path.join(testMedia('WIN16'), 'WINMINE.EXE');
         let recovery;
         function discover(pid, signal) {
             const primaryWorker = observeTree(observer, cwd, bin, pid, signal).then(tree => tree.worker.pid);

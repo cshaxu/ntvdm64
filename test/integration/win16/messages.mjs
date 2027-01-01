@@ -171,8 +171,8 @@ export async function messages({run, bin, retire, peer}) {
 
 // The batch authenticates the source. Check what the guest actually loaded.
 async function registration(run) {
-    const image = guestMedia.test_files.find(row => row.path === 'WIN31/SYSTEM/DDEML.DLL').sha256.toUpperCase();
-    const ddeml = path.join(testMedia('WIN31'), 'SYSTEM/DDEML.DLL');
+    const image = guestMedia.test_files.find(row => row.path === 'WIN16/SYSTEM/DDEML.DLL').sha256.toUpperCase();
+    const ddeml = path.join(testMedia('WIN16'), 'SYSTEM/DDEML.DLL');
     const { file } = await run('ddeml', { 'DDWORD.EXE': win16Image('DDWORD.EXE'), 'DDEML.DLL': ddeml }, 'DDWORD.EXE');
     const bytes = packet(file('DREG.BIN'), 'DDR2', 358);
     const end = bytes.indexOf(0, 26);

@@ -46,7 +46,7 @@ const runs = [];
 for (const [index, item] of chosen.entries()) {
     const out = outputs[index];
     fs.mkdirSync(out);
-    if (!index) prepareTestMedia(['WIN31'], out);
+    if (!index) prepareTestMedia(['WIN16'], out);
     const at = name => path.join(out, name);
     let error;
     try {
@@ -83,7 +83,7 @@ async function replay(item, at, stage, bin) {
         writeJson(at('diagnostic.json'), { packageRoot, identity, sha256, Opening });
     } else saveRuntimeManifest(stage, at('manifest.json'));
     const name = item === 'sol' ? 'SOL.EXE' : 'WINMINE.EXE';
-    copyTestMedia('WIN31', stage, [name]);
+    copyTestMedia('WIN16', stage, [name]);
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
         !/^(?:PATH|TEMP|TMP|RESEARCH_.*_RVA|RESEARCH_VISIBLE|RESEARCH_NO_CAPTURE|MVDM_OBSERVER_PRIVATE_DESKTOP|MVDM_WOW_WINDOW_TRACE_PATH|MVDM_WOW_DIALOG_PROCEDURE_TRACE_PATH|MVDM_WOW_DIALOG_CREATE_TRACE_PATH|MVDM_WOW_CALLPROC_TRACE_PATH|MVDM_SOL_SAMPLE_PC)$/i.test(name)));
     Object.assign(env, {

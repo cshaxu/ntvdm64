@@ -42,9 +42,9 @@ const bindingProfiles = Object.fromEntries(bindings.map(([name, object, role, so
 // Both architectures read the same immutable image and suffix set.
 // These archive bytes never enter the classifier. Establish their format
 // once at input preparation and bind the result to the exact compressed inputs.
-const archives = ['assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json'];
+const archives = ['assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN16.zip', 'tools/build/guest-media.json'];
 function verifyClassifierMedia() {
-    const members = ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM', 'DOS/EDIT.COM', 'WIN31/WRITE.EXE'];
+    const members = ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM', 'DOS/EDIT.COM', 'WIN16/WRITE.EXE'];
     if (!buildTestInputs) {
         assert.deepEqual(publishedProof('classifier-media').members, members, 'Rebuild classifier media inputs');
         return;

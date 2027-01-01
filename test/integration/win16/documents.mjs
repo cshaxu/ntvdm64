@@ -58,7 +58,7 @@ function programGroups(stage, profile) {
     // document files stay in this instance's private working directory.
     const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
     const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
-    copyTestMedia('WIN31', stage, groups);
+    copyTestMedia('WIN16', stage, groups);
     for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
     profile(settings.join('\r\n') + '\r\n');
 }
@@ -95,7 +95,7 @@ export async function documents({stage, bin, observer, out, tool, profile, query
     const env = { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
         PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
-    const app = name => path.join(testMedia('WIN31'), name + '.EXE');
+    const app = name => path.join(testMedia('WIN16'), name + '.EXE');
     programGroups(stage, profile);
     const launcher = path.join(bin, 'run16.exe');
     const options = { cwd: work, env, timeout: 95000 };

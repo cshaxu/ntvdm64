@@ -28,8 +28,8 @@ const callbackWorkload = switches.has('callbackworkload') || Boolean(CallbackCos
 const validRva = value => /^[0-9a-f]{1,8}$/i.test(value) && parseInt(value, 16) > 0;
 assert(!CallbackCostRva || (validRva(CallbackCostRva)), 'Callback diagnostic requires one nonzero RVA');
 const root = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
-prepareTestMedia(['WIN31'], root);
-const mine = path.join(testMedia('WIN31'), 'WINMINE.EXE');
+prepareTestMedia(['WIN16'], root);
+const mine = path.join(testMedia('WIN16'), 'WINMINE.EXE');
 const at = name => path.join(root, name);
 const observer = fs.realpathSync(Observer);
 const pkg = fs.realpathSync(PackageRoot);

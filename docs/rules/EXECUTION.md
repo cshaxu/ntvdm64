@@ -406,7 +406,7 @@ completion from source hashes alone.
 
 Runtime files belong to assets/WINNT.zip. The package contract in
 tools/build/guest-media.json also identifies the separate test applications
-in assets/DOS.zip and assets/WIN31.zip. Never publish these test applications.
+in assets/DOS.zip, assets/WIN16.zip and assets/WIN32.zip. Never publish these test applications.
 Collect media requirements from selected tiers before dispatch. Expand each
 requested input once in the owned batch. Consumers copy mutable files to
 their own stages. MS-DOS kernels come from assets/setups/msdosNNN.zip.
@@ -1174,7 +1174,7 @@ Unknown ownership, unsafe contents and unreviewed receipts stop reuse.
 Use one product tree per batch in the configured winnt directory.
 NTDOS needs a short root of at most 14 bytes for its SHELL record.
 Extract WINNT.zip there and place host images in system32. Expand requested
-DOS.zip and WIN31.zip into sibling dos and win31 directories under the configured temp root. Use assets/test directly
+DOS.zip, WIN16.zip and WIN32.zip into sibling dos, win16 and win32 directories under the configured temp root. Use assets/test directly
 where possible. Private writable media, required guest names and paths
 unrepresentable in DOS justify individual copies. Never clone the runtime
 to separate instances. Keep each case in its own Job and check membership

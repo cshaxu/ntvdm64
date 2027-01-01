@@ -117,7 +117,7 @@ export function retireInterruptedSlots(attemptId, delivery) {
         if (!/^\.owner-[a-f0-9]{24}\.json$/.test(name)) continue;
         const record = JSON.parse(fs.readFileSync(checkedPath(path.join(current, name)), 'utf8'));
         if (record.attemptId !== attemptId) continue;
-        const media = record.kind === 'media' && ['dos','win31'].includes(path.basename(record.dir))
+        const media = record.kind === 'media' && ['dos','win16','win32'].includes(path.basename(record.dir))
             && path.dirname(record.dir) === short;
         const scratch = record.kind === 'scratch' && path.dirname(record.dir) === current;
         const product = delivery && record.kind === 'product' && path.dirname(record.dir) === short

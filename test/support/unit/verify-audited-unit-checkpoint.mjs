@@ -25,7 +25,7 @@ export function unitMedia(view) {
             view.set(file, {digest});
         }
     }
-    return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
+    return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN16'] : [])];
 }
 
 export async function unitGate(root, limit, write = console.log, persist = false) {

@@ -18,8 +18,8 @@ const { PackageRoot, Observer, GameProbe, BuildRoot, PrerequisiteRoot } = fixtur
     ['PackageRoot', 'Observer', 'GameProbe', 'BuildRoot'], ['PrerequisiteRoot'],
     argv.filter(arg => !/^--?installed$/i.test(arg)));
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
-prepareTestMedia(['WIN31'], root);
-const mine = path.join(testMedia('WIN31'), 'WINMINE.EXE');
+prepareTestMedia(['WIN16'], root);
+const mine = path.join(testMedia('WIN16'), 'WINMINE.EXE');
 const out = file => path.join(root, file);
 const packageRoot = fs.realpathSync(PackageRoot);
 assert(!installed || packageRoot.toLowerCase() === 'o:\\winnt', 'Installed observation is confined to O:\\WINNT');

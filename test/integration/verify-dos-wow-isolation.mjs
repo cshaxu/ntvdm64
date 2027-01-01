@@ -17,7 +17,7 @@ const minesWindow = /^window=\S+ class=Minesweeper visible=1 text=Minesweeper\r?
 export async function verifyDosWowIsolation({ stage, binary, observer, reader, evidence, prefix }, whileRunning) {
     const runtime = path.dirname(binary);
     const networkProfile = /^network\.drv\s*=\s*wfwnet\.drv\s*$/im.test(fs.readFileSync(path.join(runtime, 'system.ini'), 'latin1'));
-    copyTestMedia('WIN31', stage, ['WINMINE.EXE']);
+    copyTestMedia('WIN16', stage, ['WINMINE.EXE']);
     const workerImage = path.join(binary, 'ntvdm.exe');
     const frontendImage = path.join(binary, 'ntcon.exe');
     const report = path.join(evidence, prefix + '.txt');

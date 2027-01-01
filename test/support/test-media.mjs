@@ -21,7 +21,7 @@ export function prepareTestMedia(requested, output, runtime, owned = new Map(), 
     if (runtime) paths.WINNT = runtime;
     const names = new Set(requested.filter(name => !Object.hasOwn(paths, name)));
     for (const name of names) {
-        const sibling = runtime && (name === 'DOS' || name === 'WIN31');
+        const sibling = runtime && Object.hasOwn(guestMedia.tests, name);
         const root = sibling ? shortRoot() : checkedPath(path.join(output, 'media'), { mkdir: true });
         const setup = /^msdos(330|500|622|700|710|800)$/.test(name);
         assert(setup || name === 'WINNT' || Object.hasOwn(guestMedia.tests, name), 'Unknown test media: ' + name);

@@ -44,7 +44,7 @@ function stageController({dest,patch,win,version}) {
 const dosEditor=['EDIT.COM','EDIT.HLP','QBASIC.EXE','QBASIC.HLP'];
 function stageEditors(patch) {
     copyTestMedia('DOS',patch(''),dosEditor);
-    preserve(path.join(process.env.SystemRoot,'System32','edit.exe'),patch('EDIT.EXE'));
+    preserve(path.join(testMedia('WIN32'),'edit.exe'),patch('EDIT.EXE'));
 }
 
 async function bootEditors(profile,stage,binary) {
@@ -54,7 +54,7 @@ async function bootEditors(profile,stage,binary) {
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
     fs.mkdirSync(patch(''),{recursive:true});
     if (!disk.win3) stageEditors(patch);
-    const executable = disk.win3 ? name => path.join(testMedia('DOS'), name) : patch;
+    const executable = disk.win3 ? name => path.join(testMedia(name === 'EDIT.EXE' ? 'WIN32' : 'DOS'), name) : patch;
     disk.executable = executable;
     fs.cpSync(InstallSource,c,{recursive:true});
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));

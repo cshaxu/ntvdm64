@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { requireBaseline } from '../../addon/win9x-drv/verify-baseline.mjs';
 import { bootTools } from '../boot-media/register-shared.mjs';
-export const media = wants => ['95','98','me'].some(v => wants('win'+v+'-vdmboot-windowed-editors')) ? ['DOS'] : [];
+export const media = wants => ['95','98','me'].some(v => wants('win'+v+'-vdmboot-windowed-editors')) ? ['DOS','WIN32'] : [];
 
 export function register(context) {
     const { setupGate: gate, join, node, report, bootDisk, systemFile } = context;

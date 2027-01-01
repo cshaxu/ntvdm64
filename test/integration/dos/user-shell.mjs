@@ -229,7 +229,7 @@ async function consoleFiles(root, bin, source, run, banner) {
     fs.copyFileSync(path.join(repo, 'assets/test/dos/EXIT37.COM'), path.join(search, 'pick.com'));
     fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
     script(root, 'lookup/pick.bat', ['echo batch>>picked.txt']);
-    const extender = path.resolve(process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle');
+    const extender = testMedia('DOS');
     const dos4gw = guestPayload(root, path.join(extender, 'DOS4GW.EXE'));
     const app = guestPayload(root, path.join(extender, 'NESTICLE.EXE'));
     script(root, 'files.bat', [

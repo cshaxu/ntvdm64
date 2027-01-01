@@ -22,7 +22,7 @@ function halfPoints(page, position) {
 
 export async function writeDocument({probe, tool, cwd, id, pid, desktop, launcher}) {
     const log = await probe('write.log', tool('wow-write-lifecycle.exe'),
-        [cwd, id, pid, desktop, launcher, path.join(testMedia('WIN31'), 'WRITE.EXE')]);
+        [cwd, id, pid, desktop, launcher, path.join(testMedia('WIN16'), 'WRITE.EXE')]);
     const owners = [...log.matchAll(/^WRITE worker=(\d+) reopen=([01]) closed=1\r?$/gm)];
     assert.deepEqual(owners.map(m => m[2]), ['0', '1']);
     assert(owners.every(m => m[1] === pid && +m[1] > 0));
