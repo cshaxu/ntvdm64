@@ -248,12 +248,11 @@ exit /b 0
 
 :setup_files
 set "ADD=W9XTIMER.386 W9XLFN.386 INSIGNIA.386 MLTITASK.386"
-set "VMOUSE=*vmd"
-findstr /i /b /r /c:"member	[^	]*	vmd\.vxd	" "%WORK%\scan.tsv" >nul
-if errorlevel 2 exit /b 1
-if errorlevel 1 (
+set "MOUSE_INI="
+if "%PROFILE%"=="98" set MOUSE_INI="system.ini,386Enh,,\"mouse=*vmd\""
+if "%PROFILE%"=="ME" (
   copy /b "%~dp0VMD.VXD" "%PATCH%\VMD.VXD" >nul || exit /b 1
-  set "VMOUSE=VMD.VXD"
+  set MOUSE_INI="system.ini,386Enh,,\"mouse=VMD.VXD\""
   set "ADD=%ADD% VMD.VXD"
 )
 set "COPY=NewWin.Shared"
@@ -264,7 +263,7 @@ findstr /i /x /l /c:"CopyFiles = %COPY%" "%INPUT%" >nul || exit /b 1
 findstr /i /x /l /c:"UpdateInis = Setup.Init.Inis" "%INPUT%" >nul || exit /b 1
 "%INI%" "%INPUT%" "%WORK%\dest.inf" insert-after [DestinationDirs] VDM.Files=11 || exit /b 1
 "%INI%" "%WORK%\dest.inf" "%WORK%\copy.inf" set SetupNewWIN CopyFiles "%COPY%, VDM.Files" --codepage 28591 || exit /b 1
-"%INI%" "%WORK%\copy.inf" "%WORK%\init.inf" insert-after [Setup.Init.Inis] "system.ini,386Enh,,\"device=W9XTIMER.386\"" "system.ini,386Enh,,\"device=W9XLFN.386\"" "system.ini,386Enh,,\"device=INSIGNIA.386\"" "system.ini,386Enh,,\"device=MLTITASK.386\"" "system.ini,386Enh,,\"mouse=%VMOUSE%\"" || exit /b 1
+"%INI%" "%WORK%\copy.inf" "%WORK%\init.inf" insert-after [Setup.Init.Inis] "system.ini,386Enh,,\"device=W9XTIMER.386\"" "system.ini,386Enh,,\"device=W9XLFN.386\"" "system.ini,386Enh,,\"device=INSIGNIA.386\"" "system.ini,386Enh,,\"device=MLTITASK.386\"" %MOUSE_INI% || exit /b 1
 set "INPUT=%WORK%\init.inf"
 if "%PROFILE%"=="95" (
   "%INI%" "%WORK%\init.inf" "%WORK%\boot.inf" insert-after CmdDelete=win "CmdAdd=win.com,/D:F" || exit /b 1

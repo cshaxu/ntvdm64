@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P1, Ordinary |
+| Identifier Mode | Numeric T521 S6 P2, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Measure VDMFAT before optimizing a fresh Chinese Windows 95 installation. |
-| Admission And Approval | Owner approved installation profiling, optimization and consistency checks. |
+| Original Owner Request | Measure guest disk transfers, startup phases and CPU costs. |
+| Admission And Approval | Owner approved MOVS and mouse controls and read-only CPU sampling. |
 | Objective | Original SETUP launch to usable first desktop in 300 seconds, including restart. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | 46b85e9cb3, release 0.0.521, protocol 84. |
-| Files And ABI Surface | VDMFAT, installation measurement and disk contracts. |
+| Reference Baseline | ef39836ccb, release 0.0.521, protocol 84. |
+| Files And ABI Surface | VDMBOOT transfer loop, Windows Setup mouse policy and media checks. No host changes. |
 | Applicable Rules | All project rules. |
 | Verification | Media recovery, fresh installation, cold restart, Large. |
 | Expected Markers | Matching installed drivers after media removal. |

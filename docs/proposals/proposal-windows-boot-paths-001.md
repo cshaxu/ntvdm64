@@ -34,6 +34,8 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
 6. S6 measure and optimize fresh RTM installation through a responsive
    first desktop. Count the first restart and hardware setup. Target
    300 seconds with the same components and disk consistency.
+   P2 compare word and dword transfers, isolate mouse configuration and
+   sample guest execution independently of the timed install.
 7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.

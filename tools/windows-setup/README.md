@@ -12,5 +12,6 @@ destination in Setup and follow its restart prompts. Keep the medium accessible
 until installation finishes. No post-installation script is required.
 
 Setup uses the original mouse copy path and reads INSIGNIA.386 and MLTITASK.386
-from PATCH. Windows 9x also uses W9XLFN.386 and W9XTIMER.386. Me receives
+from PATCH. Windows 9x also uses W9XLFN.386 and W9XTIMER.386. Windows 95 selects its own virtual mouse during hardware detection and may
+restart Windows while configuring it. Me receives
 VMD.VXD. W9XTIMER.DLL belongs in the host SYSTEM32 alongside VDMFAT.DLL.

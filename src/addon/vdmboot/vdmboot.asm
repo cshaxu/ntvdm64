@@ -649,7 +649,7 @@ disk:
     mov cx,dx
 .copy:
     push cx
-    shl cx,8
+    shl cx,7
     cmp byte [cs:req+3],3
     jne .read
     mov ds,bp
@@ -657,7 +657,7 @@ disk:
     push cs
     pop es
     mov di,[cs:req+4]
-    rep movsw
+    rep movsd
     call send
     jmp .advance
 .read:
@@ -667,7 +667,7 @@ disk:
     mov es,bp
     mov di,bx
     mov si,[req+4]
-    rep movsw
+    rep movsd
 .advance:
     pop cx
     cmp word [cs:req+14],0

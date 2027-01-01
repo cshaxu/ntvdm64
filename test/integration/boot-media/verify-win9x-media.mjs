@@ -71,12 +71,12 @@ function cabinets(name, source, moved, work, before, after) {
                 assert(setup.includes('device='+driver));
                 assert(sources.includes(driver+'=0,PATCH,'+after[path.join('patch',driver.toLowerCase())].length));
             }
-            assert(setup.includes('mouse='+(name==='pwinme'?'VMD.VXD':'*vmd')));
             if (name==='pwin95') {
+                assert.doesNotMatch(setup,/^system\.ini,386enh,,"mouse=/im);
                 assert.match(setup,/^CmdDelete=win\r?\nCmdAdd=win\.com,\/D:F\r?$/m);
                 assert.doesNotMatch(setup,/^esdi_506\.pdr\r?$/im);
                 assert.match(setup,/^\[ios\.files\]\r?$/im);
-            }
+            } else assert(setup.includes('mouse='+(name==='pwinme'?'VMD.VXD':'*vmd')));
         }
         if (setupCab && name==='pwinme') {
             const old = path.join(work,head+'-old');
