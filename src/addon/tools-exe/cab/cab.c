@@ -28,7 +28,7 @@ typedef struct {
     char name[256];
     unsigned cabinet, size, packed_size, placed_index;
     USHORT date, time, attributes;
-    BOOL extracted, placed;
+    BOOL extracted, placed, save;
     const char *replacement;
 } MEMBER;
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
     MEMBER members[MAX_FILES];
     unsigned cabinet_count, member_count;
     char input[MAX_PATH], output[MAX_PATH], files[MAX_PATH], temp[MAX_PATH];
-    BOOL creating, local;
+    BOOL creating, changed_only;
     MEMBER *adding;
 } SET;
 static unsigned u16(const BYTE *p) { return p[0] | ((unsigned)p[1] << 8); }
@@ -143,7 +143,7 @@ static FNFDINOTIFY(notify) {
     case fdintCOPY_FILE:
         m=member(s,pfdin->psz1);
         if(!m || m->extracted)return 0;
-        if(s->local && !m->replacement){decoded=0;return COUNT_ONLY;}
+        if(!m->save){decoded=0;return COUNT_ONLY;}
         if(!join(path,s->files,m->name))return -1;
         return fd_open(path,_O_CREAT|_O_EXCL|_O_WRONLY,_S_IREAD|_S_IWRITE);
     case fdintCLOSE_FILE_INFO:
@@ -370,6 +370,7 @@ static BOOL replace_local(SET *s) {
             if(s->members[j].placed_index==i)patch->members[patch->member_count++]=s->members[j];
         }
         if(!removed && !patch->member_count) {
+            if(s->changed_only)continue;
             if(!join(path,s->input,s->cabinets[i].name) || !join(target,s->output,s->cabinets[i].name) || !CopyFileA(path,target,TRUE))goto done;
             continue;
         }
@@ -451,9 +452,9 @@ static void usage(void) {
     fputs("Usage:\n"
           "  cab scan FLAT-DIRECTORY\n"
           "  cab list FIRST.CAB\n"
-          "  cab extract FIRST.CAB NEW-DIRECTORY\n"
+          "  cab extract FIRST.CAB NEW-DIRECTORY [MEMBER ...]\n"
           "  cab repack FIRST.CAB NEW-DIRECTORY [--replace MEMBER FILE]...\n"
-          "  cab replace FIRST.CAB NEW-DIRECTORY --replace MEMBER FILE [...]\n"
+          "  cab replace FIRST.CAB NEW-DIRECTORY [--changed-only] --replace MEMBER FILE [...]\n"
           "  cab pack FLAT-DIRECTORY NEW-DIRECTORY [--prefix NAME] [--cab-size BYTES]\n"
           "Output: files/ for extraction; CAB files and members.tsv for packing.\n"
           "Repack retains the original chain names/capacities (last CAB may grow).\n"
@@ -472,7 +473,7 @@ int main(int argc,char **argv) {
     listing=!strcmp(argv[1],"list");extracting=!strcmp(argv[1],"extract");
     repacking=!strcmp(argv[1],"repack");creating=!strcmp(argv[1],"pack");
     local=!strcmp(argv[1],"replace");
-    if((listing&&argc!=3)||(extracting&&argc!=4)||
+    if((listing&&argc!=3)||(extracting&&argc<4)||
        ((repacking||creating)&&argc<4)||(local&&argc<7)||(!listing&&!extracting&&!repacking&&!creating&&!local)){
         usage();return 64;
     }
@@ -495,11 +496,19 @@ int main(int argc,char **argv) {
         *slash=0;strcpy_s(s->input,sizeof(s->input),first);
         if(!inventory(s,slash+1,NULL))goto done;
         if(listing){ok=report(s,stdout,FALSE);goto done;}
-        if(repacking||local)for(i=4;i<argc;i+=3) {
+        for(i=0;i<(int)s->member_count;i++)s->members[i].save=repacking || (extracting && argc==4);
+        if(extracting)for(i=4;i<argc;i++) {
+            MEMBER *m=member(s,argv[i]);
+            if(!m || m->save){result=2;goto done;}
+            m->save=TRUE;
+        }
+        s->changed_only=local && !strcmp(argv[4],"--changed-only");
+        if(repacking||local)for(i=s->changed_only?5:4;i<argc;i+=3) {
             MEMBER *m;
             if(i+2>=argc||strcmp(argv[i],"--replace")){result=64;goto done;}
             m=member(s,argv[i+1]);
             if(!m||m->replacement||strlen(argv[i+2])>=MAX_PATH){result=2;goto done;}
+            m->save=TRUE;
             m->replacement=argv[i+2];
         }
     }
@@ -507,7 +516,6 @@ int main(int argc,char **argv) {
     if(!length||length>=MAX_PATH||!CreateDirectoryA(s->output,NULL)){result=2;goto done;}
     if(!join(s->temp,s->output,"temp")||!CreateDirectoryA(s->temp,NULL))goto done;
     if(!creating){
-        s->local=local;
         if(!join(s->files,s->output,"files")||!CreateDirectoryA(s->files,NULL)||!extract(s))goto done;
     }
     if(extracting){ok=TRUE;goto done;}

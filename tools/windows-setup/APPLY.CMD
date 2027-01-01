@@ -295,16 +295,37 @@ goto parent
 :payload
 call :head "%~1"
 if exist "%WORK%\payload\%HEAD%" exit /b 0
-"%CAB%" replace "%MEDIA%\%HEAD%" "%WORK%\payload\%HEAD%" --replace mouse.drv "%MOUSE%"
+set "CHAIN=%HEAD%"
+set "DELTA=--changed-only"
+rem A second pass over the same set needs the entire chain as its input.
+for /f "usebackq tokens=2 delims=	" %%F in ("%WORK%\catalogues.tsv") do call :shared_chain "%%F"
+"%CAB%" replace "%MEDIA%\%CHAIN%" "%WORK%\payload\%CHAIN%" %DELTA% --replace mouse.drv "%MOUSE%"
 exit /b %errorlevel%
+
+:shared_chain
+call :head "%~1"
+if /i "%HEAD%"=="%CHAIN%" set "DELTA="
+exit /b 0
 
 :open_catalogue
 call :head "%~1"
 set "CAT_ROOT=%HEAD%"
 set "CAT_NAME=%~2"
-if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
+if not exist "%WORK%\catalogs\%CAT_ROOT%" call :extract_catalogues || exit /b 1
 set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
 set "CHANGED="
+exit /b 0
+
+:extract_catalogues
+set "NAMES="
+findstr /i /r /c:"	layout[0-9]*\.inf	" /c:"	setupc\.inf	" /c:"	predrv\.inf	" "%WORK%\scan.tsv" >"%WORK%\inf.tsv" || exit /b 1
+for /f "usebackq tokens=2,3 delims=	" %%A in ("%WORK%\inf.tsv") do call :include_catalogue "%%A" "%%B"
+"%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" %NAMES%
+exit /b %errorlevel%
+
+:include_catalogue
+call :head "%~1"
+if /i "%HEAD%"=="%CAT_ROOT%" set "NAMES=%NAMES% %~2"
 exit /b 0
 
 :setup_files
@@ -370,7 +391,7 @@ set "REPLACEMENTS="
 for /f "usebackq tokens=1,* delims=	" %%A in ("%WORK%\catalogs\%CAT_ROOT%\changed.txt") do call :catalog_arg "%%A" "%%B"
 rem CAB.EXE owns output sets. Each intermediate result uses a fresh directory.
 set /a SERIAL+=1 >nul
-"%CAB%" replace "%SOURCE%\%CAT_ROOT%" "%WORK%\result-%SERIAL%" %REPLACEMENTS% || exit /b 1
+"%CAB%" replace "%SOURCE%\%CAT_ROOT%" "%WORK%\result-%SERIAL%" --changed-only %REPLACEMENTS% || exit /b 1
 if exist "%WORK%\sets\%CAT_ROOT%" (
   rem Move aside only the prior result created by this invocation.
   move "%WORK%\sets\%CAT_ROOT%" "%WORK%\previous-%SERIAL%" >nul || exit /b 1

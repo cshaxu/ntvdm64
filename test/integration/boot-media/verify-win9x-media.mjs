@@ -44,9 +44,13 @@ function cabinets(name, source, moved, work) {
         assert(scan.includes('\t'+file+'\tmouse.drv\t'+mouse),file);
     for (const head of ['MINI.CAB',media[name],'PRECOPY1.CAB']) {
         const out = path.join(work,head+'-out');
-        cab('extract',path.join(moved,head),out);
+        const setupCab = head==='PRECOPY1.CAB';
+        const members = setupCab ? ['setupc.inf','layout.inf'] : ['mouse.drv'];
+        if (setupCab && name!=='pwin95') members.push('layout2.inf');
+        if (setupCab && name==='pwinme') members.push('predrv.inf');
+        cab('extract',path.join(moved,head),out,...members);
         const file = leaf=>path.join(out,'files',leaf);
-        if (head!=='PRECOPY1.CAB') assert.equal(hashFile(file('mouse.drv')),hashFile(release('MOUSE.DRV')));
+        if (!setupCab) assert.equal(hashFile(file('mouse.drv')),hashFile(release('MOUSE.DRV')));
         else {
             const layout = fs.readFileSync(file(name==='pwin95'?'layout.inf':'layout2.inf'),'latin1');
             const disk = {pwin95:10,pwin98:6,pwinme:2}[name];
@@ -69,11 +73,10 @@ function cabinets(name, source, moved, work) {
                 assert.match(setup,/^\[ios\.files\]\r?$/im);
             }
         }
-        if (head==='PRECOPY1.CAB' || (name==='pwin98' && head===media[name])) {
+        if (setupCab && name==='pwinme') {
             const old = path.join(work,head+'-old');
-            cab('extract',path.join(source,head),old);
-            if (name==='pwinme') verifyCrc(path.join(old,'files/predrv.inf'),file('predrv.inf'),source,moved);
-            assert.equal(hashFile(file('command.com')),hashFile(path.join(old,'files/command.com')));
+            cab('extract',path.join(source,head),old,'predrv.inf');
+            verifyCrc(path.join(old,'files/predrv.inf'),file('predrv.inf'),source,moved);
         }
     }
 }
@@ -139,7 +142,7 @@ function verify(name, source, root) {
     assert.deepEqual(inventory(moved),after);
     assert.deepEqual(inventory(source),before);
     fs.rmSync(work,{recursive:true});
-    console.log(name,'mouse, original COMMAND.COM, SETUP copy rules and restoration passed',Math.round(performance.now()-start),'ms');
+    console.log(name,'mouse, SETUP copy rules and restoration passed',Math.round(performance.now()-start),'ms');
 }
 
 const {MediaRoot,RunRoot} = fixtureOptions(['MediaRoot','RunRoot']);

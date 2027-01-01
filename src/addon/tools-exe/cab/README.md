@@ -9,11 +9,15 @@ continues to create at most 64 volumes.
 ```text
 cab scan FLAT-DIRECTORY
 cab list FIRST.CAB
-cab extract FIRST.CAB NEW-DIRECTORY
+cab extract FIRST.CAB NEW-DIRECTORY [MEMBER ...]
 cab repack FIRST.CAB NEW-DIRECTORY [--replace MEMBER FILE]...
-cab replace FIRST.CAB NEW-DIRECTORY --replace MEMBER FILE [...]
+cab replace FIRST.CAB NEW-DIRECTORY [--changed-only] --replace MEMBER FILE [...]
 cab pack FLAT-DIRECTORY NEW-DIRECTORY [--prefix NAME] [--cab-size BYTES]
 ```
+
+When extracting named members only those files are written. Missing names fail.
+The --changed-only option emits only modified cabinets plus the full member
+map. Apply those cabinets over the original set before opening it.
 
 Local replacement validates every decoded member. Only members named by
 --replace need original files on disk for comparison. Unchanged compressed

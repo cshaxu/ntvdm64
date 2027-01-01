@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S5 P1, Ordinary |
+| Identifier Mode | Numeric T521 S5 P2, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | One in-place windows-setup for Windows 3.x and 9x. |
 | Admission And Approval | Owner authorized APPLY and UNAPPLY only, automatic Setup driver installation and timer dual publication. |
@@ -25,7 +25,7 @@
 | Exit Criteria | Verified dual publication, remote synchronization and recorded gaps by edition. |
 | Similar-Issue Sweep | Verify prior LFN DLL retirement. |
 
-[S5 P1 verification and open items](../etc/evidence/t521-s5.md)
+[S5 verification and open items](../etc/evidence/t521-s5.md)
 
 ## S4 Closure Record
 

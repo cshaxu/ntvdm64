@@ -58,6 +58,9 @@ export async function cab(argv, remaining, files = toolFiles(false)) {
     const local = loc('local-source/data01.cab');
     run('local-source', ['pack', small, loc('local-source')]);
     run('local-change', ['replace', local, loc('local-change'), '--replace', 'one.dat', replacement, '--replace', 'three.dat', replacement]);
+    run('select-member', ['extract', local, loc('selected'), 'two.dat']);
+    run('select-missing', ['extract', local, loc('missing'), 'absent.dat'], false);
+    run('unchanged-delta', ['replace', local, loc('delta'), '--changed-only', '--replace', 'one.dat', path.join(small, 'one.dat')]);
     run('local-extract', ['extract', loc('local-change/data01.cab'), loc('local-extract')]);
     run('local-identity', ['replace', local, loc('local-identity'), '--replace', 'one.dat', path.join(small, 'one.dat')]);
     await flush();
@@ -66,6 +69,8 @@ export async function cab(argv, remaining, files = toolFiles(false)) {
     sameFiles(loc('extracted'), originals);
     sameFiles(loc('re-extracted'), { 'alpha.bin': replacement, 'gamma.txt': replacement, 'beta.dat': originals['beta.dat'] });
     assert.deepEqual(fs.readdirSync(loc('local-change/files')).sort(), ['one.dat','three.dat']);
+    assert.deepEqual(fs.readdirSync(loc('selected/files')), ['two.dat']);
+    assert(!fs.existsSync(loc('delta/data01.cab')));
     sameFiles(loc('local-extract'), { 'one.dat': replacement, 'three.dat': replacement, 'two.dat': path.join(small, 'two.dat') });
     assert.equal(hashFile(local), hashFile(loc('local-identity/data01.cab')), 'A no-op changed the cabinet');
 
