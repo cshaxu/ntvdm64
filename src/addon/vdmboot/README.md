@@ -1,14 +1,14 @@
 # Directory boot for original DOS kernels
 
-Build with `tools\build-addon.cmd vdmboot`. Place VDMBOOT.COM and the
-x86 VDMFAT.DLL together outside a disposable writable DOS directory.
-Use the standard run16 launcher. The pair ships as
-addons, separate from the host system directory.
+Host delivery installs VDMBOOT.COM and the x86 VDMFAT.DLL beside
+RUN16.EXE in SYSTEM32 and publishes the same pair in assets/release.
+Keep SYSTEM32 on the host PATH. The addon publisher alone refreshes the
+repository artifacts. Use host delivery to update the installed runtime.
 
 Supply original IO.SYS, MSDOS.SYS and COMMAND.COM in the directory.
 Use a plain local absolute DOS path with short names, no spaces or
-quotes. Use CONFIG.SYS with LASTDRIVE=Z for host drive access. Start
-from the folder containing the pair. From an existing CMD session,
+quotes. Use CONFIG.SYS with LASTDRIVE=Z for host drive access. From any
+working directory without a shadowing local executable, open CMD and
 use START without /B to give run16 its own console.
 
 ~~~bat

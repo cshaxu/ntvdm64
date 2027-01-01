@@ -35,6 +35,11 @@ async function run(id, stage, bin, _, empty, processPid) {
     fs.mkdirSync(cwd);
     const home = files(cwd);
     for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
+        if (kernels.has(id)) {
+            assert(!home.has(name));
+            assert.equal(hashFile(path.join(bin,name)),hashFile(path.join(input.BootRoot,name)));
+            continue;
+        }
         const direct = path.join(input.BootRoot, name);
         home.copy(fs.existsSync(direct) ? direct : path.join(input.BootRoot, path.parse(name).name, name), name);
     }
@@ -61,7 +66,7 @@ async function run(id, stage, bin, _, empty, processPid) {
         cmd.push('--observation-timeout-ms', '30000');
         let done = false;
         const result = runConsole(observer, cmd, { cwd, capture, timeout: 45000, env: {
-            ...process.env, ...ownedDesktop, MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe')
+            ...process.env, ...ownedDesktop, PATH: bin + ';' + process.env.PATH, MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe')
         }}).then(value => assert.equal(value.exit, 0, tag))
             .finally(() => { done = true; }).catch(error => error);
         let problem;

@@ -165,6 +165,8 @@ async function verify(out) {
         members.push(file);
         item.sha256 = stage(addons, file, Buffer.from(item.sha256, 'hex'));
     }
+    const pair = ['VDMBOOT.COM','VDMFAT.DLL'];
+    for (const file of pair) fs.copyFileSync(path.join(addons,file),path.join(system,file));
     const stamp = stage(addons, 'addon-manifest.json', JSON.stringify(inventory, null, 2) + '\n');
     fs.writeFileSync(path.join(out, 'addons.txt'), stamp);
     const inventoryArg = '-Daddons=' + members.sort().join(';');
@@ -183,7 +185,16 @@ async function verify(out) {
     const recovery = await delivery(/Runtime recovery requires a missing directory/, 'recover');
     assert.match(recovery, /Testing second recovery/);
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
-    assert(!fs.existsSync(path.join(installed, 'system32/VDMBOOT.COM')));
+    const boot = pair.map(name => path.join(installed,'system32',name));
+    for (const file of boot) assert.equal(hashFile(file),hashFile(path.join(repository,path.basename(file))));
+    for (const file of members) {
+        const target = path.join(installed,'system32',file);
+        if (!pair.includes(file) && fs.existsSync(target))
+            assert.notEqual(hashFile(target),hashFile(path.join(repository,file)),file);
+    }
+    fs.appendFileSync(boot[1],'changed');
+    await delivery(/VDMFAT/i);
+    fs.copyFileSync(path.join(system,pair[1]),boot[1]);
     const wow = path.join(system, 'WOW32.DLL');
     fs.unlinkSync(wow);
     await delivery(/WOW32[.]DLL/);
@@ -210,7 +221,9 @@ async function verify(out) {
     const previous = hashFile(local), priorRepository = hashFile(staged);
     const occupied = path.join(installed, 'system32', second + '.ntvdm64-next');
     fs.writeFileSync(occupied, 'unrelated', { flag: 'wx' });
+    for (const file of boot) fs.unlinkSync(file);
     await delivery(/Publication failed/, 'split');
+    for (const file of boot) assert(!fs.existsSync(file),file);
     assert.equal(fs.readFileSync(occupied, 'utf8'), 'unrelated');
     assert(!fs.existsSync(local + '.ntvdm64-next'));
     assert(!fs.existsSync(staged + '.ntvdm64-next'));

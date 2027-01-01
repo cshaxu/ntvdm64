@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S2 P3, Ordinary |
+| Identifier Mode | Numeric T521 S2 P4, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | S1 closed at c6cb258ecd. P2 completed at a2373f4346. Owner approved in-place Win3 media patching. |
-| Objective | Restore single-folder APPLY and UNAPPLY for the three Win3 editions. |
+| Admission And Approval | S1 closed at c6cb258ecd. P2 completed at a2373f4346. P3 completed at 1d54abdb42. Owner approved dual publication of the boot pair. |
+| Objective | Install VDMBOOT.COM and VDMFAT.DLL alongside RUN16 and verify bare-name startup. |
 | Non-goals | No host, driver, Win9x kit or NTDOS changes. |
-| Reference Baseline | a2373f4346, release 0.0.521, protocol 84. |
-| Files And ABI Surface | tools/win3x-setup and L4 media validation. No ABI changes. |
+| Reference Baseline | 1d54abdb42, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Publication, recovery and L4 DOS validation. No ABI changes. |
 | Applicable Rules | All project rules. |
-| Verification | Single-folder failure and recovery checks, L4 retail installs and editors. |
+| Verification | First install, recovery, rollback and original DOS from unrelated directories. |
 | Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
-| Asset Needs | Original ewin30, ewin31 and pwin32 ZIPs. |
+| Asset Needs | Original DOS media and released boot pair. |
 | Reporting Requirements | Separate media, Setup and L5. |
 | Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Verified L4 and clean remote synchronization. Real Setup acceptance follows in S3 to S5. |
+| Exit Criteria | Verified dual publication, boot and remote synchronization. Real Setup acceptance follows in S3 to S5. |
 | Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
 
 ## S1 Closure Record

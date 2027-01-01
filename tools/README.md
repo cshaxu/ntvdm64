@@ -6,8 +6,9 @@ stays on the isolated desktop, including visible-mode observers.
 
 Tool source and operator scripts live here. Generated objects, listings,
 logs and probes belong under repository build/. Independently compiled
-add-on utilities and drivers are published once under assets/release, with
-source and output identity in addon-manifest.json. Vendored original tools
+add-on utilities and drivers are published under assets/release, with
+source and output identity in addon-manifest.json. Host publication also installs VDMBOOT.COM and
+VDMFAT.DLL into SYSTEM32 as a pair. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
 Build and test preparation must follow the
