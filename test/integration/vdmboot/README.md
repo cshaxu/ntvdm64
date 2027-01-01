@@ -116,8 +116,10 @@ and observer logs. System files remain outside the evidence.
 The medium and large suites prepare the [installation](../../../tools/win3x-setup/README.md)
 kits from assets/setups/ewin30.zip, ewin31.zip and pwin32.zip in the
 configured temporary root. On a miss each ZIP is unpacked for one real installation.
-All three use HIMEM 3.07 from pwin32.zip. APPLY, relocation, rejection
-and exact UNAPPLY checks precede installation from the verified kit.
+All three use HIMEM 3.07 from pwin32.zip. APPLY patches the extracted
+folder in place. Rename it to KIT and check that SETUP.EXE retains its
+file identity. After real installation UNAPPLY restores the same KIT
+before the inventory comparison and removal.
 The fixture plan supplies observers. Guest programs are built separately
 from src/addon/test and staged from assets/test. The suite verifies
 installation inputs and every installed file before reusing a tree in

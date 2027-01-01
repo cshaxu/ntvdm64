@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S2 P2, Ordinary |
+| Identifier Mode | Numeric T521 S2 P3, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Cancel the queue head, retire old drivers and complete Win9x Setup on the new stack. |
-| Admission And Approval | S1 closed at c6cb258ecd. P1 completed at be1c91b855. Owner approved a four-tree refresh and Large delivery. |
-| Objective | Import SoftPC 63d63ae3 unchanged and adapt the direct link and test graphs. |
-| Non-goals | No guest OS or driver edits. No local changes inside the four trees. |
-| Reference Baseline | be1c91b855, release 0.0.520, protocol 84. |
-| Files And ABI Surface | Lib and KVM source and test trees, build consumers, host 0.0.521. Protocol 84 unchanged. |
+| Admission And Approval | S1 closed at c6cb258ecd. P2 completed at a2373f4346. Owner approved in-place Win3 media patching. |
+| Objective | Restore single-folder APPLY and UNAPPLY for the three Win3 editions. |
+| Non-goals | No host, driver, Win9x kit or NTDOS changes. |
+| Reference Baseline | a2373f4346, release 0.0.521, protocol 84. |
+| Files And ABI Surface | tools/win3x-setup and L4 media validation. No ABI changes. |
 | Applicable Rules | All project rules. |
-| Verification | Exact trees and both link maps verified. Large t521s2p2e passed 23/23. |
+| Verification | Single-folder failure and recovery checks, L4 retail installs and editors. |
 | Expected Markers | [Media and handoff](../etc/evidence/t521-s2.md). |
-| Asset Needs | Read-only pwin95, pwin98, pwinme. |
+| Asset Needs | Original ewin30, ewin31 and pwin32 ZIPs. |
 | Reporting Requirements | Separate media, Setup and L5. |
 | Stop Conditions | Unowned disk, original media write or protected change. |
-| Exit Criteria | Verified Large delivery and clean remote synchronization. Real Setup acceptance follows in S3 to S5. |
+| Exit Criteria | Verified L4 and clean remote synchronization. Real Setup acceptance follows in S3 to S5. |
 | Similar-Issue Sweep | Launch scripts, CABs, startup files, tests and delivery. |
 
 ## S1 Closure Record

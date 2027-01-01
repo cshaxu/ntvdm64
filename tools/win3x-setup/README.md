@@ -6,10 +6,10 @@ FILES=40, BUFFERS=10 and a writable TEMP directory. The
 [tests](../../test/integration/vdmboot/README.md) use Microsoft HIMEM
 3.07 with /MACHINE:1 and SWITCHES=/W.
 
-1. Run APPLY.CMD on the host from tools/win3x-setup. Supply the original
-   English 3.0a or 3.1 or Simplified Chinese 3.2 flat source directory and a new output directory.
-   Place the prepared media under KIT on the directory disk. UNAPPLY.CMD
-   restores a prepared source into a fresh directory.
+1. Extract English 3.0a, English 3.1 or Simplified Chinese 3.2 to a writable
+   KIT directory on the directory disk. Keep the original archive separate.
+   Run APPLY.CMD from tools/win3x-setup on the host and enter the path to
+   the folder containing SETUP.EXE. It patches that folder in place.
 2. Start VDMBOOT.COM with the directory disk path in an exclusive worker
    via START or PIF. In DOS run C:, CD \KIT and SETUP.
 3. Install to a fresh C:\WINDOWS, replacing any earlier installation
@@ -17,7 +17,9 @@ FILES=40, BUFFERS=10 and a writable TEMP directory. The
 4. For 3.1 and 3.2 choose Custom Setup. In Virtual Memory choose Change
    and select Temporary. Leave paging enabled. Remounting a directory
    disk can change the physical sectors required by permanent swap.
-5. Return to DOS, shut down normally and remove KIT. Boot again and run
+5. Return to DOS and shut down normally. To restore the media, run
+   UNAPPLY.CMD on the host and enter the current KIT path. Move KIT off
+   the directory disk if desired. Boot again and run
    WIN /S or WIN /3 in C:\WINDOWS. Windows 3.0a also supports WIN /R.
 
 Original SETUP installs the mouse and both enhanced drivers. No kernel
@@ -27,9 +29,12 @@ replace the early Windows NTDOS kits.
 ## Media changes
 
 Run both commands without arguments from this checkout. Use unquoted
-paths at the prompts. Both leave the input intact. UNAPPLY takes the
-prepared folder and a new destination. Neither command requires CMake.
-Keep the adjacent .BAK files and PATCH/UNDO.TXT for restoration.
+paths. Each command asks for just one folder. No CMake is needed.
+APPLY keeps three adjacent .BAK originals and a PATCH/UNDO.TXT receipt.
+Existing backups, drivers or PATCH block application. Keep the patched
+files and backups together. UNAPPLY checks them before restoring the
+originals and removing the two added drivers and receipt. Unrelated
+files inside PATCH stay in place.
 
 APPLY uses INI.EXE, HASH.EXE, SZDD.EXE and the released drivers under
 assets/release, plus the Windows expand and fc utilities. It updates the

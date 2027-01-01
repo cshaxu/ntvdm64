@@ -488,7 +488,7 @@ overlapping intervals including cleanup. SpanMs also includes gaps.
 Both exclude receipts retained from earlier attempts. Do not sum across
 tiers. The Windows 3.x mode report times five profiles covering eight starts.
 L4 unpacks ewin30, ewin31 and pwin32 from assets/setups and verifies
-win3x-setup media round trips before original SETUP on DOS 6.22. One
+in-place win3x-setup media round trips around original SETUP on DOS 6.22. One
 installation per required version uses one execution slot. Its install
 receipt records time separately from the consuming gates. The overall
 elapsed time includes prerequisites. Each consumer uses a private copy

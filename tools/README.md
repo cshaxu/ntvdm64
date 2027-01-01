@@ -239,7 +239,7 @@ with `tools\delivery.cmd inspect ID` and pass its exact InventorySha256 to
 | opennt | Retained original tools requested by the owner. |
 | win-path | Discover and reversibly repair installed Windows 3.x and Windows 95 paths. |
 | [win9x-setup](win9x-setup/README.md) | Prepare or restore 95 RTM, 98 and Me media independently of the boot DOS. |
-| [win3x-setup](win3x-setup/README.md) | Prepare or restore 3.0a, 3.1 and Chinese 3.2 media for DOS 6.22. |
+| [win3x-setup](win3x-setup/README.md) | Patch or restore 3.0a, 3.1 and Chinese 3.2 media in place for DOS 6.22. |
 | [win101-setup](win101-setup/README.md) | Windows 1.01 Setup and NTDOS launch profiles. |
 | [win203-setup](win203-setup/README.md) | Windows 2.03 Setup and NTDOS launch profiles. |
 
