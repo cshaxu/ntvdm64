@@ -1,0 +1,91 @@
+# M0 T391 S6 x64 Diff Scope Reconciliation
+
+## Narrow question
+
+This record covers only source differences introduced or retained for x64
+compilation/ABI compatibility. It does not review ordinary product behavior,
+historical source-selection differences, or unrelated mirror cleanup.
+
+## Audited production roots
+
+### `mvdm-host`
+
+`mvdm-host` is the only OpenNT mirror root that currently has a reproducible
+same-relative-path comparison against the approved `opennt-src-2` MVDM audit
+baseline. The companion disposition ledger records all currently identified
+x64-relevant changed-context points:
+
+- 73 unique `MVDM-HOST-DIV-*` rows;
+- 14 mapping-manager dispositions;
+- 34 generated-or-typed-overlay candidates;
+- 2 isolated typed-overlay candidates; and
+- 23 source/adapter semantic-review rows.
+
+The broad source scan finds many original uses of pointer-shaped types and
+casts in unmodified OpenNT files. Those are **not** x64 mirror differences and
+must not be added to this ledger merely because they look width-sensitive.
+
+### `mvdm-host-overlay`
+
+The overlay has 19 source/header files. It is not a second OpenNT mirror and
+therefore has no independent upstream line-diff total. Each x64-purpose body
+must instead be charged to the one `mvdm-host` difference it removes or
+contains. The present register divides as follows:
+
+- x64/private-host representation or fixed-width conversion: `SUPPORT-OVERLAY-001`,
+  `MVDM-HOST-DIV-010`, `048`, `049`, `113`, `118`, `122`, and `123`;
+- source-selection/build-closure work, not itself an x64 diff: `137`, `138`,
+  and `156`;
+- checked scalar declaration bridge whose need is not specifically x64:
+  `050`.
+
+No overlay file is a free-standing new x64 capability. It must be retained,
+removed, or generated only through its matching `MVDM-HOST-DIV-*` owner.
+
+### `mvdm-softpc-patch`
+
+This root is NTVDMx64-derived patch evidence, not an OpenNT mirror. It cannot
+increase or decrease the OpenNT mirror-diff total. Its four registered patch
+items classify as:
+
+- `MVDM-SOFTPC-PATCH-002`: x64 syntax compatibility only: uniform
+  `__debugbreak()` replaces x86-only inline `int 3`, while preserving the
+  breakpoint contract;
+- `MVDM-SOFTPC-PATCH-004`: native-word generated-vector carrier, requiring
+  x86/x64 ABI evidence but not an OpenNT mirror edit;
+- `MVDM-SOFTPC-PATCH-001`: missing historical generated-carrier recovery,
+  not an x64-only change; and
+- `MVDM-SOFTPC-PATCH-003` and `006`: respectively a general Win32 calling
+  convention correction and a runtime idle-provider disposition, not x64-only
+  differences.
+
+Consequently only PATCH-002 and PATCH-004 remain in the x64 compatibility
+review population; neither is counted as removable `mvdm-host` mirror lines.
+
+## Exclusions
+
+- `opennt-host`, `opennt-abi`, guest media, firmware, app, session, and
+  adapters are out of this audit unless a future change adds an explicit,
+baseline-proven x64 mirror divergence.
+- Existing original pointer casts, warnings, and unselected source packages
+  are not automatically work items.
+- No conclusion here permits a behavior change, a warning suppression, or a
+mapping-manager substitution for private host layout.
+
+## Result
+
+The complete current x64 mirror-difference reduction population is the 73-row
+`mvdm-host` ledger plus the two non-mirror patch entries above. The next
+implementation step remains source-hunk allocation inside the existing ledger;
+it must not expand into a general repository diff audit.
+
+## Build-local GDP lifetime input
+
+The C-VID GDP lifetime correction is intentionally **not** a
+`mvdm-host-overlay` component source. `Generate-X64SoftpcSourceOverlay.mjs`
+keeps `mvdm-host`'s `ev_glue.c` and `main.c` unchanged, then emits two
+disposable x64 compilation inputs: it makes the original GDP allocation
+idempotent and moves that unchanged allocation before the reached pre-config
+C-VID hook. The x86 graph compiles the original files. This is a compiler-input
+substitution recorded here, not a new product overlay API or an additional
+mirror divergence.

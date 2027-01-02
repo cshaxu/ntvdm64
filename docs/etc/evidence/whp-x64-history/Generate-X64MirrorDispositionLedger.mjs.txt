@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/*
+ * Emits an evidence ledger for the selected MVDM host mirror.  It does not
+ * modify product source.  The audit treats OpenNT-src-2 as a comparison
+ * baseline only; source selection remains governed by the union manifests.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+const args = process.argv.slice(2);
+const option = (name, fallback) => {
+  const index = args.indexOf(name);
+  return index < 0 ? fallback : args[index + 1];
+};
+const root = path.resolve(option("--mirror", "src/mvdm-host"));
+const baseline = path.resolve(option("--baseline", "O:/repos.external/opennt-src-2/nt/private/mvdm"));
+const outputOption = option("--output", "docs/etc/operations/m0-t391-s6-x64-mirror-diff-disposition-ledger-001.tsv");
+const output = outputOption === "-" ? "-" : path.resolve(outputOption);
+const sourceExtensions = /\.(?:c|cc|cpp|h|asm)$/i;
+
+const normalize = (text) => text.replace(/\r\n/g, "\n");
+const walk = (directory, entries = []) => {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const candidate = path.join(directory, entry.name);
+    if (entry.isDirectory()) walk(candidate, entries);
+    else if (sourceExtensions.test(entry.name)) entries.push(candidate);
+  }
+  return entries;
+};
+
+/* Myers edit trace; output is only the changed lines and deliberately keeps
+ * source identity separate from a later human hunk-ownership decision. */
+const changedLines = (before, after) => {
+  const n = before.length, m = after.length, max = n + m;
+  let vector = new Map([[1, 0]]);
+  const trace = [];
+  for (let depth = 0; depth <= max; depth += 1) {
+    const next = new Map();
+    for (let diagonal = -depth; diagonal <= depth; diagonal += 2) {
+      let x;
+      if (diagonal === -depth ||
+          (diagonal !== depth && (vector.get(diagonal - 1) ?? -1) < (vector.get(diagonal + 1) ?? -1))) {
+        x = vector.get(diagonal + 1) ?? 0;
+      } else {
+        x = (vector.get(diagonal - 1) ?? 0) + 1;
+      }
+      let y = x - diagonal;
+      while (x < n && y < m && before[x] === after[y]) { x += 1; y += 1; }
+      next.set(diagonal, x);
+      if (x < n || y < m) continue;
+      trace.push(next);
+      const result = [];
+      let currentX = n, currentY = m;
+      for (let step = depth; step > 0; step -= 1) {
+        const previous = trace[step - 1];
+        const currentDiagonal = currentX - currentY;
+        const previousDiagonal = currentDiagonal === -step ||
+          (currentDiagonal !== step && (previous.get(currentDiagonal - 1) ?? -1) < (previous.get(currentDiagonal + 1) ?? -1))
+          ? currentDiagonal + 1 : currentDiagonal - 1;
+        const previousX = previous.get(previousDiagonal) ?? 0;
+        const previousY = previousX - previousDiagonal;
+        while (currentX > previousX && currentY > previousY) { currentX -= 1; currentY -= 1; }
+        if (currentX === previousX) { currentY -= 1; result.push(`+${after[currentY]}`); }
+        else { currentX -= 1; result.push(`-${before[currentX]}`); }
+      }
+      return result.reverse();
+    }
+    trace.push(next);
+    vector = next;
+  }
+  return [];
+};
+
+const x64Pattern = /\bx64\b|\b_WIN64\b|\b_M_X64\b|\bAMD64\b|\buintptr_t\b|\bUINT_PTR\b|\bULONG_PTR\b|\bDWORD_PTR\b|\bSIZE_T\b|\bINT_PTR\b|\bLONG_PTR\b|pointer[- ]width|truncat/i;
+const mappingPattern = /mapping[ -]manager|surrogate|GetVDMAddr|Sim32GetVDMPointer|guest.*lease|lease.*guest/i;
+const generatedPattern = /generated|GDP|CVideo|C-VID|CCPU|vector|table|function[ -]pointer|prototype|private[ -]host|native[ -]width|call ABI/i;
+const callPattern = /prototype|callconv|cdecl|WINAPI|function[ -]pointer|return[ -]width|implicit[ -]int|varargs/i;
+const ids = new Map();
+let scanned = 0, changedFiles = 0, adds = 0, deletes = 0;
+for (const file of walk(root)) {
+  const relative = path.relative(root, file);
+  const original = path.join(baseline, relative);
+  if (!fs.existsSync(original)) continue;
+  scanned += 1;
+  const before = normalize(fs.readFileSync(original, "utf8")).split("\n");
+  const after = normalize(fs.readFileSync(file, "utf8")).split("\n");
+  if (before.join("\n") === after.join("\n")) continue;
+  changedFiles += 1;
+  const lines = changedLines(before, after);
+  adds += lines.filter((line) => line.startsWith("+")).length;
+  deletes += lines.filter((line) => line.startsWith("-")).length;
+  for (let index = 0; index < lines.length; index += 1) {
+    const context = lines.slice(Math.max(0, index - 3), index + 4).join("\n");
+    for (const match of context.matchAll(/MVDM-(?:HOST|SUPPORT)-DIV-\d+/g)) {
+      const id = match[0];
+      const record = ids.get(id) ?? {
+        id, files: new Set(), x64: false, mapping: false, generated: false, call: false,
+      };
+      record.files.add(relative.replaceAll("\\", "/"));
+      record.x64 ||= x64Pattern.test(context);
+      record.mapping ||= mappingPattern.test(context);
+      record.generated ||= generatedPattern.test(context);
+      record.call ||= callPattern.test(context);
+      ids.set(id, record);
+    }
+  }
+}
+
+const tab = (value) => String(value).replaceAll("\t", " ").replaceAll("\n", " ");
+const rows = [...ids.values()]
+  .filter((record) => record.x64)
+  .map((record) => {
+    let disposition;
+    let owner;
+    if (record.mapping) {
+      disposition = "mapping-manager";
+      owner = "session mapping-manager plus existing adapter-mvdm-host-out seam";
+    } else if (record.generated) {
+      disposition = "generated-or-typed-overlay-candidate";
+      owner = "mvdm-host-overlay build-time source transform or typed ABI overlay";
+    } else if (record.call) {
+      disposition = "typed-overlay-candidate";
+      owner = "mvdm-host-overlay typed declaration boundary";
+    } else {
+      disposition = "adapter-or-mirror-semantic-review";
+      owner = "original owner package plus named adapter only if source contract requires it";
+    }
+    return {
+      id: record.id,
+      disposition,
+      owner,
+      files: [...record.files].sort().join(";"),
+      allocation: "unallocated: requires one-owner hunk review before diff-reduction accounting",
+      confidence: "static-provisional",
+    };
+  })
+  .sort((left, right) => left.id.localeCompare(right.id, undefined, { numeric: true }));
+
+const header = ["point_id", "disposition", "owner", "mirror_files", "line_accounting", "confidence"];
+const body = rows.map((row) => [row.id, row.disposition, row.owner, row.files, row.allocation, row.confidence]
+  .map(tab).join("\t"));
+const ledger = `${header.join("\t")}\n${body.join("\n")}\n`;
+if (output === "-") {
+  process.stdout.write(ledger);
+} else {
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, ledger);
+  console.log(JSON.stringify({ scanned, changedFiles, adds, deletes, x64Points: rows.length, output }, null, 2));
+}

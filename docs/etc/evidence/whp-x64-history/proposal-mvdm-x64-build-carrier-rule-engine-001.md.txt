@@ -1,0 +1,146 @@
+# MVDM x64 build-carrier rule-engine recovery proposal
+
+## Decision requested
+
+Admit one bounded, source-preserving recovery package after the current
+COMMAND execution packet reaches its next safe closure point.  Its purpose is
+to replace ad-hoc per-file x64 edits in `mvdm-host` and `mvdm-support` with a
+single reproducible build-carrier engine and an audited declarative rule set.
+
+The package is not an x64 runtime-completion claim.  The selected x86 CCPU40
+row remains the functional guest-runtime row.  The x64 row proves only that a
+source-shaped host build and link do not silently truncate or miscall a native
+host value at a reached private ABI boundary.
+
+## Objective
+
+For every selected OpenNT MVDM mirror hunk that is both:
+
+1. an x64 compilation/ABI issue; and
+2. wholly private to one original owner package, with no guest identity,
+   session identity, resource lifetime, device policy, BOP route, or machine
+   lifecycle change,
+
+restore the corresponding `mvdm-host` or `mvdm-support` source text to its
+selected original form.  Compile a generated, build-local carrier instead.
+The carrier performs the smallest exact, source-shaped transformation needed
+for the selected x86/x64 compiler contract.
+
+## Explicit boundary
+
+The rule engine may handle only these rule families:
+
+- exact declaration/header visibility for an already-selected original body;
+- actual function-pointer type declarations or assignments where the original
+  NT4 compiler accepted an invalid data-pointer/default-int representation;
+- private native pointer, pointer-difference, TLS-value, CRT-buffer or local
+  temporary width correction, with an explicit retained fixed-width boundary;
+- private local format-width correction; and
+- a package-specific generated carrier where original generated metadata
+  exists and the carrier merely recovers its selected typed representation.
+
+The engine must not handle:
+
+- guest `16:16`, guest linear, DOS structure, selector, register or physical
+  address conversion; those remain fixed ABI values or mapping-manager work;
+- a native HANDLE, pointer, resource or callback that crosses a session,
+  worker, process, BOP, VDD, Redirector or guest boundary;
+- UMB/EMS/XMS physical-page ownership, machine memory binding, CPU state,
+  interrupt/event ordering, timer semantics, reset/termination, device
+  behavior, BaseSrv/CSR behavior, or command lifecycle;
+- a missing provider body, an unavailable historical API, or a source-derived
+  product behavior.
+
+Those cases retain their separately registered adapter, mapping-manager,
+minimal mirror divergence, or unavailable disposition.  A rule engine must
+never reclassify them merely because their source includes a pointer cast.
+
+## Engine design
+
+`tools/build/Generate-MvdmAbiCarriers.mjs` is the sole engine.  It consumes a
+tracked declarative manifest rather than filename-specific code branches.
+Each rule row contains:
+
+- unique divergence ID and original owner package;
+- original-relative input path and selected source provenance/hash;
+- expected current mirror input hash before generation;
+- one rule family, exact source anchor, replacement text, and expected match
+  count (normally exactly one);
+- generated original-relative output path beneath `build/generated/mvdm-abi`;
+- permitted x86/x64 compilation rows and required local verification target;
+- source mirror line-accounting result and any adjacent non-mechanical hunk
+  that deliberately remains in the mirror.
+
+The engine must fail closed when an input hash, anchor, match count, output
+path, or declared rule family is wrong.  It must emit a machine-readable
+generation manifest containing input/output hashes, applied IDs and byte
+counts.  It may not read `src.old`, Bochs, NTVDMx64 product composition, or an
+external source tree at build time.
+
+The formal Ninja generator selects a generated translation unit or generated
+header only when its manifest row is active.  Generated include roots precede
+the mirror include root only for the owner library that declares the row.
+No generated `.c`/`.h` enters `src/`, an overlay component, source control, or
+the runtime package.
+
+## Initial audited intake
+
+The following current ledger items are suitable for this engine after their
+per-owner source anchor is recorded:
+
+- `MVDM-HOST-DIV-008`, `034`, `057`, `061`, `065`, `067`, `068`, `070`,
+  `072`, `081`, `102`, `106`, `125`, `127`, and `168`;
+- `MVDM-SUPPORT-DIV-005`.
+
+These are declaration, callback, private host-width, private pointer-delta,
+private TLS/CRT, or same-package local ABI corrections.  Their original
+control flow and provider selection remain unchanged.
+
+The following require a separate owner-contract decision before entering the
+engine:
+
+- `MVDM-HOST-DIV-049` (UMB `PVOID` spelling versus numeric physical address);
+- `MVDM-HOST-DIV-156` (C-VID generated vector binder);
+- `MVDM-SUPPORT-DIV-002` (Redirector packed 16:16 structure layout);
+- only the `xt.c` declaration subset of `MVDM-HOST-DIV-147`.
+
+The `nt_event.c`, `nt_reset.c` and `sim32.c` portions of `DIV-147` remain
+session/termination semantics and are excluded.  `DIV-034` does not absorb
+the separately registered external-page mapping in `DIV-035`; `DIV-127` does
+not create a missing `EDL_fast_bop` provider.
+
+## Delivery sequence
+
+1. Implement the engine, schema validator and empty-but-valid manifest.
+2. Migrate the already verified C-VID/CCPU generated carriers into the common
+   manifest mechanism without changing their generated output.
+3. Add the initial audited intake one owner-contract cluster at a time:
+   declarations; CCPU private widths; host CRT/TLS; serial transport; DEM;
+   Redirector.
+4. For each cluster, restore selected mechanical mirror hunks, regenerate,
+   run x86 and x64 formal compile/link rows, compare generated manifests, and
+   update the x64 disposition ledger.
+5. Re-audit every remaining x64 ledger point.  Give each exactly one final
+   result: generated carrier, mapping manager, semantic adapter/mirror
+   divergence, not selected, or deferred owner package.
+
+## Acceptance criteria
+
+- Every admitted generated rule has one selected original source anchor and
+  rejects stale or ambiguous source text.
+- Each migrated mechanical hunk is absent from its tracked mirror source and
+  present only in the disposable generated output.
+- The same generated rule selection compiles in both formal x86 and x64 rows.
+- The original owner library, selected provider body, call order and fixed
+  guest ABI remain unchanged; x64 linking is not reported as x64 guest-runtime
+  evidence.
+- Every non-engine x64 point has an explicit reason it cannot enter the
+  engine, with the correct mapping-manager or semantic owner retained.
+- `git diff --check` and the project documentation gate pass at package
+  closure.
+
+## Non-goals
+
+This proposal does not introduce a generic compatibility layer, suppress
+warnings, rewrite original OpenNT algorithms, make x64 a functional guest
+runtime, or replace the current x86 CCPU40 runtime-validation plan.

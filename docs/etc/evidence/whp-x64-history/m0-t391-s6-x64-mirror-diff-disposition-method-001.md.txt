@@ -1,0 +1,154 @@
+# M0 T391 S6 x64 Mirror-Difference Disposition Method
+
+## Question
+
+Which current `mvdm-host` differences from the owner-approved
+`opennt-src-2` MVDM comparison baseline arise from x64 representation or ABI,
+and which may move out of the original mirror through a build-time generated
+or typed overlay without changing the original owner algorithm?
+
+## Inputs
+
+- Mirror: `src/mvdm-host`.
+- Comparison baseline: `O:/repos.external/opennt-src-2/nt/private/mvdm`.
+- Existing mirror divergence register: `src/mvdm-host/README.md`.
+- Generator: `tools/audit/Generate-X64MirrorDispositionLedger.mjs`.
+
+The comparison baseline is an audit reference, not a new source-selection or
+runtime input.  The selected union manifests remain authoritative.
+
+## Procedure
+
+The generator compares every same-relative-path C/C++/assembly/header file,
+normalizes only CRLF versus LF, and computes a source line edit trace.  It
+retains only a registered divergence whose changed context contains an x64
+width/ABI marker.  It assigns the first disposition mechanically evident from
+the registered context:
+
+1. `mapping-manager`: a guest-visible address, handle, or cross-boundary
+   identity; it stays on the existing session mapping/lease route.
+2. `generated-or-typed-overlay-candidate`: private CCPU/C-VID/state/vector
+   layout, generated source, native local storage, or a type contract that can
+   preserve the original translation unit through a build-local transformed
+   copy or typed overlay.
+3. `typed-overlay-candidate`: an isolated calling-convention/declaration
+   mismatch.
+4. `adapter-or-mirror-semantic-review`: a public host API, product lifecycle,
+   guest packed ABI, or source behavior whose correct route cannot be inferred
+   merely from width markers.
+
+The generated TSV is a live input ledger.  Its line-accounting column is
+deliberately `unallocated` until a reviewer gives every source hunk one owner;
+this prevents double-counting a hunk that references multiple divergence IDs.
+
+## Observation
+
+The initial run found:
+
+- 1,351 same-relative-path source files scanned;
+- 157 files with content differences, totaling 3,808 added and 1,345 removed
+  comparison lines (5,153 edit operations);
+- 73 registered x64-relevant point rows in the ledger;
+- 14 direct mapping-manager rows;
+- 34 generated/typed-overlay candidates;
+- 2 isolated typed-overlay candidates; and
+- 23 adapter-or-mirror semantic-review rows.
+
+The directly identifiable CCPU executor and C-VID generated cohorts account
+for 404 comparison edit operations (275 and 129 respectively).  They are the
+first candidates for one-owner hunk allocation.  This is not yet a claim that
+all 404 operations can be removed: a hunk may include a source-semantic or
+diagnostic change that belongs in a minimal retained mirror hook.
+
+## Interpretation
+
+The C-VID build-local generation technique is a reusable **private-host ABI**
+tool, not a universal x64 workaround.  It may reduce mirror differences when
+the original source algorithm is unchanged and only an internal C representation
+or call contract widened.  It must not replace the mapping manager for any
+guest-visible value, nor hide an unavailable Win32, BaseSrv/CSR, device, or
+session lifecycle contract.
+
+## Follow-up
+
+Before implementation, split the 34 candidates into non-overlapping source
+hunks; record baseline/current ranges, exact retained hook, generated/typed
+overlay target, and removable add/delete counts.  First review CCPU/C-VID as
+one package.  A later package may implement only rows whose original control
+flow and failure semantics remain demonstrably unchanged.
+
+## First carrier cohort
+
+The first source-preserving cohort now uses the formal Ninja graph:
+
+- all 34 C-VID generated `SINIT*` / `SEVID*` mirror inputs, including the two
+  native-word bit-literal cases;
+- C-VID `ev_glue.c` and GDP declarations, plus CCPU `cpu4gen.h` and `vglob.c`;
+- CCPU `sas.h`, `c_bsic.h`, `ccpusas4.c`, `ntstubs.c`, `ntthread.c`, `fpu.c`,
+  `zfrsrvd.c`, `c_page.c`, `c_reg.c`, `c_xcptn.c`, `popf.c`, and `evid_c.h`;
+- C-VID `j_c_lang.c`, `evidfunc.h`, and the generated-rule diagnostic
+  declaration/mark-rule ABI; and
+- the cohesive C-VID callback-vector/aggregate-pointer ABI in `evidgen.h`,
+  `egacpu.h`, `accessfn.c`, and `vglfunc.c`; and
+- the C-VID read/write table ABI in `cpu_vid.h` and `gmi.h`; and
+- the standard CRT allocation declaration in `ckmalloc.h`; and
+- the private configuration scalar hunk in `system/cmos.c`.
+
+Each selected mirror input now compares byte-identically after newline
+normalization to the `opennt-src-2` baseline. Their generated copies are
+reproducible from the local mirror input and selected only by the formal build
+graph. Formal x64 links `p9` (SAS), `p10` (C-VID native-word rule), `p11`
+(C-VID support/CCPU native-address carrier), `p12` (C-VID mark-rule
+declaration carrier), and `p13` (C-VID callback-vector/aggregate-pointer
+carrier), and `p14` (C-VID read/write table carrier) all pass on x64 and x86.
+The `p15` CRT-declaration carrier also passes on x64 and x86. Both
+architectures report `ninja: no work to do` on a second invocation.
+
+The adjacent standalone project also generates `c_main.c`, `timer.c`, and
+`reset.c`. That alone is not evidence to select them here: local `c_main.c`
+includes CPU event ordering, controlled-stop and observation semantics, while
+`timer` and `reset` have no current mirror delta. They remain separate
+owner-contract reviews, not x64-only carrier work.
+
+## Adjacent SoftPC Comparison Boundary
+
+The adjacent SoftPC project's build recipe was read as comparison evidence,
+not copied into this build. Its remaining generated candidates do not qualify
+for additional mechanical mirror-difference removal in this S6 cohort:
+
+- its `c_main.c` transformation changes standalone executor return, event and
+  CPU-loop behavior; the local mirror also carries CCPU event/stop/observer
+  ownership. It is a semantic-owner review, not a private-width carrier;
+- its `timer.c` transformation changes zero-delay queue behavior for a
+  standalone event loop. The local selected timer mirror has no comparison
+  delta and its session/interrupt lifecycle must remain separately reviewed;
+- its `reset.c` transformation changes standalone floppy/equipment topology.
+  The local selected reset mirror has no comparison delta and topology is not
+  an x64 representation issue.
+
+Therefore the completed C-VID/CCPU/CMOS cohort is the full set of currently
+demonstrated **mechanical** x64 mirror reductions shared with that comparison
+build. Any further reduction requires a one-owner review of the local source
+contract; it must not be inferred merely from a neighboring generator name.
+
+## Remaining adjacent-video comparison
+
+The adjacent build also carries source deltas in `base/video`, but comparison
+shows they are not another clean instance of the completed private C-VID ABI
+cohort:
+
+- `ega_writ.c` combines declaration-width repairs with V7 foreground-dither
+  selection. The latter changes controller-mode selection, so the file is not
+  a mechanical x64 carrier as a whole.
+- `gfx_updt.c` combines callback spelling/casts with display geometry guards,
+  cursor painting arguments and update-algorithm behavior. The guards are
+  runtime controller safety, not ABI representation.
+- `egwrtm12.c` combines native-pointer transport with the selected CCPU40
+  C-VID versus historical A-VID writer-table ownership. Its conditional
+  tables are a machine-profile decision, not a width-only compile repair.
+
+The declaration-only hunks in those files remain candidates for a future
+**base/video owner-contract** carrier, but only after the entire C-VID/video
+table selection, provider and call-site contract is audited together. They
+must not be moved merely to improve a diff count, and no mapping-manager
+operation belongs in that private host-video ABI.

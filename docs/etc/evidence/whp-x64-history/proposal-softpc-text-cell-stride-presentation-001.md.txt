@@ -1,0 +1,89 @@
+# SoftPC text-cell stride presentation recovery
+
+## Purpose
+
+Repair the current CCPU40 text presentation boundary exposed by
+`ntvdm32.exe edit.com`: the guest and keyboard interaction work, but the
+Console displays vertical bars and corrupted attributes.  The package must
+preserve the original SoftPC text writer while making its source-facing cell
+layout explicit and presenting a bounded, normalized snapshot to the public
+Console and any app-owned Win32 surface.
+
+This is an unnumbered candidate T package.  It receives an M0 T identifier
+only on admission to `STATUS.md`; it does not alter the active M0 T391 S6
+packet.
+
+## Established problem boundary
+
+The current non-`MONITOR` CCPU40 build defines `TEXT_INCVAL` as four bytes in
+`mvdm-host/softpc.new/host/src/nt_cga.c`.  The source comments define that
+cell as `char`, `attributes`, `reserved_1`, `reserved_2`; the original text
+painter addresses and copies `textBuffer` using that stride.  In contrast,
+the current session text-plane allocation and both Console/app consumers
+assume two bytes per cell.  At 80x50 this gives the original writer a 16 KiB
+contract while the current adapter supplies 8 KiB, and presentation consumes
+the wrong byte positions.
+
+The `EDIT.COM` Console observation is therefore a text-plane ABI/layout
+failure, not a keyboard failure, a guest `COMMAND.COM` failure, or evidence
+that EDIT must be forcibly placed in a graphics window.
+
+## Owner and recovery direction
+
+- Original SoftPC `nt_cga.c`, `nt_det.c`, and the reached EGA/VGA text
+  callers retain writer ownership, call order, cell layout and invalidation
+  rectangles.
+- `adapter-mvdm-host-out/win32` owns the source-facing writable lease and the
+  conversion from the selected source cell layout to public presentation
+  cells.
+- `session` owns bounded per-session storage and copied snapshots; it must
+  record the text-cell stride as part of that storage contract rather than
+  infer two bytes globally.
+- The app/window or a later shared `src/lib/platform/win32` frontend consumes
+  only normalized copied `char`/`attribute` cells.  It must never alias the
+  original `textBuffer`, guest memory, or renderer-owned bytes.
+
+The shared Win32 presentation direction may provide the reusable frontend
+renderer, dirty-frame cadence and input/window behavior.  It does not replace
+this required source-to-session layout correction, and it must not bulk-import
+SoftPC's application shell into this repository.
+
+## Admitted implementation questions
+
+1. Audit the selected x86 and x64 CCPU40 preprocessing/build inputs to state
+   the exact source-cell stride for every reached text writer.
+2. Define one bounded source-cell descriptor at the existing adapter/session
+   boundary, including columns, rows, source stride, capacity arithmetic and
+   failure result.  It must prevent an original four-byte writer from
+   overrunning a two-byte allocation.
+3. Convert source cells to copied normalized presentation cells only at the
+   existing invalidation/snapshot boundary.  Preserve original dirty
+   rectangles, character bytes and attributes; ignore only documented
+   reserved source bytes.
+4. Make Console text presentation and the app-owned window consume the same
+   normalized snapshot.  A text-mode EDIT session remains Console-owned under
+   the current product policy; a graphics-ready event or Alt+Enter retains
+   its separate existing surface policy.
+5. Add focused positive and negative fixtures for two- and four-byte layouts,
+   capacity rejection, exact rectangle conversion, and no source-pointer
+   retention.  Then run a formal Console-owning `EDIT.COM` observation using
+   the current product/media identity.
+
+## Non-goals
+
+- Do not change `EDIT.COM`, `COMMAND.COM`, NTDOS, NTIO, guest memory, or DOS
+  execution semantics.
+- Do not force text-mode programs into a graphics window or enable the NT4
+  private Console Server/fullscreen protocol.
+- Do not define `MONITOR` merely to hide the mismatch, change original
+  SoftPC text writer logic, or add an app-side terminal parser.
+- Do not make a public shared library own session lifecycle, mapping-manager
+  state, guest input injection, or product-specific hotkeys.
+
+## Completion evidence
+
+Admission must record the selected CCPU40 text-cell ABI and owner chain.  A
+completion requires guarded allocation arithmetic, focused source-layout and
+Console conversion fixtures, a build/link result for each reached architecture
+row, `git diff --check`, and a fixed Console-owning `EDIT.COM` observation
+whose menus, attributes and text cells are readable without stripe artifacts.

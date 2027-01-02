@@ -1,0 +1,28 @@
+# M0 T391 S7 — second COMMAND native-child Console proof
+
+The S7 clean-Console native marker fixture starts the published
+`O:\\ntvdm64\\ntvdm32.exe` with:
+
+```text
+command.com /c cmd.exe /d /s /c echo MVDM-NATIVE-CHILD
+```
+
+This creates the first DOS `COMMAND.COM`; its `/c` statement selects native
+`cmd.exe`.  The fixture supplies real `CONIN$`/`CONOUT$`, injects no MVDM
+diagnostic environment, waits for normal product completion, and reads the
+Console buffer.
+
+Result:
+
+```text
+container=clean-console-no-mvdm-diagnostics
+case=command.com /c cmd.exe /d /s /c echo MVDM-NATIVE-CHILD
+product-exit=0
+result=0
+```
+
+`result=0` requires both outer product exit `0` and the literal
+`MVDM-NATIVE-CHILD` in the Console buffer.  It proves the native 32-bit child
+executed from the second DOS COMMAND path and returned to its COMMAND owner.
+The outer `COMMAND.COM /c` result is correctly `0`; it is not required to
+propagate a host `cmd.exe /c exit 37` code as its own process result.
