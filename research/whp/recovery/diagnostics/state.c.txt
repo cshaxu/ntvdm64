@@ -1,0 +1,14 @@
+--- src/ntvdm-exe/cpu/state.c
++++ whp95/state.c
+@@ -1,2 +1,3 @@
+ #include "cpu.h"
++#include "diag.h"
+
+@@ -34,4 +35,5 @@
+     for (int i=0;i<6;i++) ntvdm_exe_cpu_segment(&v[NTVDM_EXE_R_ES+i].Segment,i);
+-    v[NTVDM_EXE_R_IDT].Table.Base=GET_PE()?GET_IDT_BASE():0;
+-    v[NTVDM_EXE_R_IDT].Table.Limit=GET_PE()?GET_IDT_LIMIT():1023;
++    if (GET_PE() || !v[NTVDM_EXE_R_CR0].Reg32 || (v[NTVDM_EXE_R_CR0].Reg32&1)) {
++        v[NTVDM_EXE_R_IDT].Table.Base=GET_PE()?GET_IDT_BASE():0;
++        v[NTVDM_EXE_R_IDT].Table.Limit=GET_PE()?GET_IDT_LIMIT():1023; }
+     v[NTVDM_EXE_R_GDT].Table.Base=GET_GDT_BASE();

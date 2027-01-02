@@ -1,0 +1,10 @@
+--- research/whp/p159/dual_trace.h
++++ whp95/dual_trace.h
+@@ -5,3 +5,3 @@
+ {
+-    HANDLE file=CreateFileA("O:\\tmp\\WHP4C4\\cpu.log",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
++    HANDLE file=CreateFileA("EXPERIMENT\\cpu.log",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
+                             NULL,OPEN_ALWAYS,0,NULL);
+@@ -33 +33,2 @@
+ }
++

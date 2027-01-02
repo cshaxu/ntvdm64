@@ -59,6 +59,13 @@ if '--probes' in sys.argv:
             data = (here.parents[1] / 'scratch/p124' / name).read_bytes()
             assert hashlib.sha256(data).hexdigest() == artifact['sha256'], name
     print('Six NASM probes match the archived guest binaries')
+    repo = here.parents[1]
+    for relative in ('scratch/p124/ntvdm.exe', 'scratch/p124/run16.exe',
+                     'scratch/p124/w9xtimer.dll', 'build/.ninja/addon-vdmfat-x64/VDMFAT.dll'):
+        data = (repo / relative).read_bytes()
+        offset = int.from_bytes(data[60:64], 'little')
+        assert data[:2] == b'MZ' and data[offset:offset+6] == b'PE\0\0\x64\x86', relative
+    print('Verified four AMD64 images')
 print('Archive consistent. P124: 15 cases + 8 apps. P127-P132: 44 attempts, final 12/15.')
 print('Historical timeouts:', ', '.join(sorted(failures)))
 

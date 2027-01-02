@@ -1,0 +1,16 @@
+--- src/ntvdm-exe/cpu/video.c
++++ whp95/video.c
+@@ -10,5 +10,12 @@
+     }
+-    if (--*budget==0 || cpu_interrupt_map || c_cpu_q_ev_get_count()==1 ||
++    if (--*budget==0 || (cpu_interrupt_map & (GET_IF()?~0u:~1u)) || c_cpu_q_ev_get_count()==1 ||
+         GET_TF() || GET_RF() || !op || ((ULONG_PTR)op&4095)>4092) return 0;
+     switch (*op) {
++        case 0xe4: return op[1]==0x84 || op[1]==0x20 || op[1]==0x60 || op[1]==0x64;
++    case 0xee: case 0xef: return (GET_EDX()&65535)==0x3c5 || (GET_EDX()&65535)==0x3ce || (GET_EDX()&65535)==0x3cf;
++    case 0x26: return op[1]==0x8a || op[1]==0x86 || op[1]==0x32 || op[1]==0x22;
++    case 0x51: case 0x59: case 0xa8: case 0xb9: case 0x25: case 0xb0: case 0xb2: case 0xbd:
++    case 0x7d: case 0x72: case 0x73: case 0x3c: case 0x14: case 0x4a: case 0x47: return 1;
++    case 0x81: case 0x83: case 0x32: case 0x03: case 0x0a: case 0x23:
++    case 0xd0: case 0xc0: case 0xfe: return op[1]>=192;
+     case 0x66: return op[1]==0xad;

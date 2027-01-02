@@ -16,36 +16,48 @@ shutdown races and the incomplete historical 98 exit trace.
 [P134](windows/p134/README.md) removes the test delays and records the
 new runs separately, without attributing the absence of a failure to a CPU fix.
 
-## Rebuild the research binaries
+## Rebuild the current research binaries
 
-Use an empty build directory in a dedicated Windows x64 checkout without spaces.
-The local project source dependencies, x64 VS 2022 Build Tools, Windows SDK,
-CMake, Ninja and Python 3 must be available. The default build also requires NASM and Node.js for probes and VDMFAT checks.
-From the repository root run
+See [recovery notes](recovery/README.md) for the history, inputs and limits.
+Use a fresh checkout of `research/whp-monitor-x64` **inside its own empty
+temporary parent** on a local drive. Use a short path without spaces, such
+as `O:\tmp\whp-test\src`. Do not run this in a production installation.
+Use Windows x64 with WHP enabled, VS 2022 Build Tools (x64 C/C++ with Windows
+SDK), CMake 3.25+, Ninja, Python 3, Node.js and NASM on PATH.
+Run in cmd.exe from the root of the checkout.
 
 ```cmd
-research\whp\rebuild.cmd
-python research\whp\check.py --probes
+research\whp\rebuild.cmd && python -B research\whp\check.py --probes
 ```
 
-The first command runs configure, worker, companions and probes in order and runs the
-34 VGA plane assertion groups. Outputs in `build/p124` include the experimental
-NTVDM, NTVDMD, RUN16 and three x64 VDDs. The earlier P124 build has its own
-[recorded sizes and SHA-256](clean-build.tsv). Linker timestamps and build paths
-may change PE hashes. The six NASM probes were identical to the originals.
-The clean build did not repeat the historical guest runs. Use a fresh instance
-and the experimental launcher with `--cpu=whp` or `--cpu=ccpu40` first.
+With no test.ini, the entry point creates an ignored local file from
+`research/whp/test.ini.in`. Its short temporary root is the dedicated parent.
+Existing operator settings take priority. The nested checkout uses `scratch`
+for intermediates and `build/.ninja` for compiler graphs. Do not copy another
+worktree's test.ini, generated graph, private disk or release package.
+The entry point expects a clean experiment and refuses to overwrite old stages.
 
-`python research/whp/check.py` verifies saved observations without a build,
-a running guest or any private install. It checks both the three historical failures
-and the new measurements. It cannot qualify a new binary. Earlier stage scripts below are
-historical snapshots with stage-specific build paths. The build entry point above
-builds the P124 dual backend with P133 timing in this checkout. Projected sources, original
-disks, hives, screenshots, binaries and temporary build trees are excluded.
-Tracked MVDM mirror files are unchanged. The build projections still contain
-x64 adaptations.
+* `scratch/p124` contains the dual CPU40/WHP worker, Run16, W9XTIMER and six
+  independently authored probes. Select `--cpu=whp` or `--cpu=ccpu40` at
+  service creation. Use a new service ID for each engine. For optional tracing,
+  set `NTVDM_WHP_TRACE` to a writable file in an existing private directory.
+* `build/.ninja/addon-vdmfat-x64/VDMFAT.dll` and
+  `scratch/p181/VDMBOOT.COM` are the current x64 VDD and project boot addon.
+  The build checks the WHP machine, CPU batch and IDTR boundaries, debugger
+  register writeback, compiled source selection, delay imports and synthetic
+  622/330 volumes. The six probe hashes come from [P124](clean-build.tsv).
+* `python -B research/whp/check.py` alone checks historical records without
+  a build, guest installation or running guest. It includes known failures.
+  A successful rebuild does not establish an interactive Windows boot or
+  qualify this branch as a production package.
 
-# Independent x64 WHP monitor research
+## Historical checkpoints
+
+Older instructions below describe their own commit, source projections and
+local inputs. Earlier x64 NTVDMD, W9XFAT and W9XLFN DLLs are outside the
+current target set. Do not install x86 DLLs in the x64 worker.
+
+### Independent x64 WHP monitor research
 
 Baseline 0b767bd8eff20e24b1839118f1f696f8c5bf4d19. No product deployment.
 Run research\whp\probe.cmd with the local XP source checkout, Windows SDK 22621,

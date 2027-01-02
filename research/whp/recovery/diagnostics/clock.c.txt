@@ -1,0 +1,5 @@
+--- src/ntvdm-exe/cpu/clock.c
++++ whp95/clock.c
+@@ -1,2 +1,3 @@
+ #include "cpu.h"
++#include "diag.h"

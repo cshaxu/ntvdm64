@@ -1,0 +1,37 @@
+run	events	span_ms	last_observation	process_exit	welcome_timeout
+W10b	14	182726	[Build Driver Index File]	0xffffffff	False
+W11b	12	166100	Restart=Passed	0xffffffff	False
+W12b	12	166028	Restart=Passed	0xffffffff	False
+W13b	12	166101	Restart=Passed	0xffffffff	False
+W14b	12	166076	Restart=Passed	0xffffffff	False
+W15a	13	147063	Restart=Passed	-	-
+W15b	12	166315	Restart=Passed	0xffffffff	False
+W16b	15	207624	[DMFirstTimeSetup]	0xffffffff	False
+W17b	12	68	Restart=Passed	-	False
+W18b	12	166148	Restart=Passed	0xffffffff	False
+W19b	12	166283	Restart=Passed	0xffffffff	False
+W1a	1	0	-	-	-
+W20b	12	166264	Restart=Passed	0xffffffff	False
+W21b	12	166151	Restart=Passed	0x00000021	False
+W22b	15	176679	[DMFirstTimeSetup]	0xffffffff	False
+W23b	15	246974	[DMFirstTimeSetup]	0xffffffff	False
+W24b	15	204628	[DMFirstTimeSetup]	0xffffffff	True
+W25b	15	202929	[DMFirstTimeSetup]	0xffffffff	True
+W26b	12	166255	Restart=Passed	0xffffffff	False
+W27b	15	203381	[DMFirstTimeSetup]	0xffffffff	True
+W28b	14	92045	[Build Driver Index File]	0x00000058	False
+W29b	12	166320	Restart=Passed	0xffffffff	False
+W2a	12	466468	[Restart]	-	-
+W30b	15	131087	[DMFirstTimeSetup]	0xffffffff	False
+W31b	15	176821	[DMFirstTimeSetup]	0xffffffff	False
+W32b	14	166242	[Build Driver Index File]	0xffffffff	False
+W33b	15	577659	[DMFirstTimeSetup]	0xffffffff	False
+W3a	3	24445	[Started]	-	-
+W4a	10	547069	[FileCopy]	-	-
+W5a	1	0	-	-	-
+W6a	13	177242	Restart=Passed	-	-
+W6b	15	234212	[DMFirstTimeSetup]	0xffffffff	False
+W7b	15	118092	[DMFirstTimeSetup]	0xffffffff	False
+W8a	13	173133	Restart=Passed	-	-
+W8b	15	329477	[DMFirstTimeSetup]	0xffffffff	False
+W9b	12	165963	Restart=Passed	0xffffffff	False

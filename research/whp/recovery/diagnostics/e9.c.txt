@@ -1,0 +1,104 @@
+--- src/ntvdm-exe/cpu/engine.c
++++ whp95/e9.c
+@@ -12,3 +12,3 @@
+ extern VDMVIRTUALICA VirtualIca[];
+-enum { NTVDM_EXE_IRQ=1, NTVDM_EXE_ASYNC_IO=1<<12, NTVDM_EXE_RESET_CPU=1<<14, NTVDM_EXE_TIMER=1<<15 };
++enum { NTVDM_EXE_ASYNC_IO=1<<12, NTVDM_EXE_RESET_CPU=1<<14, NTVDM_EXE_TIMER=1<<15 };
+
+@@ -91,2 +91,57 @@
+
++
++static WHV_REGISTER_NAME dbg[]={WHvX64RegisterDr0,WHvX64RegisterDr1, WHvX64RegisterDr6,WHvX64RegisterDr7};
++static int armed;
++static unsigned cnt;
++static void arm(void){
++    static ULONGLONG next;
++    if(armed || GetTickCount64()<next)return;
++    next=GetTickCount64()+300;
++    if(GetFileAttributesA("EXPERIMENT\\arm9")==INVALID_FILE_ATTRIBUTES)return;
++    WHV_REGISTER_VALUE r[4]={0};
++    NTVDM_EXE_CHECK(WHvGetVirtualProcessorRegisters(NTVDM_EXE_VP,0,dbg,4,r));
++    if (r[3].Reg64&255)return;
++    r[0].Reg64=0xc0004d05;r[1].Reg64=0xc00046bc;r[3].Reg64|=10;
++    NTVDM_EXE_CHECK(WHvSetVirtualProcessorRegisters(NTVDM_EXE_VP,0,dbg,4,r));
++    armed=1;dual_trace("armed9\n");
++}
++static unsigned read32(unsigned a){
++    WHV_TRANSLATE_GVA_RESULT tr;
++    UINT64 pa;
++    if(FAILED(WHvTranslateGva(NTVDM_EXE_VP,0,a,WHvTranslateGvaFlagValidateRead,&tr,&pa))||tr.ResultCode||pa+4>Length_of_M_area)return 0xdeadbeef;
++    unsigned b;memcpy(&b,CCPU_M+pa,4);return b;
++}
++static int hit(void){
++    unsigned ip=GET_EIP(),sp=GET_ESP();
++    if(!armed || (ip!=0xc0004d05 && ip!=0xc00046bc))return 0;
++    WHV_REGISTER_VALUE r[4]={0};
++    NTVDM_EXE_CHECK(WHvGetVirtualProcessorRegisters(NTVDM_EXE_VP,0,dbg,4,r));
++    if(!(r[2].Reg64&3))return 0;
++    r[2].Reg64&=~3ull;
++    NTVDM_EXE_CHECK(WHvSetVirtualProcessorRegisters(NTVDM_EXE_VP,0,dbg+2,1,r+2));
++    if(++cnt<6 || (ip==0xc0004d05 ? !GET_ESI():!read32(sp+4))){
++        char msg[512];unsigned ptr=GET_EAX()+GET_ECX();
++        sprintf_s(msg,sizeof msg,"watch %u ip=%x sp=%x eax=%x ecx=%x esi=%x entry=%x pte=%x ptr=%x arg=%x ret=%x thread=%x cr3=%x\n",cnt,ip,sp,GET_EAX(),GET_ECX(),GET_ESI(),read32(ptr),read32(sp+4),read32(sp+12),read32(sp+4),read32(sp),read32(0xc00106d8),CCPU_CR[3]);dual_trace(msg);
++    }
++    SET_RF(1);
++    return 1;
++}
++
++static void watch_pages(int host) {
++    static unsigned done,stamp;
++    if (done||!(CCPU_CR[0]&0x80000000u)||GET_EIP()<0xc0000000)return;
++    if (!(++stamp%500)) {
++      if(read32(0xc0010824)!=0xc0400000)return;
++      unsigned first=read32(0xc0010aa8),count=read32(0xc0010980);
++      if(first<0xc0400000 ||first>0xc0420000||count>=26)return;
++      for(unsigned i=count;i<26;i++){
++       unsigned pf=read32(first+8)&0xfffff;
++       if (pf>0x1800) {
++          char line[210];sprintf_s(line,sizeof line,"bad list at %x host=%d cpu=%x entry=%x pf=%x i=%u count=%u cr3=%x\n",stamp,host,GET_EIP(),first,pf,i,count,CCPU_CR[3]);dual_trace(line);
++          if(++done) return;
++       }
++       first=0xc0400000+13*pf;
++      }
++    }
++}
+ static void ntvdm_exe_cpu_execute(void (*interpret)(long))
+@@ -105,5 +160,17 @@
+         ntvdm_exe_cpu_events();
+-        ntvdm_exe_cpu_push(v);
++
++        arm();watch_pages(1);ntvdm_exe_cpu_push(v);
++        unsigned beforePfn=*(unsigned*)(CCPU_M+0x2f5481);
++        unsigned beforePtr=*(unsigned*)(CCPU_M+0x2f5209);
++        static unsigned prevPfn,prevPtr;
++        static unsigned changes;
++        if((beforePfn!=prevPfn || beforePtr!=prevPtr) && changes++<50){
++            char line[164];sprintf_s(line,sizeof line,"host change at %x %x %x -> %x %x\n",GET_EIP(),prevPfn,prevPtr,beforePfn,beforePtr);dual_trace(line);
++        }
+         NTVDM_EXE_CHECK(lib_win32_whp_run(&ntvdm_exe_cpu_machine,&e));
+-        ntvdm_exe_cpu_pull(v);
++        ntvdm_exe_cpu_pull(v);watch_pages(0);
++        prevPfn=*(unsigned*)(CCPU_M+0x2f5481);prevPtr=*(unsigned*)(CCPU_M+0x2f5209);
++        if((beforePfn!=prevPfn || beforePtr!=prevPtr) && changes++<50){
++            char line[164];sprintf_s(line,sizeof line,"guest change at %x %x %x -> %x %x\n",GET_EIP(),beforePfn,beforePtr,prevPfn,prevPtr);dual_trace(line);
++        }
+         NTVDM_EXE_CPU_EXIT(e,GET_PE());
+@@ -118,3 +185,8 @@
+             break;
+-        case WHvRunVpExitReasonX64IoPortAccess: break;
++        case WHvRunVpExitReasonX64IoPortAccess: {
++            unsigned port=e.IoPortAccess.PortNumber;
++            if (port==0x84) budget=512;
++            else if (ntvdm_exe_cpu_vga_port(port)) budget=64;
++            break;
++        }
+         case WHvRunVpExitReasonException: {
+@@ -122,3 +194,3 @@
+             if (vector==6) break; /* CPU40 decodes BOP and delivers genuine #UD. */
+-            if (vector==1 && ntvdm_exe_cpu_clock_hit()) continue;
++            if (vector==1 && (hit() || ntvdm_exe_cpu_clock_hit())) continue;
+             if (!vector) NTVDM_EXE_CPU_TRACE("divide at guest\n");
+@@ -131,2 +203,3 @@
+         if (CCPU_CR[0]&0x80000000u) flush_tlb();
++
+         interpret(-budget);

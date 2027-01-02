@@ -1,0 +1,19 @@
+--- src/ntvdm-exe/vdd/service_exports.c
++++ whp95/service_exports.c
+@@ -7,3 +7,15 @@
+ {
+-    return ExpSim32GetVDMPointer(address, size, protected_mode);
++
++    BYTE *a=ExpSim32GetVDMPointer(address,size,protected_mode);
++    if(!protected_mode && size && size<=512 && (address&65535)+size<=65536 && ((((address>>16)*16+(address&65535))&4095)+size>4096)){
++        static unsigned count;
++        BYTE *b=ExpSim32GetVDMPointer(address+size-1,1,protected_mode);
++        if (b!=a+size-1 && count++<15) {
++           HANDLE f=CreateFileA("EXPERIMENT\\map14.log",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,0,NULL);
++           char line[170]; DWORD written;
++           int len=wsprintfA(line,"noncontiguous %x size %u start %p end %p\n",address,size,a,b);
++           WriteFile(f,line,len,&written,NULL);CloseHandle(f);
++        }
++    }
++    return a;
+ }

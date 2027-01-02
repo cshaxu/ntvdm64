@@ -1,0 +1,18 @@
+--- src/ntvdm-exe/debugger/context.c
++++ whp95/context.c
+@@ -4,5 +4,5 @@
+  * the register view while dispatching a debugger BOP. */
+-static CONTEXT ntvdm_exe_debugger_registers;
++static WOW64_CONTEXT ntvdm_exe_debugger_registers;
+
+-CONTEXT *ntvdm_exe_debugger_context(void)
++WOW64_CONTEXT *ntvdm_exe_debugger_context(void)
+ {
+@@ -29,3 +29,3 @@
+ {
+-    CONTEXT *cpu = &ntvdm_exe_debugger_registers;
++    WOW64_CONTEXT *cpu = &ntvdm_exe_debugger_registers;
+     USHORT fs = getFS(), gs = getGS();
+@@ -46 +46,2 @@
+ }
++

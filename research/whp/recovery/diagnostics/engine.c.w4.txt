@@ -1,0 +1,31 @@
+--- src/ntvdm-exe/cpu/engine.c
++++ whp95/engine.c.w4
+@@ -2,2 +2,4 @@
+ #include "cpu.h"
++#include "diag.h"
++#include "dump.h"
+ #ifndef NTVDM_EXE_CPU_TRACE
+@@ -14,6 +16,6 @@
+
+-void ntvdm_exe_cpu_check(HRESULT hr)
++void checked(HRESULT hr,const char *site,unsigned line,const char *op)
+ {
+     if (FAILED(hr)) {
+-        NTVDM_EXE_CPU_TRACE("failure WHP\n");
++        dump_trace(hr,site,line,op);
+         ExitProcess(88);
+@@ -81,3 +83,3 @@
+             IU32 hook;
+-            IS32 vector=ica_intack(&hook);
++            IS32 vector=ica_intack(&hook); injection=vector;
+             if ((IU16)vector!=0xffff && !host_hwint_hook(vector)) {
+@@ -104,6 +106,6 @@
+         WHV_RUN_VP_EXIT_CONTEXT e;
+-        ntvdm_exe_cpu_events();
+-        ntvdm_exe_cpu_push(v);
++        injection=-1;ntvdm_exe_cpu_events();
++        ntvdm_exe_cpu_push(v); snap(v);
+         NTVDM_EXE_CHECK(lib_win32_whp_run(&ntvdm_exe_cpu_machine,&e));
+-        ntvdm_exe_cpu_pull(v);
++        remember(&e);ntvdm_exe_cpu_pull(v);
+         NTVDM_EXE_CPU_EXIT(e,GET_PE());
