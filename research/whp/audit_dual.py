@@ -4,8 +4,8 @@ from difflib import SequenceMatcher
 from subprocess import check_output
 
 graph = Path("build/.ninja/p34")
-work = Path("build/p124")
-stage = Path("build/p34")
+work = Path("scratch/p124")
+stage = Path("scratch/p34")
 mirror = Path("src/mvdm-host")
 softpc = mirror / "softpc.new"
 commands = (stage / "commands.log").read_text().splitlines()

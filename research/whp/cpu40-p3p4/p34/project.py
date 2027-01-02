@@ -4,12 +4,12 @@ def put(p,data):
  if not p.exists() or p.read_bytes()!=data:p.write_bytes(data)
 import re
 r=Path.cwd()
-d=r/'build/p34'
+d=r/'scratch/p34'
 g=r/'build/.ninja/p34'
 src=r/'src'
 root=src.as_posix()
 for name in ['nt.h','ntrtl.h','vdm.h']:
- b=(r/'build/whp/vdm.h' if name=='vdm.h' else src/'compat/xp-abi'/name).read_text()
+ b=(r/'scratch/whp/vdm.h' if name=='vdm.h' else src/'compat/xp-abi'/name).read_text()
  b=b.replace('defined(MONITOR)','(defined(MONITOR) || defined(CPU_40_STYLE))').replace('"../guest-fs/', '"'+root+'/compat/guest-fs/').replace('#ifdef _M_IX86\n#define FIXED','#if defined(_M_IX86) || defined(CPU_40_STYLE)\n#define FIXED')
  if name=='vdm.h':
   b=b[:b.rindex('#endif')]+'C_ASSERT(sizeof(VDM_TIB)==2224);\nC_ASSERT(FIELD_OFFSET(VDM_TIB,PrinterInfo)==2008);\n#endif\n'
@@ -116,7 +116,7 @@ j=layout.index(b'};',i)
 put(d/'evid_c.h',layout[:i]+re.sub(rb'\*(?=\w)',b'* __ptr32 ',layout[i:j])+layout[j:])
 for f in (video/'ev_glue.c',video.parent/'cpu/src/evid/vglob.c'):
  s=substitute(f,f.read_bytes()+b'\ntypedef char mark_offset[offsetof(struct VGAGLOBALSETTINGS,mark_byte)==76?1:-1];\n')
-dual=r/'build/p124'
+dual=r/'scratch/p124'
 for f,target in ((src/'mvdm-host/softpc.new/base/ccpu386/c_main.c','cpu.c'),
                  (src/'mvdm-host/dos/dem/demsrch.c','demsrch.c')):
  key=' '+str(f).replace(':','$:')+' '

@@ -3,8 +3,12 @@
 #include <stdio.h>
 static void dual_trace(const char *event)
 {
-    HANDLE file=CreateFileA("O:\\tmp\\WHP4C4\\cpu.log",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
+    WCHAR path[MAX_PATH];
+    DWORD n=GetEnvironmentVariableW(L"NTVDM_WHP_TRACE",path,MAX_PATH);
+    if (!n || n>=MAX_PATH) return;
+    HANDLE file=CreateFileW(path,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
                             NULL,OPEN_ALWAYS,0,NULL);
+    if (file==INVALID_HANDLE_VALUE) return;
     DWORD written;
     WriteFile(file,event,(DWORD)strlen(event),&written,NULL);
     CloseHandle(file);

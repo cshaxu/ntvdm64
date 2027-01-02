@@ -1,5 +1,5 @@
 from pathlib import Path
-d=Path('build/p124').resolve()
+d=Path('scratch/p124').resolve()
 mirror=Path('src/mvdm-host').resolve()
 cpu=(mirror/'softpc.new/base/ccpu386/c_main.c').read_text(encoding='latin1')
 # Keep the XP simulate frame, interrupt state and instruction decoder shared.

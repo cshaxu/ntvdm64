@@ -2,6 +2,7 @@
 # repository root. Reports belong in books, evidence in docs/etc, and
 # published binaries in assets/release.
 /build/
+/scratch/
 /test.ini
 /assets/toolchains/
 

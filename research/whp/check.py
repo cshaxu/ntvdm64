@@ -56,7 +56,7 @@ assert len(artifacts) == 12
 if '--probes' in sys.argv:
     for name, artifact in artifacts.items():
         if artifact['machine'] == 'guest16':
-            data = (here.parents[1] / 'build/p124' / name).read_bytes()
+            data = (here.parents[1] / 'scratch/p124' / name).read_bytes()
             assert hashlib.sha256(data).hexdigest() == artifact['sha256'], name
     print('Six NASM probes match the archived guest binaries')
 print('Archive consistent. P124: 15 cases + 8 apps. P127-P132: 44 attempts, final 12/15.')
