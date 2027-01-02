@@ -32,8 +32,16 @@ void ntvdm_exe_cpu_push(ntvdm_exe_cpu_image v)
     v[NTVDM_EXE_R_IP].Reg64=GET_EIP();
     v[NTVDM_EXE_R_FLAGS].Reg64=c_getEFLAGS() | 2;
     for (int i=0;i<6;i++) ntvdm_exe_cpu_segment(&v[NTVDM_EXE_R_ES+i].Segment,i);
-    v[NTVDM_EXE_R_IDT].Table.Base=GET_PE()?GET_IDT_BASE():0;
-    v[NTVDM_EXE_R_IDT].Table.Limit=GET_PE()?GET_IDT_LIMIT():1023;
+    /* A real-mode guest can issue LIDT before setting PE. Preserve that
+       table across exits. Only initial entry and host DPMI transitions
+       to real mode need the IVT instead of the cached protected IDT. */
+    if (GET_PE()) {
+        v[NTVDM_EXE_R_IDT].Table.Base=GET_IDT_BASE();
+        v[NTVDM_EXE_R_IDT].Table.Limit=GET_IDT_LIMIT();
+    } else if (!v[NTVDM_EXE_R_CR0].Reg32 || (v[NTVDM_EXE_R_CR0].Reg32 & 1)) {
+        v[NTVDM_EXE_R_IDT].Table.Base=0;
+        v[NTVDM_EXE_R_IDT].Table.Limit=1023;
+    }
     v[NTVDM_EXE_R_GDT].Table.Base=GET_GDT_BASE();
     v[NTVDM_EXE_R_GDT].Table.Limit=GET_GDT_LIMIT();
     v[NTVDM_EXE_R_CR0].Reg64=CCPU_CR[0]|16;

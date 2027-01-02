@@ -1,10 +1,17 @@
 #include <windows.h>
 
+/* The guest register image is always x86, including on the x64 monitor. */
+#ifdef _WIN64
+typedef WOW64_CONTEXT ntvdm_exe_x86_context;
+#else
+typedef CONTEXT ntvdm_exe_x86_context;
+#endif
+
 /* XP caches this address at DLL attach. Only the active guest CPU owns
  * the register view while dispatching a debugger BOP. */
-static CONTEXT ntvdm_exe_debugger_registers;
+static ntvdm_exe_x86_context ntvdm_exe_debugger_registers;
 
-CONTEXT *ntvdm_exe_debugger_context(void)
+ntvdm_exe_x86_context *ntvdm_exe_debugger_context(void)
 {
     return &ntvdm_exe_debugger_registers;
 }
@@ -27,7 +34,7 @@ NTVDM_EXE_FAULT_WORDS(NTVDM_EXE_DECLARE)
 
 void DBGDispatch(void)
 {
-    CONTEXT *cpu = &ntvdm_exe_debugger_registers;
+    ntvdm_exe_x86_context *cpu = &ntvdm_exe_debugger_registers;
     USHORT fs = getFS(), gs = getGS();
     cpu->SegFs = fs;
     cpu->SegGs = gs;

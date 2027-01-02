@@ -1,10 +1,16 @@
 #include <stdio.h>
 #include <windows.h>
 
-extern CONTEXT *ntvdm_exe_debugger_context(void);
+#ifdef _WIN64
+typedef WOW64_CONTEXT ntvdm_exe_test_context;
+#else
+typedef CONTEXT ntvdm_exe_test_context;
+#endif
+
+extern ntvdm_exe_test_context *ntvdm_exe_debugger_context(void);
 extern void DBGDispatch(void);
 
-static CONTEXT *ntvdm_exe_test_cached;
+static ntvdm_exe_test_context *ntvdm_exe_test_cached;
 static unsigned ntvdm_exe_test_calls, ntvdm_exe_test_writes;
 static USHORT ntvdm_exe_test_fs, ntvdm_exe_test_gs;
 
@@ -32,7 +38,7 @@ NTVDM_EXE_TEST_REGISTER(EFLAGS, 9)
 static unsigned ntvdm_exe_test_error;
 void ntvdm_exe_debugger_dispatch(void)
 {
-    CONTEXT *c = ntvdm_exe_test_cached;
+    ntvdm_exe_test_context *c = ntvdm_exe_test_cached;
     DWORD *fields[] = { &c->Eax, &c->Ebx, &c->Ecx, &c->Edx, &c->Esi,
                         &c->Edi, &c->Ebp, &c->Esp, &c->Eip, &c->EFlags };
     if (c != ntvdm_exe_debugger_context() || c->SegFs != getFS() || c->SegGs != getGS())

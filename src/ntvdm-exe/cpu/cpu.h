@@ -27,6 +27,11 @@ extern void host_TimeStamp(PLARGE_INTEGER);
 void ntvdm_exe_cpu_push(ntvdm_exe_cpu_image);
 void ntvdm_exe_cpu_pull(ntvdm_exe_cpu_image);
 void ntvdm_exe_cpu_check(HRESULT);
+enum { NTVDM_EXE_IRQ=1 };
+static __inline int ntvdm_exe_cpu_vga_port(unsigned port)
+{
+    return port==0x3c5 || port==0x3ce || port==0x3cf;
+}
 int ntvdm_exe_cpu_batch(long *,const unsigned char *);
 #define NTVDM_EXE_VP ntvdm_exe_cpu_machine.partition
 #define NTVDM_EXE_CHECK ntvdm_exe_cpu_check

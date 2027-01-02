@@ -10,7 +10,7 @@ static BOOL ntvdm_exe_cpu_wrap;
 extern BOOL host_hwint_hook(IS32);
 extern ULONG DelayIrqLine;
 extern VDMVIRTUALICA VirtualIca[];
-enum { NTVDM_EXE_IRQ=1, NTVDM_EXE_ASYNC_IO=1<<12, NTVDM_EXE_RESET_CPU=1<<14, NTVDM_EXE_TIMER=1<<15 };
+enum { NTVDM_EXE_ASYNC_IO=1<<12, NTVDM_EXE_RESET_CPU=1<<14, NTVDM_EXE_TIMER=1<<15 };
 
 void ntvdm_exe_cpu_check(HRESULT hr)
 {
@@ -116,7 +116,12 @@ static void ntvdm_exe_cpu_execute(void (*interpret)(long))
         case WHvRunVpExitReasonMemoryAccess:
             if (e.MemoryAccess.Gpa>=0xa0000 && e.MemoryAccess.Gpa<0xc0000) budget=1024;
             break;
-        case WHvRunVpExitReasonX64IoPortAccess: break;
+        case WHvRunVpExitReasonX64IoPortAccess: {
+            unsigned port=e.IoPortAccess.PortNumber;
+            if (port==0x84) budget=512;
+            else if (ntvdm_exe_cpu_vga_port(port)) budget=64;
+            break;
+        }
         case WHvRunVpExitReasonException: {
             BYTE vector=e.VpException.ExceptionType;
             if (vector==6) break; /* CPU40 decodes BOP and delivers genuine #UD. */
