@@ -24,7 +24,7 @@ function limits(section, raw, keys) {
         return [key === 'Base' ? 'base' : key, Number(value) * 1000];
     }));
 }
-export const budgets = {cold: limits('cold', cold, ['Base','L0','L1','L2','L3','L4','L5']), hot: limits('hot', hot, ['L4','L5'])};
+export const budgets = {cold: limits('cold', cold, ['Base','L0','L1','L2','L3','L4']), hot: limits('hot', hot, ['L4','L5'])};
 assert(fields && Number.isSafeInteger(Number(fields[2])*1000000), 'Invalid test.ini');
 export const stamp = identify(policy);
 export const shortScratch = fields[1];

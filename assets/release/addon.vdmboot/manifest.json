@@ -5,12 +5,12 @@
   "file" : "VDMBOOT.COM",
   "id" : "vdmboot",
   "source" : "src/addon/vdmboot/vdmboot.asm",
-  "sourceSha256" : "3D8C75E5F2C8D4F157153AADDFD47EFA6FD19B8876FC5908038A780D6AA4DB6D",
+  "sourceSha256" : "89DF47C87200D920920DB2C77E8ED2FC687696807FD0C8BBB1536EB6F7545FE5",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmboot.asm",
-      "sha256" : "3d8c75e5f2c8d4f157153aaddfd47efa6fd19b8876fc5908038a780d6aa4db6d"
+      "sha256" : "89df47c87200d920920db2c77e8ed2fc687696807fd0c8bbb1536eb6f7545fe5"
     },
     {
       "path" : "src/addon/vdmboot/drives.inc",
@@ -37,7 +37,7 @@
     }
   ]
 ,
-"sha256":"B84F18481640A494A5C061C9E59A367B57A63B527B62829488A5DD7BD2904ED4"}
+"sha256":"EFEA24C95A46377A4B7EAB5D6872E061B008C435854003512AD137B9C9305204"}
 ,
 {
   "acceptance" : "candidate",

@@ -3,6 +3,14 @@
 Static Windows 9x VxD. The internal TMRCMP98 device name preserves the diagnostic interface. No original guest or
 host PIT instructions are patched. No executable-name matching is performed.
 
+At Sys_Critical_Init the driver joins the V86 INT 1Ah chain only if the
+vector points to the SoftPC ROM at F000:FE6E. VTD registers later and sees
+requests first. After Device_Init, if the diskette driver has changed this
+vector to 001D:FE6E, functions 02h through 05h use the VMM interrupt stack
+frame service to enter the original ROM. This leaves the IVT intact. Protected
+mode, other functions and other vectors continue down the chain. Initialization
+failure and System_Exit remove the hook.
+
 Device_Init registers W9XTIMER.DLL with existing BOP58 through a private ring-0
 16-bit code selector. This is necessary because the existing worker dispatch
 advances 16-bit IP. The thunk performs no DOS call, nested execution or memory

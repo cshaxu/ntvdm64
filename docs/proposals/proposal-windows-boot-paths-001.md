@@ -54,9 +54,18 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    used on a hot run. Prove Windows 95 RTM first, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
-8. S8 prove Windows 98 and separately SE. Capture the first rejected write
+8. S8 P1 remove the cold Windows 9x installation deadline. P2 install the Chinese Windows 98 kit on a fresh DOS 6.22 w98c
+   drive without an L4 dependency. Boot that drive again without media.
+   P3 verify hardware detection and synchronized restart. P4 trace the
+   BIOS vectors and nested CPU return. P5 restore the SoftPC diskette
+   BIOS path. P6 verify normal startup and shutdown with the controller
+   enabled. Qualify SE separately. Capture the first rejected write
    and verify persisted data after restart before attributing a failure
-   to reboot signaling.
+   to reboot signaling. P7 reproduce missing RTC dispatch in the driver fixture.
+   P8 delegate the affected V86 calls to the SoftPC ROM through VMM.
+   P9 qualify the candidate on the failing disk and publish. P10 verify
+   Win98 installation and reuse. P11 verify Win95 installation and reuse.
+   Both require a 256-colour desktop, WAV and MIDI playback.
 9. S9 prove Me on SPC486 through hardware and system configuration,
    restart, first desktop and return to the same system.
 10. S10 audit remaining legacy fixtures after S2 retired the old kit.

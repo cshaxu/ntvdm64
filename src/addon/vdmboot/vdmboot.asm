@@ -269,6 +269,13 @@ go:
     mov word [450h],0
     ; Keep the SoftPC BIOS clock and midnight flag across DOS takeover.
     mov word [472h],0
+    ; The AT reset path consults the warm vector before rebuilding the IVT.
+    mov word [467h],reboot
+    mov [469h],cs
+    mov al,0fh
+    out 70h,al
+    mov al,0ah
+    out 71h,al
     mov dword [41ah],001e001eh
     mov dword [480h],003e001eh
 %macro vector 2
@@ -286,12 +293,16 @@ go:
     mov dword [46h*4],0
     mov dword [70h*4],0f0004b1bh
     mov dword [08h*4],0f000fea5h
+    mov dword [0eh*4],0f000ef57h
+    mov dword [40h*4],0f000ec49h
     mov dword [11h*4],0f000f84dh
     mov dword [12h*4],0f000f841h
     mov dword [1ah*4],0f000fe6eh
     vector 28h,empty
     vector 2ah,empty
 
+    vector 0dh,irq5
+    vector 76h,irq14
     vector 13h,disk
     vector 18h,abort
     vector 19h,reboot
@@ -551,6 +562,20 @@ kbd:
     mov bx,[80h]
 .ok:
     ret
+; VPICD must see the guest EOI even before a device driver takes over.
+irq5:
+    push ax
+    mov al,20h
+    out 20h,al
+    pop ax
+    iret
+irq14:
+    ; BIOS4 hd_int acknowledges both PICs and changes AX for INT 15h.
+    push ax
+    pushf
+    call 0f000h:033b7h
+    pop ax
+    iret
 empty:
     iret
 system:
@@ -581,19 +606,23 @@ decline:
 disk:
 ; A silent AUTOEXEC may never call INT 10h before the first EXEC.
     call arm50
-    ; DOS checks both INT 11h and the drive count. An error here
-    ; makes it synthesize a single floppy shared by A: and B:.
-    test dl,dl
-    jnz .hard
-    cmp ah,8
-    jne .miss
-    xor dx,dx
-    xor bl,bl
-    mov cx,18
-    jmp .ok
-.hard:
+    ; Match BIOS1 disk_io. BIOS4 owns the diskette status and carry.
     cmp dl,80h
-    jne .miss
+    jae .hard
+    cmp ah,8
+    jne .floppy
+    int 40h
+    jc .return
+    test dl,dl
+    jnz .return
+    mov cl,18                  ; DOS 6.22 needs a track size even with zero drives
+.return:
+    retf 2
+.floppy:
+    int 40h
+    retf 2
+.hard:
+    jne .err
     cmp ah,8
     je .geom
     cmp ah,15h
@@ -689,7 +718,6 @@ disk:
     xor ah,ah
     retf 2
 
-.miss:
 .err:
     mov ah,4
     stc

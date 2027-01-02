@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T521 Windows 95 cold and hot](evidence/t521-s7.md), [installation I/O](evidence/t521-s6.md), [unified Windows media](evidence/t521-s5.md), [companion PIF](evidence/t521-s4.md) and [XP retail drivers](evidence/t521-s3.md).
+[T521 Windows 98 installation](evidence/t521-s8.md), [Windows 95 cold and hot](evidence/t521-s7.md), [installation I/O](evidence/t521-s6.md), [unified Windows media](evidence/t521-s5.md), [companion PIF](evidence/t521-s4.md) and [XP retail drivers](evidence/t521-s3.md).
 
 [T521 media and handoff](evidence/t521-s2.md).
 

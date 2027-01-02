@@ -146,7 +146,8 @@ static int batch(HDESK desktop,char **argv){
 int main(int argc,char **argv){
     if(argc<5)return 64;
     wanted=strtoul(argv[1],NULL,10);
-    if(strncmp(argv[2],"NTVDMConsoleTest-",17))return 65;
+    if(strncmp(argv[2],"NTVDMConsoleTest-",17) &&
+       (strcmp(argv[2],"Default") || !GetEnvironmentVariableA("NTVDM_VISIBLE_SETUP",NULL,0)))return 65;
     HDESK original=GetThreadDesktop(GetCurrentThreadId());
     HDESK desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE|DESKTOP_HOOKCONTROL|DESKTOP_WRITEOBJECTS);
     if(!desktop)return 67;

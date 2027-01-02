@@ -130,13 +130,13 @@ phase indicator_ready,indicator_ticks
 phase indicator_ready
 %endif
 %endif
-%if EDITOR_WIN95_FILES
+%ifdef EDITOR_START_PROMPTS
 ; Reuse the observer handshake to finish the startup envelope before
 ; launching the DOS VMs. The observer still rejects any missing sound.
 mov ax,0x3004
 call mouse_input
 %endif
-%if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
+%if EDITOR_VERSION != 'ME'
 %assign i 0
 %rep 2
 %ifdef EDITOR_BATCH

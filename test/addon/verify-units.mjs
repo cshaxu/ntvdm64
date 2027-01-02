@@ -142,7 +142,7 @@ async function verifyInstructions(fixtureSha256, pipe, signal) {
 
     add('vdmboot-admission', 'vdmboot', 'VDMBOOT.COM',
         path.join(repo, 'build/.ninja/addon/vdmboot/VDMBOOT.COM'),
-        'PASS VDMBOOT dedicated worker and root COMMAND before UMB');
+        'PASS VDMBOOT worker admission, IRQ14 and IRQ5 completion, warm reset synchronization');
     const capture = {};
     const args = payloads.flatMap(({mode, payload}) => [mode, payload]);
     const execution = await runOwned(machine, ['--batch', ...args], { capture, timeout: 20000, signal });
@@ -188,7 +188,8 @@ const scenarios = {
     'tmrcmp-instructions': ['timer setup and rollback', 'epoch or register corruption'],
     'lfncmp-instructions': ['INT 21h and volume/source buffers', 'wrong routing or buffer ownership'],
     'lfnjft-instructions': ['exit token and predecessor chain', 'wrong VM identity or client restoration'],
-    'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
+    'vdmboot-admission': ['worker and COMMAND before UMB, PIC completion and warm reset',
+        'incorrect admission, unfinished interrupts or false restart after failed sync'],
 };
 
 export async function verifyAddon(root, {pipe = true} = {}) {

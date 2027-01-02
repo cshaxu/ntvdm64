@@ -8,6 +8,7 @@
 #include "desktop.h"
 
 static HANDLE job;
+static WCHAR visible_setup[64];
 static BOOL escaped, negative;
 
 // Count only this job's starts. Never hold a process open across its exit
@@ -154,6 +155,16 @@ static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG ob
     WCHAR image[MAX_PATH] = L"?";
     DWORD length = ARRAYSIZE(image);
     if (ours && !QueryFullProcessImageNameW(process, 0, image, &length)) query_error = GetLastError();
+    GetClassNameW(window, type, ARRAYSIZE(type));
+    if (ours && *visible_setup && (!wcscmp(type,L"LibKvmWindow") || !wcscmp(type,L"#32770"))) {
+        HANDLE setup = OpenJobObjectW(JOB_OBJECT_QUERY, FALSE, visible_setup);
+        BOOL member = FALSE;
+        if (setup) {
+            IsProcessInJob(process, setup, &member);
+            CloseHandle(setup);
+        }
+        if (member) { CloseHandle(process); return; }
+    }
     CloseHandle(process);
     if (!ours || escaped) return;
     escaped = TRUE;
@@ -161,7 +172,6 @@ static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG ob
         report_thread(owner);
         if (thread != owner) report_thread(thread);
     }
-    GetClassNameW(window, type, ARRAYSIZE(type));
     if (!negative) fwprintf(stderr, L"Integration window escaped: time=%lu pid=%lu hwnd=%p class=%ls image=%ls eventThread=%lu ownerThread=%lu visible=%d queryError=%lu\n",
              when, pid, window, type, image, thread, owner, IsWindowVisible(window), query_error);
     TerminateJobObject(job, 125);
@@ -474,6 +484,8 @@ int wmain(int argc, wchar_t **argv)
     } else command += wcscspn(command, L" \t");
     command += wcsspn(command, L" \t");
     swprintf_s(name, ARRAYSIZE(name), L"NTVDMSuite-%lu", GetCurrentProcessId());
+    if (!negative && GetEnvironmentVariableW(L"NTVDM_VISIBLE_SETUP",NULL,0))
+        wcscpy_s(visible_setup, ARRAYSIZE(visible_setup), name);
     if (!GetUserObjectInformationW(GetProcessWindowStation(), UOI_NAME, station_name,
                                    sizeof(station_name), &bytes)) return 125;
     swprintf_s(target, ARRAYSIZE(target), L"%ls\\%ls", station_name, name);

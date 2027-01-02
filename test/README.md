@@ -60,7 +60,6 @@ L1=10
 L2=15
 L3=20
 L4=100
-L5=1200
 
 [hot]
 L4=45
@@ -74,7 +73,8 @@ empty case directories after execution. L4 and L5 each use their hot limit when 
 installation is needed.
 A solo command has its pure limit plus 5 seconds including Base. Check
 combined tiers independently and charge shared overhead once. The Large
-command allows 480 seconds plus the difference between cold and hot L5 when installing 9x. Base, active tier and Large
+command allows 480 seconds on a hot L5. Cold Windows 95, 98 and Me installations
+record L5 and command duration without a deadline. Other active tier and Base
 limits terminate the isolated batch on expiry. Cleanup follows termination.
 
 Run `tools\test.cmd "L0,L1,L2,L3,L4"` without a run ID to use assets/release
@@ -259,10 +259,12 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 ### Installed Windows sources
 
+Windows 98 starts directly on a fresh DOS 6.22 drive in w98c without L4.
 Supply original 9x installation kits in `<temp-root>/fixtures/media/`.
 The 95 cold run waits for the Windows 3.1 gate and copies its installed
 WINDOWS directory into w95c/W31 for the RTM upgrade check. Setup installs
-into C:\WINDOWS. The 98 and Me installers are pending.
+into C:\WINDOWS. Win98 runs full hardware detection, configures its
+detected sound card and selects 256 colours. Me installation is pending.
 Installed drives w95c, w98c and wmec are booted in place. The editor harness checks those
 files without repairing them. The batch SYSTEM32 supplies VDMBOOT.COM,
 VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
@@ -535,8 +537,8 @@ The hot gate needs neither input.
 
 ### Win9x startup audio
 
-Each Windows 95, 98 and Me editor gate records startup audio on a private
-copy with the original WAV enabled. The x64 observer streams levels through
+Each Windows 95, 98 and Me editor gate records startup audio on the installed
+disk with the original WAV enabled. The x64 observer streams levels through
 stdout. Compare the samples in memory. A completed capture releases the
 shared recording resource, while the editor gate keeps its slot and must
 still pass all audio, input and shutdown assertions.
@@ -545,6 +547,8 @@ audible span within 120 ms of the source WAV and require a 20-segment cosine
 similarity of at least 0.95. Reject any interior bin below 5 percent of
 both neighboring 100 ms medians. This measures gross interruptions and
 truncation, with no claim of sample accuracy or normal guest shutdown.
+Win95 and Win98 also check the live 8-bit screen DC and play WAV and
+MIDI twice each, verifying MCI results and rendered tones separately.
 
 ### Broker instance regression
 

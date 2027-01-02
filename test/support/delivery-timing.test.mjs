@@ -9,7 +9,7 @@ test('cold and hot budgets include cleanup once across midnight', () => {
     const policy = { cold: {base:4000}, hot: {} };
     const tierBudgets = (clock, ready, units, tiers, finished, leases) =>
         qualify(clock, ready, units, tiers, finished, leases, policy);
-    for (let i=0; i<6; i++) for (const mode of i>=4 ? ['cold','hot'] : ['cold']) {
+    for (let i=0; i<6; i++) for (const mode of i===5 ? ['hot'] : i===4 ? ['cold','hot'] : ['cold']) {
         const tier = 'L' + i;
         const cold = mode === 'cold';
         const ms = (cold ? 30000 : 10000) + i * 1000;
@@ -34,6 +34,32 @@ test('cold and hot budgets include cleanup once across midnight', () => {
     assert.throws(() => tierBudgets(clock,ready,null,tiers,ready+16000,jobs));
     assert.throws(() => tierBudgets(clock,ready,{elapsedMs:9000},tiers,ready+16000));
     assert.throws(() => tierBudgets(clock,ready,{elapsedMs:9000},tiers));
+});
+
+test('cold Windows 9x installation is measured without a tier or suite deadline', () => {
+    const ready = new Date(2026, 0, 2, 0, 0, 4).getTime();
+    const policy = {cold:{base:4000,L0:100,L1:100,L2:100,L3:100,L4:100},hot:{L5:180000}};
+    const timers = new Map();
+    const send = deadlines(0, (name,end)=>{timers.set(name,end);return name;},
+        name=>timers.delete(name), assert.fail, policy);
+    send(['cold',1,'L5']);
+    send(['queue',4000,6]);
+    send(['start',4000,'L5','setup']);
+    send(['start',4000,'L2','wow']);
+    assert.deepEqual([...timers],[['L2',4100]]);
+    const tiers = {L5:{Cold:true,ActiveMs:1500000}};
+    const measure = (units,leases,tail=1000) =>
+        qualify('00:00:00.00',ready,units,tiers,ready+1500000+tail,leases,policy);
+    const solo = measure(null);
+    assert.deepEqual(solo.measured,{base:4000,L5:1500000,overhead:5000,complete:1505000});
+    assert.deepEqual(solo.limits,{base:4000,overhead:5000});
+    assert.deepEqual(solo.failed,[]);
+    for (let i=0; i<5; i++) tiers['L'+i]={ActiveMs:100};
+    const jobs = Object.entries(tiers).map(([Tier,row])=>({Tier,StartMs:0,ReleasedMs:row.ActiveMs}));
+    assert.deepEqual(measure({elapsedMs:100},jobs).failed,[]);
+    assert.deepEqual(measure({elapsedMs:101},jobs,1001).failed.sort(),['L0','overhead']);
+    tiers.L5.Cold=false;
+    assert.deepEqual(measure({elapsedMs:100},jobs).failed,['L5','complete']);
 });
 
 const gate = (Gate, StartMs, ElapsedMs, CleanupMs = 0) =>

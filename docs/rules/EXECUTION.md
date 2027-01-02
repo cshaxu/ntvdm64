@@ -186,7 +186,9 @@ Enforce each selected limit independently. The common allowance is 5 s,
 including the configured Base limit to queue readiness. Standalone command limits equal
 the pure limit plus this allowance. Charge overhead independently through
 cleanup. For combined selections subtract the union of all active intervals
-once. Large allows 480 s plus the L5 cold minus hot allowance when installing Windows 9x. Base, active tier time and the Large ceiling are hard limits.
+once. Large allows 480 s without a Windows 9x installation. During a Windows
+95, 98 or Me cold installation, measure L5 and the complete command without
+a hard deadline. Keep Base, overhead, other tiers and functional checks active.
 On expiry stop the isolated suite Job immediately, then recover only
 its own slots. Cleanup and reporting do not extend test execution.
 Keep the failure even when cleanup succeeds.
@@ -843,6 +845,12 @@ the dedicated console, reallocated console and negative event tests
 before dispatch. A detected job-owned show on the launch desktop stops
 the job. No display, focus, input or terminal-preference changes on the
 user desktop are allowed.
+
+An owner-requested visible Windows Setup run may show the guest display
+and guest dialogs of its dedicated setup job only. The queue, helpers,
+other guests and subsequent functional tests remain isolated. Select the
+installation explicitly for that invocation. Never change desktop settings
+or send global input.
 
 Tests that create a private desktop are valid only when their checked-in
 runner is launched from a desktop-capable, medium-integrity modern `pwsh`

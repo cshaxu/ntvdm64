@@ -1900,19 +1900,32 @@ static BOOL CALLBACK ignore_test_serial_warning(HWND window, LPARAM context)
     if (!process) return TRUE;
     if (!QueryFullProcessImageNameA(process, 0, image, &size) ||
         _stricmp(image, expected) != 0) { CloseHandle(process); return TRUE; }
+    WCHAR setup[64];
+    if (GetEnvironmentVariableW(L"MVDM_OBSERVER_SHOW_SETUP",setup,ARRAYSIZE(setup))) {
+        HANDLE job = OpenJobObjectW(JOB_OBJECT_QUERY,FALSE,setup);
+        BOOL member = FALSE;
+        if (job) {
+            IsProcessInJob(process,job,&member);
+            CloseHandle(job);
+        }
+        if (!member) { CloseHandle(process); return TRUE; }
+    }
     CloseHandle(process);
     text = GetDlgItem(window, 104);
     button = GetDlgItem(window, 102);
     if (!text || !button || !IsWindowVisible(window) ||
         !IsWindowVisible(button) || !IsWindowEnabled(button)) return TRUE;
-    GetWindowTextA(text, message, sizeof(message));
-    GetWindowTextA(button, label, sizeof(label));
-    if (strcmp(label, "&Ignore") != 0) return TRUE;
+    /* The controls belong to the worker, not the observer. */
+    if (!SendMessageTimeoutA(text, WM_GETTEXT, sizeof(message), (LPARAM)message,
+            SMTO_ABORTIFHUNG | SMTO_BLOCK, 500, &reply) || !reply ||
+        !SendMessageTimeoutA(button, WM_GETTEXT, sizeof(label), (LPARAM)label,
+            SMTO_ABORTIFHUNG | SMTO_BLOCK, 500, &reply) || !reply ||
+        strcmp(label, "&Ignore") != 0) return TRUE;
     for (port = 1; port <= 4; ++port) {
         char expected_message[128];
         sprintf_s(expected_message, sizeof(expected_message),
                   "The system cannot open COM%u port requested by the application.", port);
-        if (strstr(message, expected_message)) {
+        if (!strcmp(message, expected_message)) {
             BOOL sent = SendMessageTimeoutA(button, BM_CLICK, 0, 0,
                 SMTO_ABORTIFHUNG, 1000, &reply) != 0;
             fprintf(stderr, "test-serial-ignore COM%u sent=%u\n", port, sent ? 1u : 0u);
@@ -1971,6 +1984,7 @@ static int private_desktop_observer(BOOL stream)
     DWORD wait;
     char serial_image[MAX_PATH];
     DWORD serial_length;
+    BOOL wait_for_exit = GetEnvironmentVariableA("MVDM_OBSERVER_WAIT_FOR_EXIT",NULL,0) != 0;
 
     sprintf_s(name, sizeof(name), "NTVDMConsoleTest-%lu", GetCurrentProcessId());
     desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
@@ -1999,15 +2013,18 @@ static int private_desktop_observer(BOOL stream)
         serial_length = GetEnvironmentVariableA("MVDM_OBSERVER_SERIAL_NTVDM",
                                                 serial_image, sizeof(serial_image));
         if (serial_length && serial_length < sizeof(serial_image)) {
+            HDESK visible = GetEnvironmentVariableA("MVDM_OBSERVER_SHOW_SETUP",NULL,0)
+                ? OpenDesktopA("Default",0,FALSE,DESKTOP_ENUMERATE|DESKTOP_READOBJECTS) : NULL;
             ULONGLONG deadline = GetTickCount64() + PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS;
             do {
                 wait = WaitForSingleObject(child.hProcess, 500);
                 if (wait != WAIT_TIMEOUT) break;
-                EnumDesktopWindows(desktop, ignore_test_serial_warning, (LPARAM)serial_image);
-            } while (GetTickCount64() < deadline);
+                EnumDesktopWindows(visible ? visible : desktop, ignore_test_serial_warning, (LPARAM)serial_image);
+            } while (wait_for_exit || GetTickCount64() < deadline);
+            if (visible) CloseDesktop(visible);
         } else {
             wait = WaitForSingleObject(child.hProcess,
-                                       PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS);
+                                       wait_for_exit ? INFINITE : PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS);
         }
         if (wait == WAIT_OBJECT_0) GetExitCodeProcess(child.hProcess, &result);
         else {
@@ -3528,7 +3545,10 @@ int main(int argc, char **argv)
         return clipboard_access_probe(argv[3]);
     if (own_job || GetEnvironmentVariableA("MVDM_OBSERVER_OWN_JOB", NULL, 0)) {
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits={0};
-        HANDLE owned_job=CreateJobObjectW(NULL,NULL);
+        WCHAR setup[64];
+        DWORD visible=GetEnvironmentVariableW(L"MVDM_OBSERVER_SHOW_SETUP",setup,ARRAYSIZE(setup));
+        HANDLE owned_job=CreateJobObjectW(NULL,visible ? setup : NULL);
+        if (visible && GetLastError()==ERROR_ALREADY_EXISTS) return 65;
         limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
         if(!owned_job || !SetInformationJobObject(owned_job,JobObjectExtendedLimitInformation,
             &limits,sizeof(limits)) || !AssignProcessToJobObject(owned_job,GetCurrentProcess()))return 65;
@@ -4044,6 +4064,9 @@ int main(int argc, char **argv)
         startup.dwFlags = STARTF_USESHOWWINDOW;
         startup.wShowWindow = SW_HIDE;
         startup.hStdInput = startup.hStdOutput = startup.hStdError = NULL;
+        /* Only the requested Setup guest is visible. The observer stays isolated. */
+        if (GetEnvironmentVariableA("MVDM_OBSERVER_SHOW_SETUP",NULL,0))
+            startup.lpDesktop = "WinSta0\\Default";
     }
     if (!CreateProcessA(NULL, command_line, NULL, NULL, !dedicated_console,
                         dedicated_console ? CREATE_NEW_CONSOLE : 0, NULL, argv[2],
@@ -4647,6 +4670,7 @@ managed_close_done: ;
     }
     observation_wait_ms = observation_elapsed_ms >= observation_timeout_ms ? 0u :
         observation_timeout_ms - observation_elapsed_ms;
+    if (GetEnvironmentVariableA("MVDM_OBSERVER_WAIT_FOR_EXIT",NULL,0)) observation_wait_ms = INFINITE;
     wait_status = WaitForSingleObject(child.hProcess, caps_echo_rejected ? 0 : observation_wait_ms);
     record_performance("direct-completion", "run16 receipt/exit", 0,
         wait_status == WAIT_OBJECT_0);

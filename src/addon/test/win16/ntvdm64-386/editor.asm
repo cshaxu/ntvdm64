@@ -6,8 +6,12 @@
 %define W9X_INDICATOR 'test/integration/observation/w9x-indicator.inc'
 %define W31_EDITOR_WELCOME 'editor-welcome.inc'
 %define W31_EDITOR_GEOMETRY 'editor-text-child.inc'
-%if EDITOR_VERSION = 95
+%if EDITOR_VERSION = 95 || EDITOR_VERSION = 98
     %define W31_AUDIO 2
+    %define W9X_DISPLAY 1
+    %define EDITOR_START_PROMPTS 1
+%endif
+%if EDITOR_VERSION = 95
     %define EDITOR_DOS_FIRST 1
     %define EDITOR_DISMISS 1
     %define EDITOR_WELCOME_BYTES 0xbb,0xb6,0xd3,0xad

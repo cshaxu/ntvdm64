@@ -49,11 +49,7 @@ dw entries-ne,entries_end-entries
 dd 0
 dw 0x0302,2,0x100,0x1000
 dw 0,1,0,2
-%ifdef W31_AUDIO
-dw 2,3,0
-%else
-dw 2,2,0
-%endif
+dw 2,(imports-modules)/2,0
 dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
 dd 0
 dw 0,4,0
@@ -70,12 +66,18 @@ modules: dw kernel-imports,user-imports
 %ifdef W31_AUDIO
 dw mmsystem-imports
 %endif
+%ifdef W9X_DISPLAY
+dw gdi-imports
+%endif
 imports:
 db 0
 kernel: db 6,'KERNEL'
 user: db 4,'USER'
 %ifdef W31_AUDIO
 mmsystem: db 8,'MMSYSTEM'
+%endif
+%ifdef W9X_DISPLAY
+gdi: db 3,'GDI'
 %endif
 ; The Win3.0 loader expands even an empty entry bundle to three words.
 ; Supply both bundle bytes so its 3*cbenttab allocation covers that record.
@@ -113,6 +115,22 @@ int 0x21
 api 1,132                        ; GetWinFlags
 mov [flags-data],ax
 mov [flags+2-data],dx
+%ifdef W9X_DISPLAY
+push word 0
+api 2,66                         ; GetDC(NULL) on the running desktop
+mov [screen_dc-data],ax
+%assign cap 12
+%rep 2
+push word [screen_dc-data]
+push word cap
+api 4,80                         ; GetDeviceCaps(BITSPIXEL, PLANES)
+mov [depth-data+cap-12],ax
+%assign cap cap+2
+%endrep
+push word 0
+push word [screen_dc-data]
+api 2,68                         ; ReleaseDC
+%endif
 push ds
 push word boot_name-data
 push word 0
@@ -661,7 +679,13 @@ times 32 db 0
 report: db 'W31C'
 flags: dd 0
 hwnd: dw 0
+%ifdef W9X_DISPLAY
+depth: dw 0,0
+%endif
 report_end:
+%ifdef W9X_DISPLAY
+screen_dc: dw 0
+%endif
 file: dw 0
 class_name: db 'Progman',0
 ; Runner replaces these fixed-width fields with paths in its owned copy.

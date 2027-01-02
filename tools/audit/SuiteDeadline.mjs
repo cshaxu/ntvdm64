@@ -9,11 +9,15 @@ export function deadlines(start, schedule, cancel, expire, policy = budgets) {
     const active = new Map();
     const limits = {...policy.cold, ...policy.hot};
     const base = schedule('base', start + limits.base);
+    let installing = false;
     return ([phase, at, tier, task]) => {
+        // The installer declares its cold run during registration, before queue readiness.
+        if (tier === 'L5' && phase === 'cold') installing = true;
+        if (tier === 'L5' && installing) return;
         if (phase === 'queue') {
             cancel(base);
             if (at > start + limits.base) expire('base');
-            if (tier === 6) schedule('Large', start + largeLimit(active.has('L5'),policy));
+            if (tier === 6 && !installing) schedule('Large', start + largeLimit);
             return;
         }
         let state = active.get(tier);

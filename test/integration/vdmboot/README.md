@@ -164,8 +164,11 @@ and rectangle. Both editors must still accept windowed input and save.
 
 `--startup-audio` records the exact worker's startup energy envelope
 against that disk's original `WINDOWS\MEDIA\The Microsoft Sound.wav`.
-Run real
-audio gates serially. A silent or unconfigured guest fails.
+Windows 95 and 98 also report BITSPIXEL and PLANES from the live screen
+DC. Require 8 bits per pixel, the editor image checks and two rounds each
+of WAV and MIDI. Check MCI operation results and the worker's rendered
+500/1000 Hz sequence. Both select Roland MPU-401 on MIDI port 0 for
+the MCI session. Run audio capture serially. A silent guest fails.
 
 ## Windows 9x installation experiments
 
@@ -178,6 +181,28 @@ Run APPLY, UNAPPLY and APPLY in pwin95 outside the drive. Run SETUP /IS
 from that path and select a new C:\WINDOWS. Restart on exit 35.
 Finish hardware configuration and retire at safe power-off. Remove W31
 and the kit before exercising the same desktop gate as a hot run.
+
+### Windows 98 RTM cold install
+
+Use the Chinese RTM kit in fixtures/media/pwin98. Start from a new w98c
+with MS-DOS 6.22, independent of L4. Patch and restore the working kit
+in pwin98, reapply, then run SETUP /IS from there. Use Typical setup,
+the default directory and recommended components. Verify the installed
+mouse and four registered drivers before continuing on the same disk.
+Allow full hardware detection, including the ATA and Sound Blaster probes.
+During Setup, select Ignore only for the test worker's missing COM1 through
+COM4 port prompts. Leave the original time zone selection in place.
+Use Device Manager to assign IRQ 5 to the detected Sound Blaster
+(ports 220/388, DMA 1). The default manual IRQ 3 conflicts with COM2
+and COM4. Select 256 colours in Video Seven display properties. Apply
+both settings on the same power cycle. No registry image is imported.
+Measure cold installation through the desktop gate without a total time
+limit. A subsequent hot boot uses w98c directly without installation media.
+
+For an explicitly requested foreground installation set NTVDM_VISIBLE_SETUP
+to 98 for that invocation only. The observer owns the installer process tree.
+The first desktop must respond to Start and Shut Down and reach LOGOS.SYS.
+The subsequent editor and audio checks run on a private desktop.
 
 ## Firmware takeover checks
 

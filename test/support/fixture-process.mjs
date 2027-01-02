@@ -365,7 +365,7 @@ export async function runOwned(file, args, {
             if (stop.status !== 0 && child.exitCode === null) child.kill();
         };
         expire = () => stop(new Error('Owned process deadline: ' + file));
-        timer = setTimeout(expire, timeout);
+        if (timeout !== null) timer = setTimeout(expire, timeout);
         if (Buffer.isBuffer(stdin)) {
             child.stdin.once('error', error => { failure = error; stop(error); });
             child.stdin.end(stdin);

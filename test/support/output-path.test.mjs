@@ -107,7 +107,7 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         assert.equal(result.status, 0, result.stderr);
         assert(result.stdout.replaceAll('/', '\\').trim().endsWith(other));
         const { workRoot, budgets } = await import(module);
-        assert.equal(budgets.cold.L5, 123000);
+        assert.equal(budgets.hot.L5, 123000);
         assert.equal(workRoot, other);
         setRoot(shortScratch);
         const protectedRoots = ['Fixtures', '.Tools', '.NINJA', '.ccache'];

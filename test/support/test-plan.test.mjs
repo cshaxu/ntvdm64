@@ -323,7 +323,7 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
         assert(full.has(name), name);
         const expected = ['private-desktop'];
         if (name.startsWith('win31-') || expectedTiers.L5.includes(name)) expected.push('wave-output');
-        if (name.startsWith('win31-') || name.startsWith('win95-')) expected.push('midi-output');
+        if (/^win(31|95|98)-/.test(name)) expected.push('midi-output');
         assert.deepEqual(manifest.gates[name].requires, expected, name);
         assert.deepEqual([...plan(name, 'Full', true).planned], [name]);
     }

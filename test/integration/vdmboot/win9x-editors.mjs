@@ -115,8 +115,8 @@ function timings({c,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,la
 async function launch({c,cwd,win,patch},play) {
     const logos=fs.readFileSync(path.join(win,'LOGOS.SYS'));
     const ini=path.join(win,'WIN.INI'), before=read(ini);
-    const key=version==='95'?/^run=.*/im:/^load=.*/im;
-    const entry=version==='95'?'run='+controller:'load='+controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF';
+    const key=version==='me'?/^load=.*/im:/^run=.*/im;
+    const entry=version==='me'?'load='+controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF':'run='+controller;
     const [previous]=before.match(key);
     fs.writeFileSync(ini,before.replace(key,entry),'latin1');
     let shutdown;
@@ -138,6 +138,11 @@ async function launch({c,cwd,win,patch},play) {
     const ready=fs.readFileSync(patch('READY.BIN'));
     assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
     assert(ready.readUInt16LE(8),'Missing desktop window');
+    if(version!=='me'){
+        const bits=ready.readUInt16LE(10)*ready.readUInt16LE(12);
+        assert.equal(bits,8,'Expected 256 colors on the live Windows desktop');
+        console.log('Win'+version,'desktop',bits,'bpp, 256 colors');
+    }
     if(version==='95'){
         const phases=fs.readFileSync(patch('VMEXIT.BIN'));
         assert.equal(phases.length,120);
@@ -167,4 +172,4 @@ function collect({c},out) {
 
 await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,
     shell:'C:\\WINDOWS\\COMMAND.COM',prompt:(_,n)=>'/K C:\\'+n+'.COM',
-    mciAudio:version==='95',startupBarrier:version==='95',mouseCount:7,timeout:480000,paintTimeout:10000});
+    mciAudio:version!=='me',startupBarrier:version!=='me',mouseCount:7,timeout:480000,paintTimeout:10000});

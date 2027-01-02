@@ -2,30 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T521 S7** Windows 95 media through installed L5.
+**Active: M0 T521 S8** Windows 98 media through installed L5.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S7 P1, Ordinary |
+| Identifier Mode | Numeric T521 S8 P1–P11, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
 | Original Owner Request | Require only Win9x setup media from the user. |
-| Admission And Approval | Owner approved S6 closure and the L5 rebuild starting with Windows 95. |
-| Objective | Install from pwin95 into w95c and run identical L5 features on the persisted disk. |
+| Admission And Approval | Owner approved IRQ14 and IRQ5 delivery, tracing, BIOS diskette service restoration in VDMBOOT, dual publication and independent Win98 cold and hot verification. Keep the floppy controller enabled and run full detection. |
+| Objective | Install from pwin98 into w98c and run identical L5 features on the persisted disk. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | 756d805bde, release 0.0.521, protocol 84. |
-| Files And ABI Surface | Test runner, fixtures and documentation only. |
+| Reference Baseline | 256d783ca3, release 0.0.521, protocol 84. |
+| Files And ABI Surface | Retain the S8 P1–P6 VDMBOOT baseline. P7–P11 change only W9XTIMER.386 in production, plus tests and documentation. No host, NTDOS or other driver changes. |
 | Applicable Rules | All project rules. |
-| Verification | L0, Win95 and its Windows 3.1 producer, isolated desktop, four single-slot leases maximum. |
-| Expected Markers | Original Setup, restart, 256 colours, sound, LFN, two editors and shutdown. |
-| Asset Needs | Repository DOS 6.22 and 3.1 media, user Chinese 95 RTM kit. |
+| Verification | L0 and Windows 98 without L4, four single-slot leases maximum. The owner requested a visible Windows 98 installation on the interactive desktop. Keep automated functional tests isolated. |
+| Expected Markers | Original Setup, restart, live 256-colour depth, startup sound, WAV and MIDI playback, LFN, two editors and shutdown on both 98 and 95. |
+| Asset Needs | Repository DOS 6.22 media, user Chinese 98 kit. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified Win95 cold and hot runs and remote synchronization. |
+| Exit Criteria | Verified Win98 and Win95 cold and hot runs and remote synchronization. |
 | Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
-## S7 P1 Result
+[S8 timing and installation evidence](../etc/evidence/t521-s8.md). Cold installation has no total deadline. Win98 installed with full detection. The corrected functional gate passed on that disk after separate device configuration. Win95 passed cold and hot. Me remains in S9.
+
+## S7 Closure Record
+
+P1 15a96470f8 passed cold and hot. P2 256d783ca3 retained the default DOS configuration.
 
 [Windows 95 cold and hot evidence](../etc/evidence/t521-s7.md). RTM passed after the Windows 3.1 test. OSR2, 98 and Me are not qualified by this run.
 

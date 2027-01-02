@@ -95,7 +95,7 @@ mouse_class: times 64 db 0
 welcome_title: db EDITOR_WELCOME_BYTES,0
 %endif
 
-%if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
+%if EDITOR_VERSION != 'ME'
 boot_prompt_0 db 'C:\WINDOWS\A.PIF',0
 boot_prompt_1 db 'C:\WINDOWS\B.PIF',0
 %endif

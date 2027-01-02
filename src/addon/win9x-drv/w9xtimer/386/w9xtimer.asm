@@ -7,6 +7,8 @@ bits 32
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 control:
+ test eax,eax
+ jz rtc_init
  cmp eax,1
  je initialize
  cmp eax,5
@@ -14,6 +16,62 @@ control:
  cmp eax,23h
  je ioctl
  clc
+ ret
+; Register before VTD so its later hook gets first refusal.
+rtc_init:
+ pushad
+ mov eax,1ah
+ vmm 42h                    ; Get_V86_Int_Vector
+ cmp cx,0f000h
+ jne .skip
+ cmp dx,0fe6eh
+ jne .skip
+ mov eax,1ah
+ mov esi,rtc_hook
+ vmm 41h                    ; Hook_V86_Int_Chain
+ jc .return
+ mov byte [rtc_installed],1
+.skip:
+ clc
+.return:
+ popad
+ ret
+rtc_hook:
+ cmp dword [phase],4
+ jne .chain
+ test byte [ebx],20h        ; VMStat_PM_Exec
+ jnz .chain
+ cmp byte [ebp+1dh],2       ; Client_AH, RTC time/date only
+ jb .chain
+ cmp byte [ebp+1dh],5
+ ja .chain
+ pushad
+ mov eax,1ah
+ vmm 42h
+ ; HSFLOP overwrote only the segment. Leave other vectors alone.
+ cmp cx,1dh
+ jne .other
+ cmp dx,0fe6eh
+ jne .other
+ mov ecx,0f000h
+ movzx edx,dx
+ vmm 4ch                    ; Build_Int_Stack_Frame, resume in SoftPC ROM
+ popad
+ clc
+ ret
+.other:
+ popad
+.chain:
+ stc
+ ret
+release_rtc:
+ cmp byte [rtc_installed],0
+ je .done
+ mov eax,1ah
+ mov esi,rtc_hook
+ vmm 118h                   ; Unhook_V86_Int_Chain
+ mov byte [rtc_installed],0
+.done:
  ret
 initialize:
  cmp dword [phase],4
@@ -82,11 +140,13 @@ initialize:
  vmm 77h
  add esp,8
 .fail:
+ call release_rtc
  popad
  stc
  ret
 shutdown:
  pushad
+ call release_rtc
  cmp dword [phase],4
  jne .done
  mov eax,00050007h
@@ -211,6 +271,7 @@ read_ptr dd bridge_read-bridge16
 unregister_ptr dd bridge_unregister-bridge16
  dw 0
 module_handle dw 0
+rtc_installed db 0
 align 4
 previous dd 0
 stats:

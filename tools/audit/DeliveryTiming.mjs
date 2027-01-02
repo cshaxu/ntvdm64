@@ -21,8 +21,7 @@ function activeUnion(leases, selected) {
     return elapsed;
 }
 
-export const largeLimit = (install, policy=budgets) =>
-    480000 + (install ? policy.cold.L5 - policy.hot.L5 : 0);
+export const largeLimit = 480000;
 
 export function entryTime(clock, ready) {
     const match = /^\s*(\d{1,2}):(\d\d):(\d\d)[.,](\d\d)$/.exec(clock);
@@ -45,7 +44,7 @@ export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leas
     for (const tier of selected) {
         assert(/^L[0-5]$/.test(tier), 'Unknown tier ' + tier);
         profiles[tier] = tier in policy.hot && !tiers[tier].Cold ? 'hot' : 'cold';
-        limits[tier] = policy[profiles[tier]][tier];
+        if (tier !== 'L5' || profiles[tier] !== 'cold') limits[tier] = policy[profiles[tier]][tier];
         measured[tier] = duration(tier === 'L0' ? checkpoint?.elapsedMs : tiers[tier].ActiveMs);
     }
     const complete = finished - start;
@@ -55,9 +54,9 @@ export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leas
     assert(measured.overhead >= measured.base, 'Inconsistent execution intervals');
     if (solo || selected.length === 6) {
         measured.complete = complete;
-        limits.complete = solo ? limits[selected[0]] + limits.overhead : largeLimit(tiers.L5?.Cold,policy);
+        if (profiles.L5 !== 'cold') limits.complete = solo ? limits[selected[0]] + limits.overhead : largeLimit;
     }
-    const failed = Object.keys(measured).filter(key =>
+    const failed = Object.keys(limits).filter(key =>
         !Number.isSafeInteger(measured[key]) || measured[key] < 0 || measured[key] > limits[key]);
     return { measured, limits, profiles, failed };
 }

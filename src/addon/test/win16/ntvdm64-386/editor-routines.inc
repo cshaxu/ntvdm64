@@ -116,14 +116,35 @@ call dismiss_welcome
 api 1,29
 ; WINOLDAP can append a status mark to the PIF title. Read just the
 ; identifying prefix and remember the handle until this prompt closes.
+%ifdef EDITOR_START_PROMPTS
+; The active Shell view can be a child. Its siblings do not include
+; minimized DOS windows. Start from the desktop's top-level list.
+push word 0
+api 2,229                       ; GetTopWindow(NULL)
+%else
 api 2,60
 push ax
 push word 0
 api 2,262                       ; GetWindow(GW_HWNDFIRST)
+%endif
 .next:
 test ax,ax
 jz .retry
 mov [active-data],ax
+%ifdef EDITOR_START_PROMPTS
+; GetWindowText sends WM_GETTEXT. Only query the DOS windows, never
+; other desktop applications (including the Win98 channel bar).
+push ax
+push ds
+push word prompt_text-data
+push word 15
+api 2,58                        ; GetClassName
+cmp word [prompt_text-data],'tt'
+jne .advance
+cmp byte [prompt_text+2-data],'y'
+jne .advance
+mov ax,[active-data]
+%endif
 push ax
 push ds
 push word prompt_text-data

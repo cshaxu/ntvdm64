@@ -174,12 +174,12 @@
   "id" : "w9xtimer",
   "kind" : "static-vxd",
   "source" : "src/addon/win9x-drv/w9xtimer/386/w9xtimer.asm",
-  "sourceSha256" : "BF91FE8FEA10DA69129C0C64D562F2ADAAC2FEABF4606709624F05099399EB55",
+  "sourceSha256" : "24ABEEF3137549D7CB62A331C628037DEA18BFC6B2A273C1569DA33C506F9A74",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xtimer/386/w9xtimer.asm",
-      "sha256" : "bf91fe8fea10da69129c0c64d562f2adaac2feabf4606709624f05099399eb55"
+      "sha256" : "24abeef3137549d7cb62a331c628037dea18bfc6b2a273c1569da33c506f9a74"
     }
   ],
   "tools" :
@@ -202,7 +202,7 @@
     }
   ]
 ,
-"sha256":"15D50A0A4D168C7B5E81BC382B8A406DA06CCB074D9D29F9DCCE38D5280654C1"}
+"sha256":"D8C9D2E362D1BC9AE0EFEDF51D3D46898B41BDC157888B95CB5D97C4033D55BA"}
 ,
 {
   "acceptance" : "candidate",

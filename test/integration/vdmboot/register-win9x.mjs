@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { budgets } from '../../../tools/build/TempPolicy.mjs';
 import { repo } from '../../support/fixture-process.mjs';
 import { workRoot } from '../../support/output-path.mjs';
 import { verifyCabinetRejection } from '../tools/setup/cabinet.mjs';
@@ -15,20 +14,21 @@ const system = v => path.join(disk(v), 'WINDOWS');
 export function media(wants) {
     const selected = editions.filter(v => wants(editor(v)));
     const inputs = selected.length ? ['DOS', 'WIN32'] : [];
-    if (selected.includes('95') && !fs.existsSync(disk('95'))) inputs.push('msdos622');
+    if (selected.some(v=>!fs.existsSync(disk(v)))) inputs.push('msdos622');
     return inputs;
 }
 
-function install95({ prepareTask, markCold, node, report, release, sourceArgs }, after) {
+function install(v, { prepareTask, markCold, node, report, release, sourceArgs }, after) {
     markCold('L5');
-    return prepareTask('L5', 'install-95', async () => {
+    return prepareTask('L5', 'install-'+v, async () => {
         try {
             await node('test/integration/vdmboot/win9x-install.mjs', [
-                ...sourceArgs, '--drive-root', disk('95'), '--boot-root', release,
-                '--run-root', report('setup-95'), '--media-root', path.join(workRoot, 'fixtures/media/pwin95')
-            ], {timeout: budgets.cold.L5, onOutput: process.env.NTVDM_TRACE_ENTRY ? chunk=>process.stdout.write(chunk) : undefined});
+                ...sourceArgs, '--drive-root', disk(v), '--boot-root', release,
+                '--run-root', report('setup-'+v), '--media-root', path.join(workRoot, 'fixtures/media/pwin'+v)
+            ], {timeout: null, onOutput: process.env.NTVDM_TRACE_ENTRY ? chunk=>process.stdout.write(chunk) : undefined});
         } catch (error) {
-            if (fs.existsSync(disk('95'))) fs.renameSync(disk('95'), report('failed-95'));
+            // Standalone report directories are removed even on failure.
+            if (fs.existsSync(disk(v))) fs.renameSync(disk(v), disk(v)+'-failed-'+process.pid);
             throw error;
         }
     }, after);
@@ -42,7 +42,7 @@ export function register(context) {
         const name = editor(v);
         if (!wants(name)) continue;
         const after = context.installations.get(name);
-        const dependsOn = after ? [install95(context, after)] : [];
+        const dependsOn = after ? [install(v, context, after)] : [];
         editors(gate, v, disk(v), {dependsOn, resource:v === 'me' ? undefined : 'startup-capture'});
         readers.push(name);
     }

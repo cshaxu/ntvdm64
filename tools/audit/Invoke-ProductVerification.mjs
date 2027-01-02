@@ -63,8 +63,9 @@ const installations = new Map();
 for (const name of planned) {
     const setup = gates[name].install;
     if (!setup || retained.has(name) || fs.existsSync(path.join(workRoot, setup.disk))) continue;
-    planned.add(setup.after);
-    installations.set(name, retained.has(setup.after) ? [] : [setup.after]);
+    const dependencies = setup.after && !retained.has(setup.after) ? [setup.after] : [];
+    if (setup.after) planned.add(setup.after);
+    installations.set(name, dependencies);
 }
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
@@ -86,7 +87,7 @@ async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbati
     const capture = {};
     try {
         const result = await runOwned(command.executable, command.args, {
-            env, capture, onOutput, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
+            env, capture, onOutput, timeout: supervise && timeout !== null ? timeout + 10000 : timeout, windowsVerbatimArguments
         });
         if (process.env.NTVDM_TRACE_ENTRY && supervise)
             for (const row of capture.stdout.split(/\r?\n/))
