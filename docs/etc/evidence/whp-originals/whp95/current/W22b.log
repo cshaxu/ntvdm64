@@ -1,0 +1,41 @@
+1798843441905 stage [Started] 0
+1798843441907 stage [Dialogs] 0
+1798843441907 stage [Detection] 0
+1798843441908 stage Detection=Passed 0
+1798843441908 stage Dialogs=Passed 0
+1798843441909 stage [FileQueue] 0
+1798843441909 stage FileQueue=Passed 0
+1798843441909 stage [FileCopy] 0
+1798843441910 stage FileCopy=Passed 0
+1798843441910 stage [Restart] 0
+1798843441911 stage Restart=Passed 0
+1798843443023 wizard 1798843443023 1644 time zone waiting
+1798843453265 wizard 1798843453265 11887 time zone waiting for expected page no VGA frame
+1798843473267 wizard 1798843473267 31889 time zone waiting for expected page no VGA frame
+1798843488884 stage [First Process Tree] 0
+1798843488885 stage [Build Driver Index File] 0
+1798843493454 wizard 1798843493454 52076 time zone waiting for expected page confirm,invalid,printer
+1798843513468 wizard 1798843513468 72091 time zone waiting for expected page confirm,invalid
+1798843523736 wizard 1798843523736 82359 time zone observed
+1798843524149 wizard 1798843524149 82771 time zone sent
+1798843524149 wizard 1798843524149 82771 printer waiting
+1798843525902 wizard 1798843525902 84524 printer observed
+1798843526314 wizard 1798843526314 84937 printer sent
+1798843526314 wizard 1798843526314 84937 welcome waiting
+1798843526703 stage [DMFirstTimeSetup] 0
+1798843536317 wizard 1798843536317 94940 welcome waiting for expected page panel,directory,contact
+1798843556504 wizard 1798843556504 115127 welcome waiting for expected page panel,directory,contact
+1798843576626 wizard 1798843576626 135248 welcome waiting for expected page panel,directory,contact
+1798843587579 wizard 1798843587579 146201 welcome observed
+1798843589200 wizard 1798843589200 147823 welcome sent
+1798843589201 wizard 1798843589201 147823 start waiting
+1798843599399 wizard 1798843599399 158021 start waiting for expected page no VGA frame
+1798843601409 wizard 1798843601409 160032 start screen timeout
+1798843618549 0 container=dedicated-console
+pid=1236
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-child
+1798843618585 stage end 0

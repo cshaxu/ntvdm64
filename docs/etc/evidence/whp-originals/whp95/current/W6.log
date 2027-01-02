@@ -1,0 +1,62 @@
+1798840503340 22980 NTVDMConsoleTest-12060 Z:\whp95\0\BOOT
+1798840503397 wizard 1798840503397 1888 setup welcome waiting
+1798840507383 stage command 0
+1798840513627 wizard 1798840513627 12118 setup welcome waiting for expected page no VGA frame
+1798840514645 wizard 1798840514645 13136 setup welcome observed
+1798840515060 wizard 1798840515060 13551 setup welcome sent
+1798840515060 wizard 1798840515060 13551 licence waiting
+1798840518830 wizard 1798840518830 17321 licence observed
+1798840519643 wizard 1798840519643 18133 licence sent
+1798840519643 wizard 1798840519643 18134 wizard welcome waiting
+1798840520456 stage [Started] 0
+1798840521896 wizard 1798840521896 20387 wizard welcome observed
+1798840522300 wizard 1798840522300 20791 wizard welcome sent
+1798840522300 wizard 1798840522300 20791 destination choice waiting
+1798840523044 wizard 1798840523044 21535 destination choice observed
+1798840523563 wizard 1798840523563 22054 destination choice sent
+1798840523563 wizard 1798840523563 22054 destination edit waiting
+1798840524313 wizard 1798840524313 22804 destination edit observed
+1798840524509 stage [Dialogs] 0
+1798840525353 wizard 1798840525353 23843 destination edit sent
+1798840525353 wizard 1798840525353 23844 destination confirmation waiting
+1798840526095 wizard 1798840526095 24586 destination confirmation observed
+1798840526500 wizard 1798840526500 24991 destination confirmation sent
+1798840526501 wizard 1798840526501 24992 installation type waiting
+1798840536245 wizard 1798840536245 34736 installation type observed
+1798840536660 wizard 1798840536660 35150 installation type sent
+1798840536660 wizard 1798840536660 35151 name and organization waiting
+1798840537413 wizard 1798840537413 35904 name and organization observed
+1798840537826 wizard 1798840537826 36317 name and organization sent
+1798840537827 wizard 1798840537827 36317 product identification waiting
+1798840538568 wizard 1798840538568 37059 product identification observed
+1798840539744 wizard 1798840539744 38235 product identification sent
+1798840539744 wizard 1798840539744 38235 identifier prompt waiting
+1798840540495 wizard 1798840540495 38986 identifier prompt observed
+1798840541309 wizard 1798840541309 39800 identifier prompt sent
+1798840541309 wizard 1798840541309 39800 hardware detection waiting
+1798840542070 wizard 1798840542070 40561 hardware detection observed
+1798840542478 wizard 1798840542478 40969 hardware detection sent
+1798840542479 wizard 1798840542479 40969 connections waiting
+1798840543727 stage [Detection] 0
+1798840552711 wizard 1798840552711 51202 connections waiting for expected page wizard,panel,triangle
+1798840572952 wizard 1798840572952 71436 connections waiting for expected page wizard,panel,triangle
+1798840584102 stage Detection=Passed 0
+1798840584686 wizard 1798840584686 83169 connections observed
+1798840585100 wizard 1798840585100 83584 connections sent
+1798840585101 wizard 1798840585101 83584 recommended components waiting
+1798840585850 wizard 1798840585850 84334 recommended components observed
+1798840586267 wizard 1798840586267 84750 recommended components sent
+1798840586267 wizard 1798840586267 84750 begin file copy waiting
+1798840587019 wizard 1798840587019 85503 begin file copy observed
+1798840587434 wizard 1798840587434 85917 begin file copy sent
+1798840587434 wizard 1798840587434 85917 begin file copy manual control from here
+1798840588649 stage Dialogs=Passed 0
+1798840588650 stage [FileQueue] 0
+1798840591168 stage FileQueue=Passed 0
+1798840591169 stage [FileCopy] 0
+1798840682271 stage FileCopy=Passed 0
+1798840682272 stage [Restart] 0
+1798840682273 stage Restart=Passed 0
+1798840683072 Setup phase return 35
+1798840684328 PASS Setup restart
+1798840684625 stage end 0

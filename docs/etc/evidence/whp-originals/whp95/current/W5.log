@@ -1,0 +1,35 @@
+1798840396075 4964 NTVDMConsoleTest-9984 Z:\whp95\0\BOOT
+1798840396118 wizard 1798840396118 1895 setup welcome waiting
+1798840406271 wizard 1798840406271 12049 setup welcome waiting for expected page no VGA frame
+1798840426326 wizard 1798840426326 32103 setup welcome waiting for expected page no VGA frame
+1798840446384 wizard 1798840446384 52161 setup welcome waiting for expected page no VGA frame
+1798840466489 wizard 1798840466489 72266 setup welcome waiting for expected page no VGA frame
+1798840481867 Setup phase return 4294967295
+1798840482015 stage end 0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected a synchronized warm restart
+
+4294967295 !== 35
+
+    at drive (file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:151:20)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:20
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async withPhysicalRuntimeStage.retireOwnedUsers (file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:164:18)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:255:32
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:20
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:253:20)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:70:5
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:68:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4294967295,
+  expected: 35,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

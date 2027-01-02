@@ -1,0 +1,14 @@
+126814828 0 cr3=2e3000 cr4=0 ip=c0378974 prev=c002c1b420e60ab0 eax=a ecx=0 edx=1 esi=c10cd0bc edi=38000000 pte=deadbeef rec=0 pt=5000 flags=3046
+126828500 1 cr3=2e3000 cr4=0 ip=c0005d99 prev=03c7fffffffff155 eax=c0400009 ecx=c040c21e edx=c040c209 esi=c0400000 edi=c041b5f0 pte=deadbeef rec=fffff155 pt=5000 flags=206
+126828500 1 cr3=2e3000 cr4=0 ip=c00059bb prev=00cfe9f63e890000 eax=c0fdc0a8 ecx=0 edx=98000 esi=c040c209 edi=c041b5f0 pte=deadbeef rec=c041b5f0 pt=5000 flags=202
+126828843 1 cr3=2e3000 cr4=0 ip=c022ef35 prev=f88b02e92c24448b eax=64000 ecx=e edx=10 esi=c0fe5bdc edi=ff9ff508 pte=64000 rec=c041b5f0 pt=f26267 flags=213
+126828843 1 cr3=2e3000 cr4=0 ip=c022c8a1 prev=4c8bc10b01891424 eax=d96204 ecx=ff9ff504 edx=0 esi=c0ed4e7e edi=c0416802 pte=d96204 rec=c041b5f0 pt=f26267 flags=202
+126828843 1 cr3=2e3000 cr4=0 ip=c00059ce prev=448b100303891c24 eax=d96204 ecx=0 edx=0 esi=c040c4c7 edi=c04167f8 pte=d96204 rec=c041b5f0 pt=f26267 flags=206
+126828843 1 cr3=2e3000 cr4=0 ip=c0005a05 prev=02210dc103890000 eax=f23225 ecx=4 edx=0 esi=c040c4c7 edi=c04167f8 pte=f23225 rec=c041b5f0 pt=f26267 flags=202
+126828906 1 cr3=2e3000 cr4=0 ip=c0005811 prev=830c73ff0389dfe0 eax=f23205 ecx=4 edx=c0010c24 esi=c0fe4d04 edi=1 pte=f23205 rec=c041b5f0 pt=f26267 flags=206
+126828906 1 cr3=2e3000 cr4=0 ip=c0005818 prev=fbff25030389ffff eax=f23205 ecx=4 edx=c0010c24 esi=c0fe4d04 edi=1 pte=f23205 rec=c041b5f0 pt=f26267 flags=206
+126829015 1 cr3=2e3000 cr4=0 ip=c022ef35 prev=f88b02e92c24448b eax=71000 ecx=e edx=10 esi=c0fe6880 edi=ff9ff508 pte=71000 rec=c041b5f0 pt=f43267 flags=213
+126829015 1 cr3=2e3000 cr4=0 ip=c022db4a prev=830c244c11899fe2 eax=c04167f8 ecx=ff9ff504 edx=f23205 esi=c137f504 edi=7 pte=f23205 rec=c041b5f0 pt=f43267 flags=206
+126831234 1 cr3=2e3000 cr4=0 ip=c0004ba7 prev=4c8b00000e891824 eax=c4c7 ecx=0 edx=c0fe6880 esi=ff9ff504 edi=c04167f8 pte=0 rec=c041b5f0 pt=f43267 flags=246
+126831234 1 cr3=2e3000 cr4=0 ip=c0004ba7 prev=4c8b00000e891824 eax=c4c7 ecx=0 edx=c0fe5bdc esi=ff9ff504 edi=c04167f8 pte=0 rec=c041b5f0 pt=f26267 flags=246
+126832468 1 cr3=2e6000 cr4=0 ip=c0363b24 prev=07c7c00000000000 eax=1d2 ecx=eee edx=c0400000 esi=c0010ab4 edi=c040c209 pte=deadbeef rec=0 pt=4000 flags=3007

@@ -1,0 +1,6 @@
+# Historical records must match the input ledger byte for byte.
+*.log -text -whitespace
+*.jsonl -text -whitespace
+*.txt -text -whitespace
+*.json -text -whitespace
+*.png binary

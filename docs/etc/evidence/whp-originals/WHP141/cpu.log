@@ -1,0 +1,24 @@
+engine whp
+boot 0000000004520000 1800000 fffff
+code 700 00000000 00000000 00000000 00000000 | 00036de9 02fdea00 00000070 00000000 ax 3 cx 0 dx e401 bx 0 si 0 di 0 fl 2
+plane 0 bytes 0
+mmio 0 batches 0 retired 0 heartbeat 0
+vp 0 70:0 cr0=60000010 int=0 if=0
+1 exit 1002 0070:472 ax=70
+irq vec=e n=1
+irq vec=8 n=1
+mode 1 seq 298 exit 1002 from cf:a01 to c7:32 fl 30d6 idt 110000/7ff
+protected mode c7:32
+mode 0 seq 306 exit 1002 from d77c:a63 to d77c:9fd fl 3002 idt 0/3ff
+mode 1 seq 307 exit 1002 from cf:a01 to cf:a5f fl 3002 idt 110000/7ff
+mode 0 seq 308 exit 1002 from d77c:a63 to d77c:9fd fl 3002 idt 0/3ff
+mode 1 seq 309 exit 1002 from cf:a01 to c7:2f7b fl 3246 idt 110000/7ff
+mode 0 seq 310 exit 1002 from a7:107c to d77c:a7e fl 3246 idt 0/3ff
+mode 1 seq 311 exit 1002 from c7:2f7f to c7:519 fl 3246 idt 110000/7ff
+mode 0 seq 316 exit 1002 from d77c:a63 to d77c:9fd fl 3002 idt 0/3ff
+mode 1 seq 317 exit 1002 from cf:a01 to c7:e5 fl 3246 idt 110000/7ff
+mode 0 seq 319 exit 1002 from d77c:a63 to fe2e:6bc4 fl 7246 idt 0/3ff
+return54 95ea:3ce ax=2 bx=0 cx=4110 dx=95d7 ds=95ea near=032d168b 95eb1689 95d7ba07 0154c4c4 003d6273
+irq vec=8 n=2
+irq vec=8 n=3
+return54 95ea:3ce ax=e bx=1 cx=4110 dx=95d7 ds=95ea near=032d168b 95eb1689 95d7ba07 0154c4c4 003d6273

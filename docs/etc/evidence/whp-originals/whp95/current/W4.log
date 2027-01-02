@@ -1,0 +1,93 @@
+1798839821360 7836 NTVDMConsoleTest-21492 Z:\whp95\0\BOOT
+1798839821412 wizard 1798839821412 1812 setup welcome waiting
+1798839825412 stage command 0
+1798839832143 wizard 1798839832143 12544 setup welcome observed
+1798839832556 wizard 1798839832556 12956 setup welcome sent
+1798839832556 wizard 1798839832556 12956 licence waiting
+1798839837095 wizard 1798839837094 17495 licence observed
+1798839837889 wizard 1798839837889 18289 licence sent
+1798839837889 wizard 1798839837889 18290 wizard welcome waiting
+1798839839496 stage [Started] 0
+1798839840898 wizard 1798839840898 21298 wizard welcome observed
+1798839841023 stage [Dialogs] 0
+1798839841305 wizard 1798839841305 21705 wizard welcome sent
+1798839841305 wizard 1798839841305 21706 destination choice waiting
+1798839842068 wizard 1798839842067 22468 destination choice observed
+1798839842589 wizard 1798839842589 22990 destination choice sent
+1798839842589 wizard 1798839842589 22990 destination edit waiting
+1798839843343 wizard 1798839843343 23744 destination edit observed
+1798839844371 wizard 1798839844371 24771 destination edit sent
+1798839844371 wizard 1798839844371 24772 destination confirmation waiting
+1798839845129 wizard 1798839845129 25530 destination confirmation observed
+1798839845539 wizard 1798839845539 25939 destination confirmation sent
+1798839845540 wizard 1798839845540 25940 installation type waiting
+1798839855549 wizard 1798839855549 35950 installation type observed
+1798839855955 wizard 1798839855955 36355 installation type sent
+1798839855955 wizard 1798839855955 36356 name and organization waiting
+1798839856709 wizard 1798839856709 37110 name and organization observed
+1798839857122 wizard 1798839857122 37522 name and organization sent
+1798839857122 wizard 1798839857122 37523 product identification waiting
+1798839857879 wizard 1798839857879 38279 product identification observed
+1798839859055 wizard 1798839859055 39456 product identification sent
+1798839859055 wizard 1798839859055 39456 identifier prompt waiting
+1798839859801 wizard 1798839859801 40201 identifier prompt observed
+1798839860606 wizard 1798839860606 41007 identifier prompt sent
+1798839860607 wizard 1798839860607 41007 hardware detection waiting
+1798839861862 wizard 1798839861862 42262 hardware detection observed
+1798839862272 wizard 1798839862272 42673 hardware detection sent
+1798839862273 wizard 1798839862273 42674 connections waiting
+1798839863240 stage [Detection] 0
+1798839872492 wizard 1798839872492 52893 connections waiting for expected page wizard,panel,triangle
+1798839892728 wizard 1798839892728 73129 connections waiting for expected page wizard,panel,triangle
+1798839912947 wizard 1798839912947 93347 connections waiting for expected page wizard,panel,triangle
+1798839933159 wizard 1798839933159 113559 connections waiting for expected page wizard,panel,triangle
+1798839953333 wizard 1798839953333 133734 connections waiting for expected page wizard,panel,triangle
+1798839973526 wizard 1798839973526 153927 connections waiting for expected page wizard,panel,triangle
+1798839993697 wizard 1798839993697 174097 connections waiting for expected page wizard,panel,triangle
+1798840013865 wizard 1798840013865 194266 connections waiting for expected page wizard,panel,triangle
+1798840034062 wizard 1798840034062 214463 connections waiting for expected page wizard,panel,triangle
+1798840054200 wizard 1798840054200 234600 connections waiting for expected page wizard,panel,triangle
+1798840074376 wizard 1798840074376 254776 connections waiting for expected page wizard,panel,triangle
+1798840082963 stage Detection=Passed 0
+1798840084099 wizard 1798840084099 264499 connections observed
+1798840084515 wizard 1798840084515 264915 connections sent
+1798840084515 wizard 1798840084515 264916 recommended components waiting
+1798840085266 wizard 1798840085266 265666 recommended components observed
+1798840085683 wizard 1798840085683 266083 recommended components sent
+1798840085683 wizard 1798840085683 266083 begin file copy waiting
+1798840086681 wizard 1798840086681 267081 begin file copy observed
+1798840087085 wizard 1798840087085 267485 begin file copy sent
+1798840087085 wizard 1798840087085 267485 begin file copy manual control from here
+1798840087553 stage Dialogs=Passed 0
+1798840087554 stage [FileQueue] 0
+1798840242979 stage FileQueue=Passed 0
+1798840242979 stage [FileCopy] 0
+1798840372197 Setup phase return 88
+1798840372481 stage end 0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected a synchronized warm restart
+
+88 !== 35
+
+    at drive (file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:151:20)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:20
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async withPhysicalRuntimeStage.retireOwnedUsers (file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:164:18)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:255:32
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:20
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:253:20)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:70:5
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/vdmboot/win9x-install.mjs:68:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 88,
+  expected: 35,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

@@ -1,0 +1,36 @@
+1798845986958 stage [Started] 0
+1798845986959 stage [Dialogs] 0
+1798845986960 stage [Detection] 0
+1798845986961 stage Detection=Passed 0
+1798845986961 stage Dialogs=Passed 0
+1798845986962 stage [FileQueue] 0
+1798845986962 stage FileQueue=Passed 0
+1798845986963 stage [FileCopy] 0
+1798845986963 stage FileCopy=Passed 0
+1798845986963 stage [Restart] 0
+1798845986964 stage Restart=Passed 0
+1798845988018 wizard 1798845988018 1654 time zone waiting
+1798845998170 wizard 1798845998170 11806 time zone waiting for expected page no VGA frame
+1798846018298 wizard 1798846018298 31933 time zone waiting for expected page no VGA frame
+1798846033745 stage [First Process Tree] 0
+1798846033746 stage [Build Driver Index File] 0
+1798846038496 wizard 1798846038496 52131 time zone waiting for expected page confirm,invalid,printer
+1798846058710 wizard 1798846058710 72346 time zone waiting for expected page confirm,invalid
+1798846068703 wizard 1798846068703 82338 time zone observed
+1798846069118 wizard 1798846069118 82754 time zone sent
+1798846069119 wizard 1798846069119 82754 printer waiting
+1798846070871 wizard 1798846070871 84507 printer observed
+1798846071286 wizard 1798846071286 84922 printer sent
+1798846071286 wizard 1798846071286 84922 welcome waiting
+1798846071656 stage [DMFirstTimeSetup] 0
+1798846073286 wizard 1798846073286 86922 welcome observed
+1798846083990 wizard 1798846083990 97626 welcome sent
+1798846083991 wizard 1798846083991 97626 welcome shutdown requested
+1798846564583 0 container=dedicated-console
+pid=23472
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798846564617 stage end 0

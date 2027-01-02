@@ -1,0 +1,15 @@
+{"t":1798843441906,"name":"[Started]","data":{}}
+{"t":1798843441907,"name":"[Dialogs]","data":{}}
+{"t":1798843441907,"name":"[Detection]","data":{}}
+{"t":1798843441908,"name":"Detection=Passed","data":{}}
+{"t":1798843441908,"name":"Dialogs=Passed","data":{}}
+{"t":1798843441909,"name":"[FileQueue]","data":{}}
+{"t":1798843441909,"name":"FileQueue=Passed","data":{}}
+{"t":1798843441909,"name":"[FileCopy]","data":{}}
+{"t":1798843441910,"name":"FileCopy=Passed","data":{}}
+{"t":1798843441910,"name":"[Restart]","data":{}}
+{"t":1798843441911,"name":"Restart=Passed","data":{}}
+{"t":1798843488884,"name":"[First Process Tree]","data":{}}
+{"t":1798843488885,"name":"[Build Driver Index File]","data":{}}
+{"t":1798843526703,"name":"[DMFirstTimeSetup]","data":{}}
+{"t":1798843618585,"name":"end","data":{}}

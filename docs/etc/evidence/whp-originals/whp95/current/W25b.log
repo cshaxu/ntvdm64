@@ -1,0 +1,40 @@
+1798844735306 stage [Started] 0
+1798844735307 stage [Dialogs] 0
+1798844735307 stage [Detection] 0
+1798844735308 stage Detection=Passed 0
+1798844735308 stage Dialogs=Passed 0
+1798844735308 stage [FileQueue] 0
+1798844735309 stage FileQueue=Passed 0
+1798844735309 stage [FileCopy] 0
+1798844735310 stage FileCopy=Passed 0
+1798844735310 stage [Restart] 0
+1798844735311 stage Restart=Passed 0
+1798844736379 wizard 1798844736379 1627 time zone waiting
+1798844746572 wizard 1798844746572 11820 time zone waiting for expected page no VGA frame
+1798844766587 wizard 1798844766587 31835 time zone waiting for expected page no VGA frame
+1798844781797 stage [First Process Tree] 0
+1798844781797 stage [Build Driver Index File] 0
+1798844786796 wizard 1798844786796 52044 time zone waiting for expected page confirm,invalid,printer
+1798844806930 wizard 1798844806930 72178 time zone waiting for expected page confirm,invalid
+1798844815425 wizard 1798844815425 80673 time zone observed
+1798844815839 wizard 1798844815839 81087 time zone sent
+1798844815839 wizard 1798844815839 81087 printer waiting
+1798844817589 wizard 1798844817589 82837 printer observed
+1798844818005 wizard 1798844818005 83253 printer sent
+1798844818005 wizard 1798844818005 83253 welcome waiting
+1798844818440 stage [DMFirstTimeSetup] 0
+1798844828023 wizard 1798844828023 93271 welcome waiting for expected page panel,directory,contact
+1798844848265 wizard 1798844848265 113513 welcome waiting for expected page triangle
+1798844868473 wizard 1798844868473 133722 welcome waiting for expected page no VGA frame
+1798844870704 0 container=dedicated-console
+pid=24704
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798844888689 wizard 1798844888689 153937 welcome waiting for expected page no VGA frame
+1798844908856 wizard 1798844908856 174104 welcome waiting for expected page no VGA frame
+1798844929006 wizard 1798844929006 194254 welcome waiting for expected page no VGA frame
+1798844938235 wizard 1798844938235 203483 welcome screen timeout
+1798844938235 stage end 0

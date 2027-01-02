@@ -31,7 +31,8 @@ controlled inputs. It cannot establish end-to-end interrupt timing.
 ## Evidence and exclusions
 
 * [Input ledger](inputs.sha256) identifies 175 previously local files.
-  Hashes identify provenance and cannot reconstruct private inputs.
+  The [selection register](../../../docs/etc/evidence/whp-originals/decisions.tsv)
+  distinguishes byte-exact records, derived evidence and omitted inputs.
   Projected P34/P124 sources are regenerated from Git. Machine-specific
   launch scripts, raw logs, screenshots and memory captures are not build
   inputs. Historical directories and disk contents are not prerequisites.

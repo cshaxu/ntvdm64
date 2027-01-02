@@ -1,0 +1,39 @@
+1798843665368 stage [Started] 0
+1798843665370 stage [Dialogs] 0
+1798843665371 stage [Detection] 0
+1798843665371 stage Detection=Passed 0
+1798843665372 stage Dialogs=Passed 0
+1798843665372 stage [FileQueue] 0
+1798843665373 stage FileQueue=Passed 0
+1798843665373 stage [FileCopy] 0
+1798843665374 stage FileCopy=Passed 0
+1798843665374 stage [Restart] 0
+1798843665375 stage Restart=Passed 0
+1798843666496 wizard 1798843666496 1714 time zone waiting
+1798843676680 wizard 1798843676680 11899 time zone waiting for expected page no VGA frame
+1798843696827 wizard 1798843696827 32046 time zone waiting for expected page no VGA frame
+1798843716913 wizard 1798843716913 52131 time zone waiting for expected page confirm,invalid,triangle,printer
+1798843718939 stage [First Process Tree] 0
+1798843718941 stage [Build Driver Index File] 0
+1798843737048 wizard 1798843737048 72267 time zone waiting for expected page confirm,invalid,triangle,printer
+1798843753406 wizard 1798843753406 88624 time zone observed
+1798843753824 wizard 1798843753824 89043 time zone sent
+1798843753824 wizard 1798843753824 89043 printer waiting
+1798843755584 wizard 1798843755583 90802 printer observed
+1798843755998 wizard 1798843755998 91217 printer sent
+1798843755999 wizard 1798843755999 91217 welcome waiting
+1798843756606 stage [DMFirstTimeSetup] 0
+1798843766154 wizard 1798843766154 101373 welcome waiting for expected page panel,directory,contact
+1798843778035 wizard 1798843778035 113254 welcome observed
+1798843779641 wizard 1798843779641 114859 welcome sent
+1798843779641 wizard 1798843779641 114860 start waiting
+1798843789813 wizard 1798843789813 125032 start waiting for expected page no VGA frame
+1798843791811 wizard 1798843791811 127030 start screen timeout
+1798843912306 0 container=dedicated-console
+pid=24204
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798843912343 stage end 0

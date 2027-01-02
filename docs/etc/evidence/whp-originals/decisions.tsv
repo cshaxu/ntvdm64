@@ -1,0 +1,176 @@
+path	disposition	basis
+WHP139/cpu.log	original	CPU log
+WHP139/owner.txt	omit	local runtime metadata
+WHP141/cpu.log	original	CPU log
+WHP141/owner.txt	omit	local runtime metadata
+WHP4C4/cpu.log	original	CPU log
+WHP4C4/exec.txt	omit	local runtime metadata
+WHP4C4/owner.txt	omit	local runtime metadata
+abi/workermirror.md	represented	ABI report in recovery/abi
+abi/workerother.md	represented	ABI report in recovery/abi
+abi/wow32mirror.md	represented	ABI report in recovery/abi
+abi/wow32other.md	represented	ABI report in recovery/abi
+screens/101-6.png	original	guest screen
+screens/203-6.png	original	guest screen
+screens/ME.png	original	guest screen
+screens/p124/101-0.png	original	guest screen
+screens/p124/101-6.png	original	guest screen
+screens/p124/203-0.png	original	guest screen
+screens/p124/203-6.png	original	guest screen
+screens/p124/app-303-1.png	original	guest screen
+screens/p124/app-30R-1.png	original	guest screen
+screens/p124/app-313-1.png	original	guest screen
+screens/p124/app-95-1.png	original	guest screen
+screens/p124/app-98-1.png	original	guest screen
+screens/p124/app-ME-1.png	original	guest screen
+screens/p124/icon-0.png	original	guest screen
+screens/p124/load203-0.png	original	guest screen
+screens/p124/load203-6.png	original	guest screen
+screens/sound.png	original	guest screen
+whp186/current/whp187/Full/completed-gates.json	original	whp187 gate results
+whp95/apply.log	omit	local build scaffolding or output
+whp95/build.log	omit	local build scaffolding or output
+whp95/clock.c	represented	variant delta in recovery/diagnostics
+whp95/context.c	represented	variant delta in recovery/diagnostics
+whp95/cpu.log	original	CPU log
+whp95/current/S6/W10b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W11b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W12b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W13b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W14b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W15a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W15b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W16b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W17b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W18b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W19b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W1a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W20b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W21b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W22b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W23b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W24b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W25b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W26b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W27b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W28b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W29b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W2a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W30b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W31b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W32b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W33b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W3a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W4a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W5a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W6a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W6b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W7b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W8a.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W8b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/W9b.bin.jsonl	original	Win95 setup events
+whp95/current/S6/boot.mjs	omit	machine-bound launcher
+whp95/current/S6/clock.mjs	omit	machine-bound launcher
+whp95/current/S6/finish.mjs	omit	machine-bound launcher
+whp95/current/S6/finishW15.mjs	omit	machine-bound launcher
+whp95/current/S6/finishW4.mjs	omit	machine-bound launcher
+whp95/current/S6/finishW6.mjs	omit	machine-bound launcher
+whp95/current/S6/finishW8.mjs	omit	machine-bound launcher
+whp95/current/S6/memboot.mjs	omit	machine-bound launcher
+whp95/current/S6/second.mjs	omit	machine-bound launcher
+whp95/current/S6/wizard2.mjs	omit	machine-bound launcher
+whp95/current/W1.log	original	Win95 runner result
+whp95/current/W10b.log	original	Win95 runner result
+whp95/current/W11b.log	original	Win95 runner result
+whp95/current/W12b.log	original	Win95 runner result
+whp95/current/W13b.log	original	Win95 runner result
+whp95/current/W14b.log	original	Win95 runner result
+whp95/current/W15.log	original	Win95 runner result
+whp95/current/W15b.log	original	Win95 runner result
+whp95/current/W16b.log	original	Win95 runner result
+whp95/current/W17b.log	original	Win95 runner result
+whp95/current/W18b.log	original	Win95 runner result
+whp95/current/W19b.log	original	Win95 runner result
+whp95/current/W2.log	original	Win95 runner result
+whp95/current/W20b.log	original	Win95 runner result
+whp95/current/W21b.log	original	Win95 runner result
+whp95/current/W22b.log	original	Win95 runner result
+whp95/current/W23b.log	original	Win95 runner result
+whp95/current/W24b.log	original	Win95 runner result
+whp95/current/W25b.log	original	Win95 runner result
+whp95/current/W26b.log	original	Win95 runner result
+whp95/current/W27b.log	original	Win95 runner result
+whp95/current/W28b.log	original	Win95 runner result
+whp95/current/W29b.log	original	Win95 runner result
+whp95/current/W3.log	original	Win95 runner result
+whp95/current/W30b.log	original	Win95 runner result
+whp95/current/W31b.log	original	Win95 runner result
+whp95/current/W32b.log	original	Win95 runner result
+whp95/current/W33b.log	original	Win95 runner result
+whp95/current/W4.log	original	Win95 runner result
+whp95/current/W5.log	original	Win95 runner result
+whp95/current/W6.log	original	Win95 runner result
+whp95/current/W6b.log	original	Win95 runner result
+whp95/current/W7b.log	original	Win95 runner result
+whp95/current/W8.log	original	Win95 runner result
+whp95/current/W8b.log	original	Win95 runner result
+whp95/current/W9b.log	original	Win95 runner result
+whp95/current/finish.log	original	Win95 runner result
+whp95/current/finishW15.log	original	Win95 runner result
+whp95/current/finishW6.log	original	Win95 runner result
+whp95/current/finishW8.log	original	Win95 runner result
+whp95/diag.h	represented	variant delta in recovery/diagnostics
+whp95/diag.log	omit	local build scaffolding or output
+whp95/dual.cmake	omit	local build scaffolding or output
+whp95/dual_trace.h	represented	variant delta in recovery/diagnostics
+whp95/dump.h	represented	variant delta in recovery/diagnostics
+whp95/e9.c	represented	variant delta in recovery/diagnostics
+whp95/engine.c	represented	variant delta in recovery/diagnostics
+whp95/engine.c.w4	represented	variant delta in recovery/diagnostics
+whp95/p124/cpu.c	omit	historical build projection
+whp95/p124/dem.h	omit	historical build projection
+whp95/p124/demsrch.c	omit	historical build projection
+whp95/p124/dosdef.h	omit	historical build projection
+whp95/p34/cmdexec.c	omit	historical build projection
+whp95/p34/compat/base/base_config_interface.h	omit	historical build projection
+whp95/p34/compat/base/base_process_interface.h	omit	historical build projection
+whp95/p34/compat/base/vdm_receipt_interface.h	omit	historical build projection
+whp95/p34/compat/include/guest_oem_bindings.h	omit	historical build projection
+whp95/p34/compat/runtime/thread_context_interface.h	omit	historical build projection
+whp95/p34/compat/server/base_server_native_interface.h	omit	historical build projection
+whp95/p34/compat/wow/owner_interface.h	omit	historical build projection
+whp95/p34/compat/wow/wow_kernel_s12_interface.h	omit	historical build projection
+whp95/p34/compat/wow/wow_native_process_interface.h	omit	historical build projection
+whp95/p34/copy_fnc.c	omit	historical build projection
+whp95/p34/dual.txt	omit	historical build projection
+whp95/p34/ev_glue.c	omit	historical build projection
+whp95/p34/evid_c.h	omit	historical build projection
+whp95/p34/guest86.h	omit	historical build projection
+whp95/p34/guest_file_bindings_w.h	omit	historical build projection
+whp95/p34/guest_fs.h	omit	historical build projection
+whp95/p34/guest_threads.c	omit	historical build projection
+whp95/p34/insignia.h	omit	historical build projection
+whp95/p34/monitor.c	omit	historical build projection
+whp95/p34/nt.h	omit	historical build projection
+whp95/p34/nt_cpu.c	omit	historical build projection
+whp95/p34/nt_error.c	omit	historical build projection
+whp95/p34/ntrtl.h	omit	historical build projection
+whp95/p34/sas.h	omit	historical build projection
+whp95/p34/thread64.h	omit	historical build projection
+whp95/p34/vdm.h	omit	historical build projection
+whp95/p34/verify64.cmake	omit	historical build projection
+whp95/p34/vglob.c	omit	historical build projection
+whp95/phase27.txt	original	Win95 trace
+whp95/service_exports.c	represented	variant delta in recovery/diagnostics
+whp95/state.c	represented	variant delta in recovery/diagnostics
+whp95/state.c.w4	represented	variant delta in recovery/diagnostics
+whp95/video.c	represented	variant delta in recovery/diagnostics
+whp95/w24.c	represented	variant delta in recovery/diagnostics
+whp95/w24.txt	original	Win95 trace
+whp95/w25.txt	original	Win95 trace
+whp95/w27.txt	original	Win95 trace
+whp95/w28.txt	original	Win95 trace
+whp95/w29.txt	original	Win95 trace
+whp95/w32.txt	original	Win95 trace
+whp95/w33.txt	original	Win95 trace
+whp95/whp/vdm.h	omit	historical build projection

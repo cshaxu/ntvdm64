@@ -61,4 +61,24 @@ the Win95 observations, ABI reports, historical gate ledger and trace
 counts. The [executor study](../../../research/whp/nxvm/README.md)
 documents the replay setup and its limits. The [rebuild instructions](../../../research/whp/README.md#rebuild-the-current-research-binaries)
 cover the current toolchain. No external archive is required to run these
-checks. The ledger identifies the original inputs by digest only.
+checks. The [selection register](whp-originals/decisions.tsv) lists all 175
+inputs by the same relative paths as the [SHA-256 ledger](../../../research/whp/recovery/inputs.sha256).
+
+## Original records
+
+The register marks 106 files as original. From this directory, append
+the input path to "whp-originals/" to locate its exact bytes. Verify the
+SHA-256 of each original against the corresponding ledger entry.
+
+* Four CPU logs and eight Win95 traces preserve individual observations.
+* The 36 setup event streams and 40 runner logs include failed attempts.
+  The 17 guest screenshots show individual frames only.
+* The [whp187 results](whp-originals/whp186/current/whp187/Full/completed-gates.json)
+  cover 64 historical gates. They do not validate a later build.
+
+The 17 represented inputs have four whitespace-normalized ABI reports
+and 13 diagnostic deltas in the recovery inventory. The 52 omissions
+cover 34 build projections, ten machine-specific launch scripts, four
+build files or logs and four local runtime records. Their hashes remain
+for provenance. Paths inside logs describe the original test machines.
+None of these records is an input to the worker build.

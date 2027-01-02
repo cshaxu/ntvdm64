@@ -1,0 +1,22 @@
+wizard 1798840591853 47 finish waiting
+wizard 1798840602094 10289 finish waiting for expected page panel,options,directory,recommended,contact,names,product,hardware
+wizard 1798840622323 30518 finish waiting for expected page panel,options,directory,recommended,names,product,hardware
+wizard 1798840642354 50549 finish waiting for expected page panel,triangle,options,directory,recommended,names,product,hardware
+wizard 1798840662377 70572 finish waiting for expected page panel,triangle
+wizard 1798840682571 90766 finish waiting for expected page no VGA frame
+file:///Z:/whp95/current/S6/finishW6.mjs:79
+            throw Error('screen timeout');
+                  ^
+
+Error: screen timeout
+    at screen (file:///Z:/whp95/current/S6/finishW6.mjs:79:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Z:/whp95/current/S6/finishW6.mjs:83:9
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/window-input.mjs:17:9
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:20
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/surface.mjs:70:24
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16)
+    at async file:///Z:/whp95/current/S6/finishW6.mjs:87:1
+
+Node.js v24.24.0

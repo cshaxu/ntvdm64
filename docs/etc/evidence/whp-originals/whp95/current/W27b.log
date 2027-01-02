@@ -1,0 +1,40 @@
+1798845039483 stage [Started] 0
+1798845039485 stage [Dialogs] 0
+1798845039485 stage [Detection] 0
+1798845039486 stage Detection=Passed 0
+1798845039486 stage Dialogs=Passed 0
+1798845039486 stage [FileQueue] 0
+1798845039487 stage FileQueue=Passed 0
+1798845039487 stage [FileCopy] 0
+1798845039488 stage FileCopy=Passed 0
+1798845039488 stage [Restart] 0
+1798845039488 stage Restart=Passed 0
+1798845040536 wizard 1798845040536 1569 time zone waiting
+1798845050729 wizard 1798845050729 11761 time zone waiting for expected page no VGA frame
+1798845070900 wizard 1798845070900 31932 time zone waiting for expected page no VGA frame
+1798845086979 stage [First Process Tree] 0
+1798845086980 stage [Build Driver Index File] 0
+1798845091086 wizard 1798845091086 52118 time zone waiting for expected page confirm,invalid,printer
+1798845111241 wizard 1798845111241 72274 time zone waiting for expected page confirm,invalid
+1798845120199 wizard 1798845120199 81232 time zone observed
+1798845120617 wizard 1798845120617 81649 time zone sent
+1798845120617 wizard 1798845120617 81650 printer waiting
+1798845122356 wizard 1798845122356 83389 printer observed
+1798845122773 wizard 1798845122773 83805 printer sent
+1798845122773 wizard 1798845122773 83805 welcome waiting
+1798845123160 stage [DMFirstTimeSetup] 0
+1798845132976 wizard 1798845132976 94008 welcome waiting for expected page panel,directory,contact
+1798845153127 wizard 1798845153127 114160 welcome waiting for expected page panel
+1798845173299 wizard 1798845173299 134332 welcome waiting for expected page no VGA frame
+1798845193455 wizard 1798845193455 154488 welcome waiting for expected page no VGA frame
+1798845201619 0 container=dedicated-console
+pid=30164
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798845213605 wizard 1798845213605 174638 welcome waiting for expected page no VGA frame
+1798845233693 wizard 1798845233693 194726 welcome waiting for expected page no VGA frame
+1798845242863 wizard 1798845242863 203896 welcome screen timeout
+1798845242864 stage end 0

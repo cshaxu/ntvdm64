@@ -1,0 +1,29 @@
+1798843153714 stage [Started] 0
+1798843153716 stage [Dialogs] 0
+1798843153716 stage [Detection] 0
+1798843153716 stage Detection=Passed 0
+1798843153717 stage Dialogs=Passed 0
+1798843153717 stage [FileQueue] 0
+1798843153718 stage FileQueue=Passed 0
+1798843153718 stage [FileCopy] 0
+1798843153719 stage FileCopy=Passed 0
+1798843153719 stage [Restart] 0
+1798843153720 stage Restart=Passed 0
+1798843154834 wizard 1798843154834 1624 time zone waiting
+1798843165037 wizard 1798843165037 11827 time zone waiting for expected page no VGA frame
+1798843185245 wizard 1798843185245 32036 time zone waiting for expected page no VGA frame
+1798843205461 wizard 1798843205461 52251 time zone waiting for expected page no VGA frame
+1798843225645 wizard 1798843225645 72437 time zone waiting for expected page no VGA frame
+1798843245844 wizard 1798843245844 92636 time zone waiting for expected page no VGA frame
+1798843248176 0 container=dedicated-console
+pid=32344
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798843266002 wizard 1798843266002 112794 time zone waiting for expected page no VGA frame
+1798843286212 wizard 1798843286212 133003 time zone waiting for expected page no VGA frame
+1798843306379 wizard 1798843306379 153169 time zone waiting for expected page no VGA frame
+1798843319862 wizard 1798843319862 166652 time zone screen timeout
+1798843319863 stage end 0

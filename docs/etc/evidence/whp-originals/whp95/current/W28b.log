@@ -1,0 +1,37 @@
+1798845266588 stage [Started] 0
+1798845266589 stage [Dialogs] 0
+1798845266590 stage [Detection] 0
+1798845266590 stage Detection=Passed 0
+1798845266591 stage Dialogs=Passed 0
+1798845266591 stage [FileQueue] 0
+1798845266591 stage FileQueue=Passed 0
+1798845266592 stage [FileCopy] 0
+1798845266592 stage FileCopy=Passed 0
+1798845266593 stage [Restart] 0
+1798845266593 stage Restart=Passed 0
+1798845267723 wizard 1798845267723 1708 time zone waiting
+1798845277865 wizard 1798845277865 11850 time zone waiting for expected page no VGA frame
+1798845297994 wizard 1798845297994 31979 time zone waiting for expected page no VGA frame
+1798845315867 stage [First Process Tree] 0
+1798845315868 stage [Build Driver Index File] 0
+1798845318167 wizard 1798845318167 52152 time zone waiting for expected page confirm,invalid,printer
+1798845338169 wizard 1798845338169 72158 time zone waiting for expected page confirm,invalid,triangle
+1798845353678 wizard 1798845353678 87667 time zone observed
+1798845354092 wizard 1798845354092 88081 time zone sent
+1798845354093 wizard 1798845354093 88082 printer waiting
+1798845356099 wizard 1798845356099 90088 printer observed
+1798845356510 wizard 1798845356510 90499 printer sent
+1798845356511 wizard 1798845356511 90499 welcome waiting
+1798845358290 wizard 1798845358290 92279 welcome observed
+1798845358592 0 container=dedicated-console
+pid=24248
+result=exited
+exit=0x00000058
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798845358633 wizard 1798845358633 92622 welcome The input did not match the regular expression /^(?:awaiting-window|.+\tdone)$/. Input:
+
+'frontend=29632 thread=20796 sink-accepted=1 dx=-4096 dy=-4096 buttons=0\tfrontend=29632 thread=20796 sink-accepted=1 dx=480 dy=242 buttons=0\tfrontend=29632 thread=20796 sink-accepted=1 dx=0 dy=0 buttons=1\tfrontend=29632 thread=20796 sink-accepted=0 dx=0 dy=0 buttons=0\t'
+
+1798845358634 stage end 0

@@ -1,0 +1,12 @@
+{"t":1798844903508,"name":"[Started]","data":{}}
+{"t":1798844903509,"name":"[Dialogs]","data":{}}
+{"t":1798844903510,"name":"[Detection]","data":{}}
+{"t":1798844903510,"name":"Detection=Passed","data":{}}
+{"t":1798844903510,"name":"Dialogs=Passed","data":{}}
+{"t":1798844903511,"name":"[FileQueue]","data":{}}
+{"t":1798844903511,"name":"FileQueue=Passed","data":{}}
+{"t":1798844903511,"name":"[FileCopy]","data":{}}
+{"t":1798844903512,"name":"FileCopy=Passed","data":{}}
+{"t":1798844903512,"name":"[Restart]","data":{}}
+{"t":1798844903512,"name":"Restart=Passed","data":{}}
+{"t":1798845069763,"name":"end","data":{}}

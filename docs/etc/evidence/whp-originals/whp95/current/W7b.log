@@ -1,0 +1,22 @@
+1798841139965 stage [Started] 0
+1798841139966 stage [Dialogs] 0
+1798841139967 stage [Detection] 0
+1798841139967 stage Detection=Passed 0
+1798841139967 stage Dialogs=Passed 0
+1798841139968 stage [FileQueue] 0
+1798841139968 stage FileQueue=Passed 0
+1798841139968 stage [FileCopy] 0
+1798841139969 stage FileCopy=Passed 0
+1798841139969 stage [Restart] 0
+1798841139969 stage Restart=Passed 0
+1798841139970 stage [First Process Tree] 0
+1798841139970 stage [Build Driver Index File] 0
+1798841139970 stage [DMFirstTimeSetup] 0
+1798841258022 0 container=dedicated-console
+pid=30620
+result=exited
+exit=0xffffffff
+graphics-handshake=none
+post-exit-observation-ms=0
+direct-chil
+1798841258058 stage end 0

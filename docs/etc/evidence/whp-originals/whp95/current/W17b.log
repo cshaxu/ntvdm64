@@ -1,0 +1,56 @@
+PIF.EXE: could not edit Z:\whp95\0\BOOT\MEM.PIF
+1798843135871 stage [Started] 0
+1798843135872 stage [Dialogs] 0
+1798843135873 stage [Detection] 0
+1798843135873 stage Detection=Passed 0
+1798843135874 stage Dialogs=Passed 0
+1798843135874 stage [FileQueue] 0
+1798843135875 stage FileQueue=Passed 0
+1798843135875 stage [FileCopy] 0
+1798843135875 stage FileCopy=Passed 0
+1798843135876 stage [Restart] 0
+1798843135876 stage Restart=Passed 0
+1798843135939 stage end 0
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+
+Error: Command failed: assets/release/addon.tools/PIF.EXE update Z:\whp95\0\BOOT\MEM.PIF --title DOS --program Z:\whp95\0\system32\VDMBOOT.COM --w386-max-xms 49152 --close-on-exit 1
+PIF.EXE: could not edit Z:\whp95\0\BOOT\MEM.PIF
+
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:1010:11)
+    at execFileSync (node:child_process:1046:15)
+    at withPhysicalRuntimeStage.retireOwnedUsers (file:///Z:/whp95/current/S6/memboot.mjs:13:2)
+    at file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:255:38
+    at file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/runtime-package.mjs:205:16
+    at file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:54:26
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withObserverProcess (file:///O:/repos.hobby/ntvdm64-whp/test/integration/observation/test-input-event.mjs:75:16) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(49) [Uint8Array] [
+       80,  73,  70,  46, 69,  88,  69,  58,  32,  99,
+      111, 117, 108, 100, 32, 110, 111, 116,  32, 101,
+      100, 105, 116,  32, 90,  58,  92, 119, 104, 112,
+       57,  53,  92,  48, 92,  66,  79,  79,  84,  92,
+       77,  69,  77,  46, 80,  73,  70,  13,  10
+    ]
+  ],
+  pid: 3724,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(49) [Uint8Array] [
+     80,  73,  70,  46, 69,  88,  69,  58,  32,  99,
+    111, 117, 108, 100, 32, 110, 111, 116,  32, 101,
+    100, 105, 116,  32, 90,  58,  92, 119, 104, 112,
+     57,  53,  92,  48, 92,  66,  79,  79,  84,  92,
+     77,  69,  77,  46, 80,  73,  70,  13,  10
+  ]
+}
+
+Node.js v24.24.0
