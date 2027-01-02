@@ -1,6 +1,6 @@
 import { signal as deadline } from './SuiteDeadline.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { claim, identity, testRoot, releaseTestRoot, scratchDirectory, releaseScratch } from '../../test/support/output-path.mjs';
+import { workRoot, claim, identity, testRoot, releaseTestRoot, scratchDirectory, releaseScratch } from '../../test/support/output-path.mjs';
 import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
 import { join, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-media.mjs';
@@ -59,6 +59,13 @@ const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous
 const timings = [...retained.values()];
 let units;
 let queueReadyMs;
+const installations = new Map();
+for (const name of planned) {
+    const setup = gates[name].install;
+    if (!setup || retained.has(name) || fs.existsSync(path.join(workRoot, setup.disk))) continue;
+    planned.add(setup.after);
+    installations.set(name, retained.has(setup.after) ? [] : [setup.after]);
+}
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
 
@@ -256,8 +263,6 @@ function verifyPackage(root, admitted) {
     return { published, manifest };
 }
 
-const bootDisk = version => path.join(process.env.NTVDM_TEMP, 'fixtures', 'vdmboot', version);
-const systemFile = (version, file) => path.join(bootDisk(version), 'WINDOWS', file);
 const integration = 'test/integration/';
 const observerArgs = ['--observer', observer];
 
@@ -382,9 +387,9 @@ try {
 
 
     if (units) jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
-    const context = { markCold(tier) { if (!coldTiers.has(tier)) deadline('cold', tier); coldTiers.add(tier); }, setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
+    const context = { installations, markCold(tier) { if (!coldTiers.has(tier)) deadline('cold', tier); coldTiers.add(tier); }, setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, products, productManifest, WindowObserver,
-        build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
+        build, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, observerArgs, log };
     prepared('foundation');
     for (const [index, layer] of layers.entries()) {
         const tier = integrationTiers[index];
@@ -411,11 +416,8 @@ try {
         assert(readers.length, 'Unused temporary producer: ' + id);
         prepareTask(tier, 'release-' + id, dispose, readers);
     }
-    const tiersByJob = new Map(jobs.map(job => [job.id, job.tier]));
-    for (const job of jobs) for (const producer of job.dependsOn ?? [])
-        assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
     queueReadyMs = Date.now();
-    deadline('queue', new Set(tiersByJob.values()).size);
+    deadline('queue', new Set(jobs.map(job=>job.tier)).size);
     // Keep runtime-only profiles out of immutable product and installation proofs.
     const owned = [];
     try {

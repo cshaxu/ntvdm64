@@ -4,7 +4,7 @@ import { crc32 } from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { freshEvidence, fixtureOptions, repo } from '../../support/fixture-process.mjs';
+import { repo } from '../../support/fixture-process.mjs';
 import { identity, inventory, patchInventory, verifyReplacements } from '../tools/setup/media-inventory.mjs';
 import { verifyOriginalStreams } from '../tools/setup/cabinet.mjs';
 import { drivers } from './win9x-handoff.mjs';
@@ -86,7 +86,8 @@ function cabinets(name, source, moved, work, before, after) {
     }
 }
 
-function verify(name, source, root) {
+export function prepareKit(source, moved, root) {
+    const name = path.basename(source);
     const start = performance.now();
     const original = inventory(source,identity);
     const edits = ['mini1.cab', ...{
@@ -95,21 +96,17 @@ function verify(name, source, root) {
     }[name]];
     const snapshot = patchInventory(edits);
     const work = fs.mkdtempSync(path.join(root,'media-'));
-    const copy = path.join(work,'copy');
-    const moved = path.join(work,'disk/KIT');
-    fs.mkdirSync(path.dirname(moved));
-    fs.cpSync(source,copy,{recursive:true});
-    const before = snapshot(copy);
+    fs.cpSync(source,moved,{recursive:true});
+    const before = snapshot(moved);
     if (name==='pwin95') {
-        const backup = path.join(copy,'mini1.cab.bak');
+        const backup = path.join(moved,'mini1.cab.bak');
         fs.writeFileSync(backup,'keep');
-        assert.throws(()=>run(kit,'APPLY.CMD',copy));
+        assert.throws(()=>run(kit,'APPLY.CMD',moved));
         assert.equal(fs.readFileSync(backup,'ascii'),'keep');
         fs.unlinkSync(backup);
-        assert.deepEqual(snapshot(copy),before);
+        assert.deepEqual(snapshot(moved),before);
     }
-    run(kit,'APPLY.CMD',copy);
-    fs.renameSync(copy,moved);
+    run(kit,'APPLY.CMD',moved);
     const after = snapshot(moved);
     const additions = drivers.map(release);
     if (name==='pwinme') additions.push(path.join(kit,'VMD.VXD'));
@@ -141,7 +138,3 @@ function verify(name, source, root) {
     fs.rmSync(work,{recursive:true});
     console.log(name,'mouse, SETUP copy rules and restoration passed',Math.round(performance.now()-start),'ms');
 }
-
-const {MediaRoot,RunRoot} = fixtureOptions(['MediaRoot','RunRoot']);
-const root = freshEvidence('OutputRoot',['--output-root',RunRoot]);
-verify(path.basename(MediaRoot),MediaRoot,root);

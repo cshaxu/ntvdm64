@@ -2,29 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T521 S6** Fresh Windows 95 installation I/O.
+**Active: M0 T521 S7** Windows 95 media through installed L5.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T521 S6 P8, Ordinary |
+| Identifier Mode | Numeric T521 S7 P1, Ordinary |
 | Candidate Proposal | [Boot and Setup](../proposals/proposal-windows-boot-paths-001.md) |
-| Original Owner Request | Use one writable Windows 3.x system and one DOS session per version. |
-| Admission And Approval | Owner requested identical mode sequencing after installation or reuse. |
-| Objective | Boot in place without disk copies or disk hashes. |
+| Original Owner Request | Require only Win9x setup media from the user. |
+| Admission And Approval | Owner approved S6 closure and the L5 rebuild starting with Windows 95. |
+| Objective | Install from pwin95 into w95c and run identical L5 features on the persisted disk. |
 | Non-goals | No guest boot edits, host name overrides, NTDOS graft or driver injection. |
-| Reference Baseline | e813c79c92, release 0.0.521, protocol 84. |
+| Reference Baseline | 756d805bde, release 0.0.521, protocol 84. |
 | Files And ABI Surface | Test runner, fixtures and documentation only. |
 | Applicable Rules | All project rules. |
-| Verification | L4 fresh and reused installations. |
-| Expected Markers | Three mode sequences with dual editors and standalone DOS. |
-| Asset Needs | Repository DOS and Windows media through Chinese 3.2. |
+| Verification | L0, Win95 and its Windows 3.1 producer, isolated desktop, four single-slot leases maximum. |
+| Expected Markers | Original Setup, restart, 256 colours, sound, LFN, two editors and shutdown. |
+| Asset Needs | Repository DOS 6.22 and 3.1 media, user Chinese 95 RTM kit. |
 | Reporting Requirements | Separate installed disks and fresh Setup evidence. |
 | Stop Conditions | Preserve user media and existing files. |
-| Exit Criteria | Verified L4, recorded timings and remote synchronization. |
+| Exit Criteria | Verified Win95 cold and hot runs and remote synchronization. |
 | Similar-Issue Sweep | Launcher, media, working disk and proof ownership. |
 
+## S7 P1 Result
+
+[Windows 95 cold and hot evidence](../etc/evidence/t521-s7.md). RTM passed after the Windows 3.1 test. OSR2, 98 and Me are not qualified by this run.
+
+## S6 Closure Record
+
+756d805bde passed L0 and L4 fresh and reused. The 300 s installation aspiration was missed.
+The last complete 95 experiment took 567.332 s. Further Win95 work belongs to S7.
 [S6 measurement and acceptance](../etc/evidence/t521-s6.md)
 
 ## S5 Closure Record

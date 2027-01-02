@@ -140,10 +140,8 @@ before the keyboard starts each editor.
 ## Windows 9x runtime
 
 The [installed sources](../../README.md#installed-windows-sources) for
-Full are whole disks. Use the 95 disk with its original Windows startup
-and INSIGNIA and MLTITASK entries in SYSTEM, and 98 and Me disks with
-the four device entries at the disk root. On the private copy the gate
-supplies the release W9XTIMER pair and W9XLFN.386, INSIGNIA and MLTITASK.
+Full are persistent test drives. Setup supplies the guest drivers. The
+batch supplies the host DLLs. Run directly on the installed system.
 Both PIFs invoke the installed Windows COMMAND.COM. The /K probes
 synchronize the two VMs and check different current directories, long
 names, missing names and CP936 updates before the editor commands.
@@ -166,61 +164,20 @@ and rectangle. Both editors must still accept windowed input and save.
 
 `--startup-audio` records the exact worker's startup energy envelope
 against that disk's original `WINDOWS\MEDIA\The Microsoft Sound.wav`.
-The original INI files, hives and WAV are checked for changes. Run real
+Run real
 audio gates serially. A silent or unconfigured guest fails.
-
-### Preparing the Windows 95 sound fixture
-
-The original Simplified Chinese desktop may ship without a sound card.
-Keep the original `KIT\WIN95_10.CAB` on the private guest disk. To prepare
-a new local fixture, pass `--version 95 --installed <pre-sound disk>
---sound-install 1` to `win9x-install.mjs` with the package, observer and a
-fresh run root as below. Use the normal private mouse tools. This mode
-runs Add New Hardware in Control Panel, selects Creative Labs Sound Blaster
-from the installed WAVE.INF and waits for the original safe power-off image.
-Use the resulting `installed` directory only after the combined editor
-and startup audio gate passes on a cold boot. No system hive is imported.
-
-L5 checks patch, relocation and restore on all three original media trees.
-Installation and continuation after warm restart need separate receipts.
 
 ## Windows 9x installation experiments
 
-Use [Win9x Setup](../../../tools/windows-setup/README.md) to prepare the
-source. The L5 media test checks all three CAB profiles and driver registration.
-For a fresh directory disk run the following from the repository.
+### Windows 95 RTM cold install
 
-~~~cmd
-node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
-  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -DosRoot <dos622> -Kit <prepared-source> -RunRoot <temp-root>\setup95
-~~~
-
-Select 95, 98 or me. The test copies the starting DOS and the prepared kit
-into an owned stage. It runs SETUP.EXE /IS by default. After the first synchronized restart
-it checks the drivers and SYSTEM.INI written by Setup itself. Inspect the private desktop through the
-test input and display tools. A warm reboot must return 35. If Setup has marked Restart=Passed but the
-worker did not return 35, the unsynchronized copy is diagnostic only.
-The same applies to failed continuation boots. The private RunRoot/unsynchronized
-copy stays with its unsynchronized.json receipt. Do not publish its contents. Supply
--Installed with the previous installed directory instead of -DosRoot and
--Kit on subsequent boots. A restart receipt alone does not qualify a
-complete installation. Do not submit private media, keys or screenshots.
-
-For the 95 upgrade kit use -QualifyingMedia with an installed Windows
-3.1 directory. Select a new WINDOWS directory rather than upgrading W31.
-
-For paired DOS-box reads add -LfnPair yes to the -Version 95 command
-with -Installed pointing at a clean Chinese Windows 95 installation.
-Use the staged SYSTEM32 runtime for current candidates. Two programs
-synchronize after choosing different C and O directories. The test checks
-distinct VM identifiers, code page 936, status and byte contents in both
-receipts. It also checks the missing-file error with a matching 8.3 prefix
-and verifies that each VM updated only its own Chinese file, leaving the
-CP437 collision untouched. boot.json records the host uptime and boot
-binary hashes separately from the guest input and driver inventories.
-It retires the private observation after reading both receipts.
-It makes no shutdown or fresh installation assertion. Verify the published kit through the L5 media gate.
+Use the Chinese RTM kit in fixtures/media/pwin95. When w95c is absent
+the 95 gate selects the L4 Windows 3.1 gate first. Copy its released
+WINDOWS directory to W31 on a fresh DOS 6.22 drive for qualification.
+Run APPLY, UNAPPLY and APPLY in pwin95 outside the drive. Run SETUP /IS
+from that path and select a new C:\WINDOWS. Restart on exit 35.
+Finish hardware configuration and retire at safe power-off. Remove W31
+and the kit before exercising the same desktop gate as a hot run.
 
 ## Firmware takeover checks
 

@@ -9,7 +9,7 @@ test('cold and hot budgets include cleanup once across midnight', () => {
     const policy = { cold: {base:4000}, hot: {} };
     const tierBudgets = (clock, ready, units, tiers, finished, leases) =>
         qualify(clock, ready, units, tiers, finished, leases, policy);
-    for (let i=0; i<6; i++) for (const mode of i===4 ? ['cold','hot'] : ['cold']) {
+    for (let i=0; i<6; i++) for (const mode of i>=4 ? ['cold','hot'] : ['cold']) {
         const tier = 'L' + i;
         const cold = mode === 'cold';
         const ms = (cold ? 30000 : 10000) + i * 1000;

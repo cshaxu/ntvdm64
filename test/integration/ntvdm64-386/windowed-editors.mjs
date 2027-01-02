@@ -10,7 +10,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
 import { testOutputPath } from '../../support/output-path.mjs';
-import { fixtureOptions, hashBytes, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { runtimeWorkerPid, reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
@@ -50,15 +50,14 @@ function stageEditors(patch) {
 
 async function bootEditors(profile,stage,binary) {
     const {InstallSource,version,out,addon,shell,mciAudio,win3}=profile;
-    const cwd=path.join(stage,'BOOT'), c=win3?InstallSource:path.join(cwd,'C'), win=path.join(c,'WINDOWS');
+    const cwd=path.join(stage,'BOOT'), c=InstallSource, win=path.join(c,'WINDOWS');
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
     fs.mkdirSync(patch(''),{recursive:true});
     if (!disk.win3) stageEditors(patch);
     const executable = disk.win3 ? name => path.join(testMedia(name === 'EDIT.EXE' ? 'WIN32' : 'DOS'), name) : patch;
     disk.executable = executable;
-    if(win3)fs.mkdirSync(cwd);
-    else fs.cpSync(InstallSource,c,{recursive:true});
+    fs.mkdirSync(cwd);
     const identity=await profile.prepare(disk);
     stageController(disk);
     if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win3);
@@ -72,22 +71,10 @@ async function bootEditors(profile,stage,binary) {
             fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+command+'>'+n+'.RUN\r\n@'+command+'\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         }
         const pif=path.join(win,n+'.PIF');
-        if(win3)fs.rmSync(pif,{force:true});
+        fs.rmSync(pif,{force:true});
         execFileSync(addon('PIF.EXE'),['create',pif,'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
-    }
-    if(!win3) {
-        const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
-        // Both prompts run their editors in the private PATCH directory.
-        const required=dest[0].toUpperCase();
-        const settings=read(config);
-        const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
-        if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
-        if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
-        const {load='',run=''}=profile.startup;
-        const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
-        fs.writeFileSync(ini,startup,'latin1');
     }
     const inputs={version,InstallSource,boot:hashFile(path.join(binary,'VDMBOOT.COM')),fat:hashFile(path.join(binary,'VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3)))};
@@ -406,20 +393,15 @@ function verify({patch,executable,version,mouseCount,frames,roundtrips}) {
 }
 
 export async function runEditors(profile) {
-    const {pkg,observer,task,out,version,mciAudio,captureStartup,originals=[]}=profile;
+    const {pkg,observer,task,version,mciAudio,captureStartup}=profile;
     fs.mkdirSync(task,{recursive:true});
-    const before=originals.map(file=>{
-        const bytes=fs.readFileSync(file);
-        profile.onOriginal?.(file,bytes);
-        return hashBytes(bytes);
-    });
     if((captureStartup||mciAudio)&&!reuseDesktopPreflight(mciAudio?25:9)){
         const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9','-'],{
             timeout:15000
         });
         assert.equal(preflight.exit,0,'Windows audio environment unavailable '+preflight.stdout+preflight.stderr);
     }
-    try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary,_retire,_empty,frontendPid)=>bootEditors({...profile,frontendPid},stage,binary),{retireOwnedUsers:true});}
-    finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}
+    await withPhysicalRuntimeStage(pkg,observer,(stage,binary,_retire,_empty,frontendPid)=>
+        bootEditors({...profile,frontendPid},stage,binary),{retireOwnedUsers:true});
     console.log('PASS VDMBOOT Win'+version+' windowed mixed editors');
 }

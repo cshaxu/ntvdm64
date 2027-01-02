@@ -9,36 +9,27 @@ import { prepareLfnPair, pairDone, prepareWin95Files, verifyWin95Files } from '.
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 
 const fixture=editorFixture(['95','98','me']);
-const {version,InstallSource,observer}=fixture;
+const {version,InstallSource}=fixture;
 const read=file=>fs.readFileSync(file,'latin1');
 const controller='C:\\WINDOWS\\VMTEST.EXE';
 
 function prepare({binary,cwd,c,win,addon,patch}) {
     const ini=read(path.join(win,'SYSTEM.INI')).toUpperCase().split(/\r?\n/);
-    for(const file of drivers){
-        const root=ini.includes('DEVICE=C:\\'+file);
-        assert(root || ini.includes('DEVICE='+file),'Missing device registration for '+file);
-        const installed=path.join(root?c:path.join(win,'SYSTEM'),file);
-        assert.equal(hashFile(installed),hashFile(addon(file)),installed);
-    }
+    const identities=drivers.map(file=>{
+        assert(ini.includes('DEVICE='+file),'Missing device registration for '+file);
+        const installed=path.join(win,'SYSTEM',file);
+        const digest=hashFile(installed);
+        assert.equal(digest,hashFile(addon(file)),installed);
+        return [file,digest];
+    });
     assert.equal(hashFile(path.join(binary,'W9XTIMER.DLL')),hashFile(addon('W9XTIMER.DLL')));
-    if(version==='me'){
-        // The DBT47 research disk has two obsolete probe commands. Never send output back to it.
-        const auto=path.join(c,'AUTOEXEC.BAT');
-        fs.writeFileSync(auto,read(auto).replace(/^(VDMBOOT \/mouse|echo DOS44>.*)\r?\n/gim,''),'latin1');
-    }
     prepareLfnPair(c,cwd,patch(''),version==='95');
     if(version==='95')prepareWin95Files(path.join(c,'LFN'));
     return {io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
-        instance:hashFile(addon('INSIGNIA.386')),multitask:hashFile(addon('MLTITASK.386')),
-        timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};
+        drivers:Object.fromEntries(identities)};
 }
 
-const startupWav=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
-let reference;
-function onOriginal(file,bytes) {
-    if(file===startupWav)reference=referenceLevels(bytes);
-}
+const reference=referenceLevels(fs.readFileSync(path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav')));
 
 function queueEvidence(binary) {
     if(version!=='95'||process.env.NTVDM_TEST_PCM_TRACE!=='1')return process.env;
@@ -92,7 +83,7 @@ async function captureStartup(disk,endpoint,signal) {
     }
 }
 
-function timings({cwd,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,lastAckAt,exitAt},inputTimings,start) {
+function timings({c,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,lastAckAt,exitAt},inputTimings,start) {
     if(!process.env.NTVDM_TRACE_ENTRY || start===undefined)return;
     const report=(name,stamp)=>{
         if(stamp!==undefined)console.log('Win'+version,name,'ms',Math.round(stamp-start));
@@ -104,7 +95,7 @@ function timings({cwd,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,
     report('exit requested',exitAt);
     report('power off',powerOffAt);
     for(const file of [...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
-        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n))])
+        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(c,n))])
         report(path.basename(file),fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs);
     console.log('Win'+version,'input service ms',inputTimings.reduce((total,e)=>total+e.serviceMs,0));
     // Each gap belongs to the preceding ACK. Exclude startup and the first binding.
@@ -121,9 +112,20 @@ function timings({cwd,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,
     }
 }
 
-async function launch({c,patch},play) {
-    const logos=fs.readFileSync(path.join(InstallSource,'WINDOWS','LOGOS.SYS'));
-    const shutdown=await play({safePowerOff:image=>matchesSafePowerOff(logos,image)});
+async function launch({c,cwd,win,patch},play) {
+    const logos=fs.readFileSync(path.join(win,'LOGOS.SYS'));
+    const ini=path.join(win,'WIN.INI'), before=read(ini);
+    const key=version==='95'?/^run=.*/im:/^load=.*/im;
+    const entry=version==='95'?'run='+controller:'load='+controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF';
+    const [previous]=before.match(key);
+    fs.writeFileSync(ini,before.replace(key,entry),'latin1');
+    let shutdown;
+    try {
+        shutdown=await play({safePowerOff:image=>matchesSafePowerOff(logos,image)});
+    } finally {
+        // VMTEST addresses this run's private PATCH directory. Keep other Windows settings.
+        fs.writeFileSync(ini,read(ini).replace(key,()=>previous),'latin1');
+    }
     if(process.env.NTVDM_TRACE_ENTRY){
         // Guest GetTickCount is a wrapping counter, independent of the host clock.
         const ticks=fs.readFileSync(patch('IND.BIN'));
@@ -132,7 +134,7 @@ async function launch({c,patch},play) {
         console.log('Win'+version,'indicator guest ms',(found-ticks.readUInt32LE())>>>0,
             'WM_NULL guest ms',(ticks.readUInt32LE(8)-found)>>>0);
     }
-    assert(pairDone(c),'Missing dual DOS VM receipts');
+    assert(pairDone(c,cwd),'Missing dual DOS VM receipts');
     const ready=fs.readFileSync(patch('READY.BIN'));
     assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
     assert(ready.readUInt16LE(8),'Missing desktop window');
@@ -163,8 +165,6 @@ function collect({c},out) {
         if(fs.existsSync(path.join(c,f)))fs.copyFileSync(path.join(c,f),out(f));
 }
 
-await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,onOriginal,
-    originals:[startupWav,...['SYSTEM.DAT','USER.DAT','WIN.INI','SYSTEM.INI'].map(file=>path.join(InstallSource,'WINDOWS',file))],
-    startup:version==='95'?{run:controller}:{load:controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF'},
+await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,
     shell:'C:\\WINDOWS\\COMMAND.COM',prompt:(_,n)=>'/K C:\\'+n+'.COM',
     mciAudio:version==='95',startupBarrier:version==='95',mouseCount:7,timeout:480000,paintTimeout:10000});

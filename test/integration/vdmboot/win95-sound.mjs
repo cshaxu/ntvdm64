@@ -1,80 +1,70 @@
-import { captureSurface, matchesSurface } from '../observation/surface.mjs';
-import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {setTimeout as delay} from 'node:timers/promises';
-import {matchesSafePowerOff} from '../ntvdm64-386/safe-power-off.mjs';
+import { matchesSafePowerOff } from '../ntvdm64-386/safe-power-off.mjs';
 
-// Installed Simplified Chinese Windows 95, C:\KIT on the same private MS-DOS disk.
-// Use the guest's WAVE.INF and device installer, never import another registry.
-export function prepareSound(c) {
-    checkedPath(c);
-    const win=path.join(c,'WINDOWS'), system=path.join(win,'SYSTEM');
-    assert(fs.existsSync(path.join(c,'KIT/WIN95_10.CAB')));
-    assert.match(fs.readFileSync(path.join(win,'INF/WAVE.INF'),'latin1'),/\[PNPB000_Device\]/i);
-    assert(!fs.existsSync(path.join(system,'MSSBLST.DRV')),'Expected the original pre-sound disk');
-    const edit=(file,pattern,value)=>{
-        const name=path.join(win,file);
-        const bytes=fs.readFileSync(name,'latin1');
-        assert.match(bytes,pattern);
-        fs.writeFileSync(name,bytes.replace(pattern,value),'latin1');
-    };
-    edit('WIN.INI',/^run=$/im,'run=control.exe');
+const blue = 0x0000a8, white = 0xfcfcfc, gray = 0xc0c4c8;
+
+// Use the newly installed desktop. No WIN.INI launch entry or imported hive.
+async function run({click, keys, type, until}, command) {
+    await click(22,464);
+    await until('Start menu',p=>p(24,375)===0x84888c && p(164,367)===gray);
+    await keys('r');
+    await until('Run',p=>p(155,309)===blue && p(250,389)===white);
+    await type(command);
+    await keys('enter');
 }
 
-export async function installSound({pid,desktop,c,call,logs,tools,ended}) {
-    checkedPath(logs);
-    const hook=path.join(tools,'mouse-tools/mouse-hook.dll');
-    const win=path.join(c,'WINDOWS'), logos=fs.readFileSync(path.join(win,'LOGOS.SYS'));
-    const until=async(label,check)=>{
-        const end=Date.now()+180000;
-        while(!ended()&&Date.now()<end){
-            await delay(500);
-            const frame=await captureSurface(path.join(tools,'mouse-tools/surface.exe'),pid,desktop);
-            if(label==='off'?matchesSafePowerOff(logos,frame):matchesSurface(frame,640,480,check)) {
-                console.log('Sound setup',label);
-                return;
-            }
-        }
-        assert.fail('Missing Win95 hardware wizard screen: '+label);
-    };
-    async function click(x,y,twice=false) {
-        const tap=[[0,0,1],[0,0,0]];
-        for(const action of [[-4096,-4096,0],[x,y,0],...tap,...(twice?tap:[])]){
-            call('mouse-tools/probe',[pid,desktop,hook,...action.map(String),path.join(logs,'input.txt')]);
-            await delay(110);
-        }
-        await delay(500);
-    }
-    const blue=0x0000a8, white=0xfcfcfc, gray=0xc0c4c8;
-    const wizard=p=>p(460,100)===blue;
-    await until('control',p=>p(410,78)===blue||p(410,78)===0x84888c);
-    // Welcome can appear above or underneath the control panel.
-    await click(481,329);
-    await until('panel',p=>p(410,78)===blue&&p(300,245)===white);
-    await click(260,278,true); // Add New Hardware
-    await until('wizard',wizard);
-    await click(395,378);
-    await until('detect',p=>wizard(p)&&p(258,264)===white);
-    await click(258,264); // No automatic detection
-    await click(395,378);
-    await until('classes',p=>wizard(p)&&p(415,182)===white);
-    await click(491,291);
-    await click(315,231,true); // Sound, video and game controllers
-    await until('devices',p=>wizard(p)&&p(185,246)===white);
-    await click(142,249); // Creative Labs
-    await click(338,223,true); // Creative Labs Sound Blaster
-    await until('resources',p=>wizard(p)&&p(186,246)===gray&&p(472,247)===white);
-    await click(476,257); // Default 388/220, DMA 1, IRQ 5
-    await until('defaults',p=>wizard(p)&&p(319,283)===white);
-    await click(395,378);
-    await until('finish',p=>wizard(p)&&p(319,283)===gray&&p(472,247)===gray&&
-        fs.existsSync(path.join(win,'SYSTEM/MSSBLST.DRV')));
-    await click(395,378);
-    await until('shutdown',p=>p(410,190)===blue);
-    await click(280,293);
-    await until('off');
+async function display(ui) {
+    const {click,keys,until}=ui;
+    await run(ui,'control desk.cpl,,3');
+    await until('Display settings',p=>p(330,11)===blue && p(143,255)===blue && p(78,275)===0xfc00);
+    await keys('down');
+    await until('256 colours',p=>p(78,275)===blue && p(101,275)===0xfcfc);
+    await click(249,413);
+    await until('Display restart request',p=>p(410,191)===blue && p(285,272)===gray);
+    await click(365,286); // Apply on the same restart as the sound card.
+    await until('Desktop',p=>p(410,191)!==blue);
+}
+
+async function sound(ui) {
+    const {c,click,until}=ui;
+    await run(ui,'control');
+    await until('Control Panel',p=>p(380,57)===blue && p(300,245)===white);
+    const wizard = p => p(440,78)===blue;
+    await click(246,256,true);
+    await until('Add New Hardware',wizard);
+    await click(378,356);
+    await until('Detect hardware',p=>wizard(p) && p(238,242)===white);
+    await click(238,242); // Select the card manually.
+    await click(378,356);
+    await until('Device classes',p=>wizard(p) && p(395,160)===white);
+    await click(469,269);
+    await until('Sound, video and game controllers',p=>p(305,157)===0 && p(300,157)===0);
+    await click(293,209,true);
+    await until('Manufacturers',p=>wizard(p) && p(163,224)===white && p(297,261)===white);
+    await click(119,227);
+    await until('Creative Labs',p=>p(163,224)===blue && p(297,261)===gray);
+    await click(317,201,true); // Sound Blaster
+    await until('Resources',p=>wizard(p) && p(164,224)===gray && p(450,225)===white);
+    await click(454,235); // Default 388/220, DMA 1, IRQ 5.
+    await until('Resource details',p=>wizard(p) && p(297,261)===white);
+    await click(373,355);
+    await until('Driver installed',p=>wizard(p) && p(297,261)===gray && p(450,225)===gray &&
+        fs.existsSync(path.join(c,'WINDOWS/SYSTEM/MSSBLST.DRV')));
+    await click(372,355);
+}
+
+export async function configure95(ui) {
+    const {c,keys,until,untilFrame}=ui;
+    const win=path.join(c,'WINDOWS');
+    await display(ui);
+    await sound(ui);
+    await until('Hardware shutdown request',p=>p(410,190)===blue && p(244,282)===0 &&
+        p(249,286)===0 && p(250,286)===gray && p(251,286)===0 && p(325,282)===white);
+    await keys('enter');
+    const logos=fs.readFileSync(path.join(win,'LOGOS.SYS'));
+    await untilFrame('Win95 power off',frame=>matchesSafePowerOff(logos,frame));
     for(const [file,size] of [['MSSBLST.DRV',40464],['MSSBLST.VXD',17566]])
         assert.equal(fs.statSync(path.join(win,'SYSTEM',file)).size,size);
     assert.match(fs.readFileSync(path.join(win,'SYSTEM.DAT'),'latin1'),/mssblst\.vxd/i);

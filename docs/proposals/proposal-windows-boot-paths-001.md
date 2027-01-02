@@ -45,7 +45,13 @@ handoff and enhanced-mode coverage. The four existing SoftPC trees stay.
    P6 run the foundation and L0 through L3 cold and release case storage.
    P7 separate WINPATH unit and CLI coverage from L4 installation and boot.
    P8 run all applicable modes in one DOS session on each installed disk.
-7. S7 prove Windows 95 RTM from fresh media, each reboot, hardware setup,
+7. S7 P1 build the L5 installation and in-place runtime path. The owner
+   supplies setup media only. Use pwin95, pwin98 and pwinme at the temp
+   root and separate writable w95c, w98c and wmec disks. Start from DOS
+   6.22. Cold 95 waits for the L4 Windows 3.1 test to finish successfully,
+   then copies w31c/WINDOWS into w95c/W31 for qualification. Windows 98
+   and Me need no L4 result. A cold run adds preparation and Setup before the same runtime
+   used on a hot run. Prove Windows 95 RTM first, each reboot, hardware setup,
    first desktop and a later cold boot. Verify OSR2 separately with its
    own media. Never substitute RTM evidence.
 8. S8 prove Windows 98 and separately SE. Capture the first rejected write

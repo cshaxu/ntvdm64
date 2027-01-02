@@ -35,7 +35,7 @@
     "win30-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
     "win31-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop","wave-output","midi-output"]},
     "win32-vdmboot-windowed-editors": {"tier": "L4", "requires": ["private-desktop"]},
-    "win95-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output","midi-output"]},
+    "win95-vdmboot-windowed-editors": {"tier": "L5", "install": {"disk":"w95c","after":"win31-vdmboot-windowed-editors"}, "requires": ["private-desktop","wave-output","midi-output"]},
     "win98-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},
     "winme-vdmboot-windowed-editors": {"tier": "L5", "requires": ["private-desktop","wave-output"]},
     "patch-relocation-95": {"tier": "L5", "requires": []}

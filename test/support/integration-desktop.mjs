@@ -16,7 +16,7 @@ export function ensureDesktop(suite = false) {
         if (!process.env.NTVDM_SUITE_DESKTOP) {
             const {NTVDM_TEST_CLOCK: clock, NTVDM_TEST_LEVEL: level} = process.env;
             const timeout = clock && level === 'large' ?
-                Math.max(1, entryTime(clock, Date.now()) + largeLimit - Date.now()) : undefined;
+                Math.max(1, entryTime(clock, Date.now()) + largeLimit(true) - Date.now()) : undefined;
             const child = spawnSync(launcher, [process.execPath, ...process.execArgv, ...process.argv.slice(1)],
                 { stdio: 'inherit', windowsHide: true, timeout });
             if (child.error?.code === 'ETIMEDOUT') {

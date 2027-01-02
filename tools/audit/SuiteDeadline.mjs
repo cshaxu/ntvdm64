@@ -13,7 +13,7 @@ export function deadlines(start, schedule, cancel, expire, policy = budgets) {
         if (phase === 'queue') {
             cancel(base);
             if (at > start + limits.base) expire('base');
-            if (tier === 6) schedule('Large', start + largeLimit);
+            if (tier === 6) schedule('Large', start + largeLimit(active.has('L5'),policy));
             return;
         }
         let state = active.get(tier);

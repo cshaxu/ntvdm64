@@ -98,6 +98,11 @@ Host code must never special-case the VDMBOOT name or path. Resolve
 DOS companions by application name in the application directory, then
 by Win32 search. Keep profile discovery separate from console ownership.
 
+Windows 95 RTM cold Setup consumes one L4 output. Select the Windows 3.1
+test even for a targeted cold run and wait for its successful completion
+before copying its WINDOWS directory to the 95 disk for upgrade qualification.
+No tier-wide barrier applies. Hot runs, Windows 98 and Me have no such edge.
+
 A standalone MS-DOS 7.x or 8.0 boot counts toward L4. L5 requires running
 Windows 9x itself. A Win16 executable running inside a booted Windows system
 exercises that system's tier. L2 specifically exercises NTVDM's WOW path.

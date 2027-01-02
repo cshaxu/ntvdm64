@@ -6,9 +6,10 @@ import { repo } from '../../support/fixture-process.mjs';
 export function prepareLfnPair(c, base, prompt, mouse=false) {
     for(const role of ['A','B']) {
         const value=role.charCodeAt(0);
-        for(const ext of ['END','RDY'])assert(!fs.existsSync(path.join(c,role+'.'+ext)));
+        // Each VM waits for the other VM's current readiness and publishes by rename.
+        for(const ext of ['END','RDY'])fs.rmSync(path.join(c,role+'.'+ext),{force:true});
         const local=path.join(c,'V'+role), remote=path.join(base,'V'+role);
-        fs.mkdirSync(local);
+        fs.mkdirSync(local,{recursive:true});
         fs.mkdirSync(remote);
         fs.mkdirSync(path.join(remote,'Long Subdirectory'));
         fs.writeFileSync(path.join(remote,'FILENAME.TXT'),Buffer.of(33));
@@ -23,16 +24,16 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
             assert(Buffer.byteLength(value) < 128, 'LFN path too long: ' + value);
             data.write(value, i * 128);
         });
-        fs.writeFileSync(path.join(c, role + '.LFN'), data, { flag: 'wx' });
-        fs.copyFileSync(path.join(repo, 'assets/test/dos/LFN' + role + '.COM'), path.join(c, role + '.COM'), fs.constants.COPYFILE_EXCL);
+        fs.writeFileSync(path.join(c, role + '.LFN'), data);
+        fs.copyFileSync(path.join(repo, 'assets/test/dos/LFN' + role + '.COM'), path.join(c, role + '.COM'));
     }
 }
 
-export function pairDone(c) {
+export function pairDone(c, base) {
     // The installation observer can arrive before either VM has closed its receipt.
     const ids=[];
     for(const role of ['A','B']){
-        const file=path.join(c,role+'.END'), dir=path.join(path.dirname(c),'V'+role);
+        const file=path.join(c,role+'.END'), dir=path.join(base,'V'+role);
         let data;
         try { data=fs.readFileSync(file); }
         catch(error){ if(error.code==='ENOENT')return false; throw error; }
@@ -53,6 +54,8 @@ export function pairDone(c) {
 }
 
 export function prepareWin95Files(folder) {
+    // LFNCMP95 uses CREATE_NEW and an initially absent LFS.DON signal.
+    fs.rmSync(folder,{recursive:true,force:true});
     fs.mkdirSync(folder);
     fs.copyFileSync(path.join(repo,'assets/test/host/LFNCMP95.EXE'),path.join(folder,'LFNTEST.EXE'));
 }

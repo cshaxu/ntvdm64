@@ -179,14 +179,14 @@ passes alone and the full prefix from L0 through that tier passes together.
 Check every included tier against its budget and last accepted performance.
 Read the limits in seconds from the cold section of local test.ini.
 See [configuration](../../test/README.md#local-temporary-storage).
-Base and L0 through L3 always run cold. Only L4 has a hot override,
-used when no system requires installation. L5 has one 180 s limit.
+Base and L0 through L3 always run cold. L4 and L5 each use the hot limit when
+no installation is required.
 Use the checkpoint for L0 and active lease time for each integration tier.
 Enforce each selected limit independently. The common allowance is 5 s,
 including the configured Base limit to queue readiness. Standalone command limits equal
 the pure limit plus this allowance. Charge overhead independently through
 cleanup. For combined selections subtract the union of all active intervals
-once. The complete Large run has a separate 480 s ceiling. Base, active tier time and the Large ceiling are hard limits.
+once. Large allows 480 s plus the L5 cold minus hot allowance when installing Windows 9x. Base, active tier time and the Large ceiling are hard limits.
 On expiry stop the isolated suite Job immediately, then recover only
 its own slots. Cleanup and reporting do not extend test execution.
 Keep the failure even when cleanup succeeds.
@@ -198,7 +198,9 @@ Run only the requested tiers during tier work. Selection changes only the
 jobs admitted to one queue. Standalone L0 and combined suites use the same
 unit job, dependency scheduler and four shared slots by default, including child work and cleanup.
 The default and ceiling are four for test builds and execution. Reject limits outside 1–4. Child work must use its assigned share. Validate the selected graph before dispatch.
-Declare producer dependencies within the owning tier. A failed producer
+Declare dependencies on actual producers. Windows 95 RTM cold Setup consumes
+the installed Windows 3.1 directory only after its L4 test succeeds. No other
+Windows 9x job waits for L4. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
 Dispatch ready work by tier. L0 preserves its component layer priorities.
 Each executable test holds exactly one slot through cleanup. Reject
@@ -423,9 +425,8 @@ product data in the live graph.
 ## Installed Windows sources for integration tests
 
 Use the [integration test source table](../../test/README.md#installed-windows-sources)
-for the installed Windows inputs. Treat the disk roots under
-`<temp-root>/fixtures/vdmboot/` as read-only. The runners prepare and clean up their own
-working copies under `<temp-root>` and use an independent staged product package.
+for the Windows inputs. Keep original installation media read-only. Use a staged product
+package and one persistent guest drive per installed version.
 
 Record the actual source roots and the product manifest digest in the
 verification evidence. If an expected installation is unavailable, report the
@@ -1171,10 +1172,8 @@ Use Path directly for TMP, TEMP and TMPDIR. Place locks, delivery-N slots
 (including receipts and rollback inputs), standalone tests and failure
 records directly under Path. Clean only the owned output for each operation.
 Keep shared inputs separate.
-For L5 installed VDMBOOT systems, copy the entire boot disk under the
-owned slot in `<temp-root>/`. Keep the guest Windows directory and
-hives unchanged. Never map or boot the original disk directly.
-Apply the same ownership, reuse and immediate cleanup rules.
+Boot L5 directly on the installed w95c, w98c or wmec drive. Retire the
+writer before other tasks consume its hives or shortcuts.
 Repeated Windows runs can leave kernel directory handles and associated
 memory resident after exit. Prefer stable subdirectories and filenames
 across rounds. Overwrite owned, inactive outputs in place where safe.

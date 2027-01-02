@@ -60,20 +60,21 @@ L1=10
 L2=15
 L3=20
 L4=100
-L5=180
+L5=1200
 
 [hot]
 L4=45
+L5=180
 ```
 
 Times are positive whole seconds. Base covers startup through queue readiness.
 Base and L0 through L3 always execute cold, including infrastructure checks
 and the two early Windows script contracts. Release temporary files and
-empty case directories after execution. Only L4 uses the hot override when
-no installation is needed. L5 has a single 180 s limit.
+empty case directories after execution. L4 and L5 each use their hot limit when no
+installation is needed.
 A solo command has its pure limit plus 5 seconds including Base. Check
 combined tiers independently and charge shared overhead once. The Large
-command retains its 480 second ceiling. Base, active tier and Large
+command allows 480 seconds plus the difference between cold and hot L5 when installing 9x. Base, active tier and Large
 limits terminate the isolated batch on expiry. Cleanup follows termination.
 
 Run `tools\test.cmd "L0,L1,L2,L3,L4"` without a run ID to use assets/release
@@ -231,9 +232,8 @@ For Windows 1.01 and 2.03 run the [media and installation tests](integration/ear
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
-For Win9x the L5 media gate verifies the [VDMBOOT kit](../tools/windows-setup/README.md)
-against three source copies, including Setup copy and registration rules. Live installations
-require separate guest evidence.
+The L5 cold install verifies the [VDMBOOT kit](../tools/windows-setup/README.md)
+and real Setup, including file copy and driver registration.
 
 ## Integration tests
 
@@ -259,11 +259,11 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 ### Installed Windows sources
 
-Read-only installed disks live under `<temp-root>/fixtures/vdmboot/`. Select the
-disk root containing DOS and WINDOWS. Never boot the source in place.
-Windows 3.x Setup installs the enhanced drivers directly from PATCH.
-The installed Windows 9x disks must already contain the matching released
-enhanced, long filename and timer drivers. The editor harness checks those
+Supply original 9x installation kits in `<temp-root>/fixtures/media/`.
+The 95 cold run waits for the Windows 3.1 gate and copies its installed
+WINDOWS directory into w95c/W31 for the RTM upgrade check. Setup installs
+into C:\WINDOWS. The 98 and Me installers are pending.
+Installed drives w95c, w98c and wmec are booted in place. The editor harness checks those
 files without repairing them. The batch SYSTEM32 supplies VDMBOOT.COM,
 VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
 
@@ -272,7 +272,7 @@ VDMFAT.DLL and W9XTIMER.DLL. Installed disks do not establish Setup coverage.
 |  `assets/setups/msdos{330,500,622,700,710,800}.zip` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
 | `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit directly under Path, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
 | `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, three Windows mode and editor gates |
-| `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
+| `pwin95`, `pwin98`, `pwinme` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 
 The 1.01 and 2.03 gates load PEHOOK16.EXE in a private installation copy
 and exercise Executive selection, File/Run and normal NE shutdown with
@@ -292,9 +292,9 @@ For a diagnostic selection after publication use the original run ID.
 tools\test.cmd targeted RUN "win31-vdmboot-windowed-editors,win95-vdmboot-windowed-editors"
 ```
 
-The desktop lane runs the selected editor cases serially and records each
-outcome even if an earlier case failed. Share the native Windows editor and DOS.zip inputs across the private disks. Each case uses DOSONLY=0, MULTITASK=1,
-a private desktop and an owned installation copy with release drivers.
+A targeted cold 95 selection automatically includes the Windows 3.1 gate.
+All cases share DOS.zip and WIN32.zip inputs, use DOSONLY=0, MULTITASK=1,
+a private desktop and a dedicated writable drive per version.
 The two windowed prompts run native EDIT.EXE and DOS EDIT.COM concurrently.
 The controller uses NTCON keyboard and mouse input, checks six mouse targets,
 and requires independent saves of `aaaseedA` and `bbbseedB` plus editor exit.
@@ -327,7 +327,7 @@ does not indicate a live owner. Keep both under <temp-root>.
 The Win31 LocalDirectoryControl diagnostic requires a physical system-drive
 witness and is disabled. Mapped guest drives do not exercise that control.
 Keep the source paths and product manifest digest with the results.
-A missing installation blocks the gate. Never reuse a previous test copy.
+Cold and hot sessions use the same functional checks.
 
 Win1.01 and Win2.03 setup tool tests use the constructed fixtures described
 above. The runtime comes from `assets/WINNT.zip`. Test applications come from
@@ -530,10 +530,8 @@ Each selected tier declares its own inputs. The queue expands the union once
 under its owned output and supplies private copies to mutable guests. L0
 classifies real DOS and Win16 binaries. L1 uses DOS.zip, L2 uses WIN16.zip,
 and L4 uses the selected MS-DOS kits and test programs. L4 and L5 use DOS.zip and WIN32.zip for
-editor sessions. No tier reads another tier's working directory.
-Large also reads pwin95, pwin98 and pwinme from `<temp-root>/fixtures/media/`.
-Media patch round trips and runtime checks on installed disks have distinct
-assertions. Neither certifies a fresh installation.
+editor sessions. Cold 95 uses the completed 3.1 installation and the original pwin95 kit.
+The hot gate needs neither input.
 
 ### Win9x startup audio
 

@@ -14,7 +14,7 @@ function(parse_temp_config file)
   foreach(_field IN ITEMS Base L0 L1 L2 L3 L4 L5)
     string(APPEND _format "\n${_field}=[1-9][0-9]*")
   endforeach()
-  string(APPEND _format "\n\n\\[hot\\]\nL4=[1-9][0-9]*")
+  string(APPEND _format "\n\n\\[hot\\]\nL4=[1-9][0-9]*\nL5=[1-9][0-9]*")
   if(_config MATCHES "\n(Base|L[0-5])=${_too_long}" OR NOT _config MATCHES "${_format}\n?$"
       OR CMAKE_MATCH_2 GREATER 9007199254)
     set(NTVDM_TEMP "" PARENT_SCOPE)
