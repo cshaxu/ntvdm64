@@ -1,0 +1,24 @@
+{
+  "remote_head": "7b93221081b3e68d97be2f4e951579200828eac7",
+  "tree": "aa886c52ac6f52d0098087e5ce82861693b0d7a2",
+  "private_files_verified": 175,
+  "build": {
+    "scratch/p124/ntvdm.exe": "1ab7ac406dcc9c0687c6101cb52d8a1f7852f7bce112da44f44b15a9aa70274f",
+    "scratch/p124/run16.exe": "cfb7c0b9bbf9a8c2c2302b4059d912700763cac4cc3803e701b7b9d8ed17c0b4",
+    "scratch/p124/w9xtimer.dll": "8e4dd9dd1c379d95cf77431337ee66873c92b08da3bf568b906f1aeeda035c62",
+    "build/.ninja/addon-vdmfat-x64/VDMFAT.dll": "19ead7d8cceed17e72d0da343f73464f10777437a20b1b11b869f5efa4063ff7",
+    "scratch/p181/VDMBOOT.COM": "8d67fc8ce0172ec6fb90b0dee03e71e5a0e4c7ea2e602a75c64df4479e9e77dd"
+  },
+  "checks": [
+    "Six NASM probes match the archived guest binaries",
+    "Verified four AMD64 images",
+    "Archive consistent. P124: 15 cases + 8 apps. P127-P132: 44 attempts, final 12/15.",
+    "Historical timeouts: qa98, qu98, quME",
+    "P133 WHP: 15/15 archived checks consistent.",
+    "P134 WHP: four diagnostics and 15 matrix cases consistent."
+  ],
+  "markers": [
+    "PASS NTVDM debugger context capture and writeback",
+    "PASS VDMFAT x64 622/330"
+  ]
+}
